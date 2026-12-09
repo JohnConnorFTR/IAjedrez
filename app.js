@@ -7,6 +7,9 @@ let NET_A_NAME = "Model A";
 let NET_A_LAYERS = [128, 64];
 let NET_B_NAME = "Model B";
 let NET_B_LAYERS = [128, 64];
+const DEFAULT_CLOCK_SECONDS=5;
+const DEFAULT_CLOCK_MINUTES=DEFAULT_CLOCK_SECONDS/60;
+const DEFAULT_MEMORY_BUDGET_MIB=50;
 function defaultNetworkSettings(){
   return {
     optimizer:'SGD', activation:'ReLU', initializer:'He', learningRate:0.002,
@@ -326,8 +329,8 @@ function evaluateStatus(){
 function timeoutResult(flaggedColor){const winner=flaggedColor==='w'?'b':'w';if(isDeadPosition()||!canMateByAnySeries(winner,flaggedColor))return{result:'draw',msg:'Tablas por caída de bandera: el rival no puede dar mate mediante ninguna serie legal de jugadas (FIDE 6.9).'};return{result:winner,msg:'¡Bandera caída! Ganan '+(winner==='w'?'Blancas':'Negras')+' por tiempo.'};}
 
 /* ===================== RELOJ OFICIAL ===================== */
-let clock={w:3600000,b:3600000},activeClock=null,clockStart=0,clockTimer=null,flagged=null;
-function baseMs(){return Math.round(Math.max(0.05,Number(savedGlobalSettings.minutes)||60)*60000);}
+let clock={w:DEFAULT_CLOCK_SECONDS*1000,b:DEFAULT_CLOCK_SECONDS*1000},activeClock=null,clockStart=0,clockTimer=null,flagged=null;
+function baseMs(){return Math.round(Math.max(0.05,Number(savedGlobalSettings.minutes)||DEFAULT_CLOCK_MINUTES)*60000);}
 function currentClock(side){if(activeClock===side)return Math.max(0,clock[side]-(performance.now()-clockStart));return clock[side];}
 function resetClocks(){clock.w=baseMs();clock.b=baseMs();flagged=null;updateClockUI();}
 function startClock(side){activeClock=side;clockStart=performance.now();if(clockTimer)clearInterval(clockTimer);clockTimer=setInterval(()=>{if(activeClock&&currentClock(activeClock)<=0&&!flagged)flagged=activeClock;updateClockUI();},60);updateClockUI();}
@@ -409,7 +412,7 @@ function fitArchitectureCellFonts(){
 
 let activeNetworkEditor=null;
 const networkDrafts={A:null,B:null};
-let savedGlobalSettings={rounds:10,minutes:60,memoryMiB:250};
+let savedGlobalSettings={rounds:10,minutes:DEFAULT_CLOCK_MINUTES,memoryMiB:DEFAULT_MEMORY_BUDGET_MIB};
 function showModal(id){const el=document.getElementById(id);if(el){el.hidden=false;const first=el.querySelector('input:not([type=checkbox]),select');if(first)setTimeout(()=>first.focus(),0);}}
 function closeModal(id){
   const el=document.getElementById(id);if(el)el.hidden=true;
@@ -420,7 +423,12 @@ function closeModal(id){
     renderGlobalMemorySummary();updateNetworkDescriptions();
   }
 }
-function currentMemoryBudgetMiB(){return Math.max(32,Number(document.getElementById('memoryBudget')?.value)||savedGlobalSettings.memoryMiB||250);}
+function currentMemoryBudgetMiB(){return Math.max(32,Number(document.getElementById('memoryBudget')?.value)||savedGlobalSettings.memoryMiB||DEFAULT_MEMORY_BUDGET_MIB);}
+function formatClockSetting(minutes){
+  const t=window.NNT_I18N?window.NNT_I18N.t:(key=>key);
+  if(minutes<1)return Number((minutes*60).toFixed(2))+' '+t('js_sec_player');
+  return minutes+' '+t('js_min_player');
+}
 function updateGlobalConfigSummary(){
   const el=document.getElementById('globalConfigSummary');
   if(!el)return;
@@ -428,7 +436,7 @@ function updateGlobalConfigSummary(){
   const minutes=savedGlobalSettings.minutes;
   const memory=savedGlobalSettings.memoryMiB;
   const t=window.NNT_I18N?window.NNT_I18N.t:(k=>k);
-  el.textContent=rounds+' '+t('js_rounds_word')+' · '+minutes+' '+t('js_min_player')+' · '+memory+' MiB '+t('js_per_net');
+  el.textContent=rounds+' '+t('js_rounds_word')+' · '+formatClockSetting(minutes)+' · '+memory+' MiB '+t('js_per_net');
   el.title=el.textContent;
 }
 function renderGlobalMemorySummary(){
@@ -910,7 +918,7 @@ function buildTournamentFinalReport(rounds,stopped){
   const totalMovesB=completedGames.reduce((sum,game)=>sum+(game.movesB||0),0);
   addLine('INFORME COMPLETO DEL TORNEO');
   addLine('Estado: '+(stopped?'detenido':'finalizado')+' · Rondas completadas: '+completed+' / '+rounds+' · Tiempo total: '+document.getElementById('tournamentElapsed').textContent);
-  addLine('Configuración global: '+savedGlobalSettings.rounds+' rondas · '+savedGlobalSettings.minutes+' min por jugador y partida · '+savedGlobalSettings.memoryMiB+' MiB estimados por red · sin incremento.');
+  addLine('Configuración global: '+savedGlobalSettings.rounds+' rondas · reloj '+formatClockSetting(savedGlobalSettings.minutes)+' por partida · '+savedGlobalSettings.memoryMiB+' MiB estimados por red · sin incremento.');
   addLine('Criterio del torneo: los puntos oficiales de ajedrez determinan el ganador; la eficiencia solo desempata. El puntaje experimental ponderado es informativo.');
   addLine('Pesos del puntaje experimental: ajedrez '+SCORE_CHESS_WEIGHT+' · eficiencia '+SCORE_EFFICIENCY_WEIGHT+' · referencia de entrenamiento '+TRAINING_REFERENCE_SECONDS_PER_ROUND+' s/ronda.');
   addLine('');
