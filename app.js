@@ -363,6 +363,9 @@ function updateCompetitorNames(){
   document.getElementById('legendNameA').textContent=playerName(true);document.getElementById('legendNameB').textContent=playerName(false);
   updateNetworkDescriptions();
 }
+function networkConfigurationTitle(key){
+  return JSON.stringify(networkDraftJSON({name:currentName(key),layers:currentLayers(key),settings:currentSettings(key)}),null,2);
+}
 function setArchitectureCellText(key,text,title=''){
   const cell=document.getElementById(key==='A'?'netA_desc':'netB_desc');
   if(!cell)return;
@@ -370,7 +373,7 @@ function setArchitectureCellText(key,text,title=''){
   span.className='archText';
   span.textContent=String(text);
   cell.replaceChildren(span);
-  cell.title=title;
+  cell.title=[title,networkConfigurationTitle(key)].filter(Boolean).join('\n\n');
   // Mide después de que el navegador haya aplicado el ancho real de la tabla.
   requestAnimationFrame(fitArchitectureCellFonts);
 }
