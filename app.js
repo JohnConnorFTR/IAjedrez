@@ -276,13 +276,29 @@ function sigmoid(z){
   if(z>=0){const exp=Math.exp(-z);return 1/(1+exp);}
   const exp=Math.exp(z);return exp/(1+exp);
 }
+const GELU_SQRT_2_OVER_PI=Math.sqrt(2/Math.PI);
+const GELU_CUBIC_COEFFICIENT=0.044715;
+function geluTanhArgument(z){
+  return GELU_SQRT_2_OVER_PI*(z+GELU_CUBIC_COEFFICIENT*z*z*z);
+}
 function activateHidden(z,name){
+  if(name==='SiLU')return z*sigmoid(z);
+  if(name==='GELU')return 0.5*z*(1+Math.tanh(geluTanhArgument(z)));
   if(name==='Sigmoid')return sigmoid(z);
   if(name==='Tanh')return Math.tanh(z);
   if(name==='LeakyReLU')return z>0?z:0.01*z;
   return z>0?z:0;
 }
 function activationDerivative(z,a,name){
+  if(name==='SiLU'){
+    const s=sigmoid(z);
+    return s+z*s*(1-s);
+  }
+  if(name==='GELU'){
+    const t=Math.tanh(geluTanhArgument(z));
+    const innerDerivative=GELU_SQRT_2_OVER_PI*(1+3*GELU_CUBIC_COEFFICIENT*z*z);
+    return 0.5*(1+t)+0.5*z*(1-t*t)*innerDerivative;
+  }
   if(name==='Sigmoid')return a*(1-a);
   if(name==='Tanh')return 1-a*a;
   if(name==='LeakyReLU')return z>0?1:0.01;
@@ -652,7 +668,7 @@ function validateNetworkDraft(draft){
   if(typeof c.quantizationEnabled!=='boolean')return'La opción de cuantización debe ser verdadera o falsa.';
   if(!['manual','automatic'].includes(c.quantizationMode))return'El modo de cuantización debe ser manual o automático.';
   if(!['SGD','Momentum','Adam'].includes(c.optimizer))return'Optimizador no reconocido. Elegí SGD, Momentum o Adam.';
-  if(!['ReLU','LeakyReLU','Tanh','Sigmoid'].includes(c.activation))return'Función de activación oculta no reconocida.';
+  if(!['ReLU','LeakyReLU','Tanh','Sigmoid','SiLU','GELU'].includes(c.activation))return'Función de activación oculta no reconocida.';
   if(!['tanh','sigmoid'].includes(c.outputActivation))return'Función de activación de salida no reconocida.';
   if(!['He','Xavier'].includes(c.initializer))return'Inicialización de pesos no reconocida.';
   const ranges=[['learningRate',c.learningRate,0.000001,1],['gamma',c.gamma,0,1],['lambda',c.lambda,0,1],['epsilon',c.epsilon,0,1],['materialPrior',c.materialPrior,0,2],['trainSteps',c.trainSteps,1,1000],['replayCapacity',c.replayCapacity,1,20000]];
@@ -947,7 +963,7 @@ function buildAIDesignPrompt(key){
     JSON.stringify(networkDraftJSON(opponentDraft),null,2),
     '',
     'DESIGN REQUIREMENTS',
-    'Use only a fully connected MLP. Hidden activations: ReLU, LeakyReLU, Tanh, or Sigmoid. Initializers: He or Xavier. Optimizers: SGD, Momentum, or Adam. Output: one unit with activation "tanh" or "sigmoid".',
+    'Use only a fully connected MLP. Hidden activations: ReLU, LeakyReLU, Tanh, Sigmoid, SiLU, or GELU. SiLU(x)=x*sigmoid(x); GELU uses the tanh approximation. Initializers: He or Xavier. Optimizers: SGD, Momentum, or Adam. Output: one unit with activation "tanh" or "sigmoid".',
     'architecture.residualConnections is a boolean, default false. If true, add identity skip connections between consecutive hidden layers only when their widths match. At least one such pair is required; this adds no trainable parameters.',
     'architecture.quantization is {enabled:boolean, mode:"manual"|"automatic"}. Default to {enabled:false,mode:"manual"}. If enabled, preserve the Float32 master weights for training and create an INT8 inference copy. Automatic uses INT8 for every turn; manual exposes an independent in-tournament toggle applied at the next turn. Do not claim it is faster without measuring it in this browser.',
     'Required input: piecePlanes=true (768 units). Optional inputs: mobility (+256), ruleState (+14), lastMove (+128). Set inputUnits to exactly 768 plus the enabled optional groups.',
@@ -1800,6 +1816,8 @@ const NETWORK_LEARNING_GUIDES = {
       '<strong>Leaky ReLU:</strong> como ReLU, pero deja pasar una pequeña pendiente para valores negativos. Reduce el riesgo de neuronas muertas; introduce una pendiente fija que puede no ser ideal para todos los datos.',
       '<strong>Tanh:</strong> comprime las activaciones entre −1 y +1 y las centra alrededor de cero. Puede producir representaciones acotadas; cuando se satura cerca de −1 o +1, los gradientes se vuelven pequeños y el aprendizaje puede ralentizarse.',
       '<strong>Sigmoid:</strong> comprime las activaciones de forma suave y las mantiene acotadas entre 0 y 1, lo que puede ayudar a limitar su escala; sin embargo, no está centrada en cero y, con entradas extremas, puede saturarse, debilitar los gradientes y ralentizar el aprendizaje.',
+      '<strong>SiLU:</strong> calcula x·Sigmoid(x): multiplica la entrada por su sigmoide y atenúa suavemente los valores negativos, en vez de cortarlos de golpe como ReLU. <strong>Ventaja:</strong> mantiene una respuesta suave y gradientes en parte de la zona negativa. <strong>Desventajas:</strong> requiere más cálculo que ReLU y no garantiza mejores resultados. <strong>Conviene probarla</strong> si buscás esa transición suave y el tiempo de cálculo alcanza; <strong>no conviene priorizarla</strong> si necesitás máxima velocidad o si pruebas comparables no muestran una mejora frente a ReLU o Leaky ReLU.',
+      '<strong>GELU:</strong> pondera cada entrada con una curva suave que atenúa gradualmente los valores negativos, en lugar de cortarlos bruscamente; este motor usa la aproximación tanh de GELU. <strong>Ventaja:</strong> permite transiciones graduales y puede conservar información negativa. <strong>Desventajas:</strong> requiere más cálculo que ReLU y no garantiza mejores resultados. <strong>Conviene probarla</strong> si esa respuesta suave ayuda en pruebas comparables y hay margen de tiempo; <strong>no conviene priorizarla</strong> si el reloj es ajustado o no mejora el rendimiento frente a alternativas más rápidas.',
       'Cambiar la activación oculta no modifica el número de parámetros. La activación de salida se configura por separado como Tanh o Sigmoid; ambas producen una evaluación en el rango firmado usado para las posiciones.'
     ]
   },
@@ -1814,7 +1832,7 @@ const NETWORK_LEARNING_GUIDES = {
   initializer: {
     title: 'Método que asigna los valores iniciales aleatorios de los pesos al crear la red.',
     paragraphs: [
-      '<strong>He:</strong> escala la dispersión según el tamaño de la capa anterior y está pensada especialmente para ReLU y Leaky ReLU. Ayuda a mantener activaciones con una escala razonable en esas redes.',
+      '<strong>He:</strong> escala la dispersión según el tamaño de la capa anterior. Es una opción común para ReLU, Leaky ReLU y activaciones suaves similares como SiLU y GELU; la combinación adecuada depende de la red.',
       '<strong>Xavier/Glorot:</strong> equilibra la varianza inicial según los anchos de entrada y salida; es una opción natural para activaciones como Tanh o Sigmoid.',
       'La inicialización solo actúa al crear los pesos. Cambiarla no cambia capas ni parámetros, pero sí el punto de partida del aprendizaje. No se aplica de nuevo entre rondas: la red conserva sus pesos dentro del torneo.'
     ]

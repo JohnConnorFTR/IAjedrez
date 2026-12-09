@@ -278,12 +278,24 @@
             <td>Salida suave acotada en <code>[0, 1]</code>; puede representar compuertas graduales.</td>
             <td>Se satura con entradas extremas y sus gradientes pueden debilitarse en redes profundas.</td>
           </tr>
+          <tr>
+            <td><code>SiLU</code></td>
+            <td>$x \cdot \sigma(x)$</td>
+            <td>Transición suave; conserva parte de la señal negativa en lugar de cortarla bruscamente.</td>
+            <td>Más costosa que ReLU y no garantiza mejor aprendizaje.</td>
+          </tr>
+          <tr>
+            <td><code>GELU</code></td>
+            <td>$\frac{1}{2}x\left(1+\tanh\left(\sqrt{\frac{2}{\pi}}(x+0.044715x^3)\right)\right)$</td>
+            <td>Pondera gradualmente las entradas y puede conservar información negativa.</td>
+            <td>Más costosa que ReLU; esta implementación usa una aproximación tanh.</td>
+          </tr>
         </tbody>
       </table>
 
       <h3>Inicialización de Pesos</h3>
       <ul>
-        <li><strong>He:</strong> escala los pesos según $\sqrt{2 / N_{\text{in}}}$. Compensando que ReLU anula la mitad negativa, es la mejor pareja para <code>ReLU</code> y <code>LeakyReLU</code>.</li>
+        <li><strong>He:</strong> escala los pesos según $\sqrt{2 / N_{\text{in}}}$. Es una opción común para <code>ReLU</code>, <code>LeakyReLU</code> y activaciones suaves similares como <code>SiLU</code> y <code>GELU</code>; la combinación adecuada depende de la red.</li>
         <li><strong>Xavier (Glorot):</strong> equilibra la varianza entre entrada y salida. Es una opción natural para <code>Tanh</code> y <code>Sigmoid</code>; usarla con ReLU puede atenuar la señal en capas profundas.</li>
       </ul>
     </section>

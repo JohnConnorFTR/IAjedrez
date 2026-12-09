@@ -23,7 +23,7 @@
       idx_cta_github: 'Ver en GitHub',
       idx_what_title: '¿Qué podés hacer?',
       idx_c1_t: 'Arquitecturas a medida',
-      idx_c1_p: 'Configurá capas ocultas, neuronas, funciones de activación (ReLU, Leaky ReLU, Tanh, Sigmoid), activación de salida (Tanh o Sigmoid), inicializadores (He, Xavier) y optimizadores (SGD, Momentum, Adam) para cada competidor.',
+      idx_c1_p: 'Configurá capas ocultas, neuronas, funciones de activación (ReLU, Leaky ReLU, Tanh, Sigmoid, SiLU, GELU), activación de salida (Tanh o Sigmoid), inicializadores (He, Xavier) y optimizadores (SGD, Momentum, Adam) para cada competidor.',
       idx_c2_t: 'Entradas del tablero',
       idx_c2_p: 'Elegí qué información recibe cada red: 768 planos obligatorios de piezas más mapas opcionales de movilidad, estado reglamentario y última jugada.',
       idx_c3_t: 'Entrenamiento entre rondas',
@@ -247,6 +247,8 @@
         <li><code>LeakyReLU</code>: evita neuronas muertas; combinar con <strong>He</strong>.</li>
         <li><code>Tanh</code>: salida en <code>[-1, +1]</code>, se satura en extremos; combinar con <strong>Xavier</strong>.</li>
         <li><code>Sigmoid</code>: salida en <code>[0, 1]</code>; puede saturarse en los extremos. La inicialización y profundidad influyen en sus gradientes.</li>
+        <li><code>SiLU</code>: transición suave <code>x·sigmoid(x)</code> que conserva parte de la señal negativa; requiere más cálculo que ReLU.</li>
+        <li><code>GELU</code>: pondera suavemente las entradas; en este motor usa aproximación tanh y requiere más cálculo que ReLU.</li>
       </ul></section>
       <section><h2>5. Configuración Global y Métricas</h2><ul>
         <li><strong>Reloj oficial (min):</strong> admite decimales (<code>0.05</code> a <code>600</code>). Al llegar a <code>≤ 10%</code> se marca en rojo.</li>
@@ -266,7 +268,7 @@
       idx_cta_github: 'View on GitHub',
       idx_what_title: 'What can you do?',
       idx_c1_t: 'Custom architectures',
-      idx_c1_p: 'Configure hidden layers, neurons, hidden activations (ReLU, Leaky ReLU, Tanh, Sigmoid), output activation (Tanh or Sigmoid), initializers (He, Xavier), and optimizers (SGD, Momentum, Adam) for each competitor.',
+      idx_c1_p: 'Configure hidden layers, neurons, hidden activations (ReLU, Leaky ReLU, Tanh, Sigmoid, SiLU, GELU), output activation (Tanh or Sigmoid), initializers (He, Xavier), and optimizers (SGD, Momentum, Adam) for each competitor.',
       idx_c2_t: 'Board inputs',
       idx_c2_p: 'Choose what each network sees: 768 mandatory piece planes plus optional mobility maps, rule state, and last move.',
       idx_c3_t: 'Between-round training',
@@ -487,6 +489,8 @@
         <li><code>LeakyReLU</code>: prevents dead neurons; pair with <strong>He</strong>.</li>
         <li><code>Tanh</code>: bounded in <code>[-1, +1]</code>, saturates at extremes; pair with <strong>Xavier</strong>.</li>
         <li><code>Sigmoid</code>: bounded in <code>[0, 1]</code> and may saturate at extremes; initialization and depth affect its gradients.</li>
+        <li><code>SiLU</code>: smooth <code>x·sigmoid(x)</code> transition that preserves some negative signal; costs more than ReLU.</li>
+        <li><code>GELU</code>: smoothly weights inputs; this engine uses the tanh approximation, which costs more than ReLU.</li>
       </ul></section>
       <section><h2>5. Global Settings and Metrics</h2><ul>
         <li><strong>Official clock (min):</strong> accepts decimals (<code>0.05</code> to <code>600</code>). Turns red at <code>≤ 10%</code> remaining.</li>
@@ -506,7 +510,7 @@
       idx_cta_github: '在 GitHub 查看',
       idx_what_title: '你可以做什么？',
       idx_c1_t: '自定义网络架构',
-      idx_c1_p: '为每个参赛网络配置隐藏层、神经元数量、隐藏层激活函数（ReLU、Leaky ReLU、Tanh、Sigmoid）、输出激活函数（Tanh 或 Sigmoid）、初始化器（He、Xavier）和优化器（SGD、Momentum、Adam）。',
+      idx_c1_p: '为每个参赛网络配置隐藏层、神经元数量、隐藏层激活函数（ReLU、Leaky ReLU、Tanh、Sigmoid、SiLU、GELU）、输出激活函数（Tanh 或 Sigmoid）、初始化器（He、Xavier）和优化器（SGD、Momentum、Adam）。',
       idx_c2_t: '棋盘输入特征',
       idx_c2_p: '自由选择网络接收的信息：768 个必选棋子平面，以及可选的机动性映射、规则状态和上一步棋。',
       idx_c3_t: '轮间训练',
@@ -727,6 +731,8 @@
         <li><code>LeakyReLU</code>：避免神经元死亡；建议搭配 <strong>He</strong>。</li>
         <li><code>Tanh</code>：输出在 <code>[-1, +1]</code>，极端值会饱和；建议搭配 <strong>Xavier</strong>。</li>
         <li><code>Sigmoid</code>：输出在 <code>[0, 1]</code>，极端输入下可能饱和；初始化和网络深度会影响梯度。</li>
+        <li><code>SiLU</code>：平滑的 <code>x·sigmoid(x)</code>，保留部分负信号；计算成本高于 ReLU。</li>
+        <li><code>GELU</code>：平滑地调整输入权重；本程序使用 tanh 近似，计算成本高于 ReLU。</li>
       </ul></section>
       <section><h2>5. 全局设置与评估指标</h2><ul>
         <li><strong>官方用时（分钟）：</strong>支持小数（<code>0.05</code> 至 <code>600</code>），剩余 <code>≤ 10%</code> 时变红。</li>
@@ -746,7 +752,7 @@
       idx_cta_github: 'Открыть на GitHub',
       idx_what_title: 'Что можно делать?',
       idx_c1_t: 'Гибкая архитектура',
-      idx_c1_p: 'Настраивайте скрытые слои, число нейронов, активации скрытых слоёв (ReLU, Leaky ReLU, Tanh, Sigmoid), активацию выхода (Tanh или Sigmoid), инициализаторы (He, Xavier) и оптимизаторы (SGD, Momentum, Adam) для каждого участника.',
+      idx_c1_p: 'Настраивайте скрытые слои, число нейронов, активации скрытых слоёв (ReLU, Leaky ReLU, Tanh, Sigmoid, SiLU, GELU), активацию выхода (Tanh или Sigmoid), инициализаторы (He, Xavier) и оптимизаторы (SGD, Momentum, Adam) для каждого участника.',
       idx_c2_t: 'Входные данные доски',
       idx_c2_p: 'Выбирайте, что видит сеть: 768 обязательных плоскостей фигур плюс опциональные карты мобильности, состояния правил и последнего хода.',
       idx_c3_t: 'Обучение между раундами',
@@ -967,6 +973,8 @@
         <li><code>LeakyReLU</code>: избегает мёртвых нейронов; сочетайте с <strong>He</strong>.</li>
         <li><code>Tanh</code>: выход в <code>[-1, +1]</code>, насыщается на краях; сочетайте с <strong>Xavier</strong>.</li>
         <li><code>Sigmoid</code>: выход в <code>[0, 1]</code>, может насыщаться на краях; инициализация и глубина влияют на градиенты.</li>
+        <li><code>SiLU</code>: плавная функция <code>x·sigmoid(x)</code>, сохраняющая часть отрицательного сигнала; вычислительно дороже ReLU.</li>
+        <li><code>GELU</code>: плавно взвешивает входы; здесь используется tanh-аппроксимация, вычислительно дороже ReLU.</li>
       </ul></section>
       <section><h2>5. Глобальные настройки и метрики</h2><ul>
         <li><strong>Контроль времени (мин):</strong> дробные значения (<code>0.05</code>–<code>600</code>). Красный при <code>≤ 10%</code>.</li>
@@ -986,7 +994,7 @@
       idx_cta_github: 'Auf GitHub ansehen',
       idx_what_title: 'Was kannst du tun?',
       idx_c1_t: 'Maßgeschneiderte Architekturen',
-      idx_c1_p: 'Konfiguriere versteckte Schichten, Neuronen, Aktivierungen (ReLU, Leaky ReLU, Tanh, Sigmoid), die Ausgabeaktivierung (Tanh oder Sigmoid), Initialisierer (He, Xavier) und Optimierer (SGD, Momentum, Adam).',
+      idx_c1_p: 'Konfiguriere versteckte Schichten, Neuronen, Aktivierungen (ReLU, Leaky ReLU, Tanh, Sigmoid, SiLU, GELU), die Ausgabeaktivierung (Tanh oder Sigmoid), Initialisierer (He, Xavier) und Optimierer (SGD, Momentum, Adam).',
       idx_c2_t: 'Bretteingaben',
       idx_c2_p: 'Wähle, was jedes Netz sieht: 768 obligatorische Figurenebenen sowie optionale Mobilitätskarten, Regelstatus und letzter Zug.',
       idx_c3_t: 'Training zwischen den Runden',
@@ -1207,6 +1215,8 @@
         <li><code>LeakyReLU</code>: vermeidet tote Neuronen; mit <strong>He</strong> kombinieren.</li>
         <li><code>Tanh</code>: Ausgang in <code>[-1, +1]</code>, sättigt an Rändern; mit <strong>Xavier</strong> kombinieren.</li>
         <li><code>Sigmoid</code>: Ausgang in <code>[0, 1]</code>, kann an den Rändern sättigen; Initialisierung und Tiefe beeinflussen die Gradienten.</li>
+        <li><code>SiLU</code>: glatter Übergang <code>x·sigmoid(x)</code>, der einen Teil negativer Signale erhält; rechenintensiver als ReLU.</li>
+        <li><code>GELU</code>: gewichtet Eingaben weich; diese Implementierung nutzt die tanh-Approximation und benötigt mehr Rechenaufwand als ReLU.</li>
       </ul></section>
       <section><h2>5. Globale Einstellungen und Metriken</h2><ul>
         <li><strong>Bedenkzeit (Min):</strong> Dezimalwerte (<code>0.05</code>–<code>600</code>). Wird bei <code>≤ 10%</code> rot.</li>
@@ -1274,6 +1284,8 @@
           '<strong>Leaky ReLU:</strong> como ReLU, pero deja pasar una pequeña pendiente para valores negativos. Reduce el riesgo de neuronas muertas, aunque esa pendiente fija puede no ser ideal para todos los datos.',
           '<strong>Tanh:</strong> comprime las activaciones entre −1 y +1 y las centra alrededor de cero. Cuando se satura cerca de los extremos, los gradientes se vuelven pequeños y el aprendizaje puede ralentizarse.',
           '<strong>Sigmoid:</strong> comprime las activaciones de forma suave y las mantiene acotadas entre 0 y 1, lo que puede ayudar a limitar su escala; sin embargo, no está centrada en cero y, con entradas extremas, puede saturarse, debilitar los gradientes y ralentizar el aprendizaje.',
+          '<strong>SiLU:</strong> calcula x·Sigmoid(x): multiplica la entrada por su sigmoide y atenúa suavemente los valores negativos, en vez de cortarlos de golpe como ReLU. <strong>Ventaja:</strong> mantiene una respuesta suave y gradientes en parte de la zona negativa. <strong>Desventajas:</strong> requiere más cálculo que ReLU y no garantiza mejores resultados. <strong>Conviene probarla</strong> si buscás esa transición suave y el tiempo de cálculo alcanza; <strong>no conviene priorizarla</strong> si necesitás máxima velocidad o si pruebas comparables no muestran una mejora frente a ReLU o Leaky ReLU.',
+          '<strong>GELU:</strong> pondera cada entrada con una curva suave que atenúa gradualmente los valores negativos, en lugar de cortarlos bruscamente; este motor usa la aproximación tanh de GELU. <strong>Ventaja:</strong> permite transiciones graduales y puede conservar información negativa. <strong>Desventajas:</strong> requiere más cálculo que ReLU y no garantiza mejores resultados. <strong>Conviene probarla</strong> si esa respuesta suave ayuda en pruebas comparables y hay margen de tiempo; <strong>no conviene priorizarla</strong> si el reloj es ajustado o no mejora el rendimiento frente a alternativas más rápidas.',
           'Esta opción afecta solo a las capas ocultas y no cambia el número de parámetros. La activación de salida se configura por separado como Tanh o Sigmoid; la salida Sigmoid se transforma al rango firmado de evaluación y no representa una probabilidad de ganar.'
         ]
       }
@@ -1302,6 +1314,8 @@
           '<strong>Leaky ReLU:</strong> like ReLU, but lets a small slope pass for negative values. It reduces the risk of dead neurons; it introduces a fixed slope that may not suit all data.',
           '<strong>Tanh:</strong> squashes activations between −1 and +1 and centers them around zero. It can produce bounded representations; when it saturates near −1 or +1, gradients become small and learning can slow down.',
           '<strong>Sigmoid:</strong> smoothly bounds activations between 0 and 1, which can help limit their scale; however, it is not zero-centered and can saturate on extreme inputs, weakening gradients and slowing learning.',
+          '<strong>SiLU:</strong> computes x·Sigmoid(x), scaling each input smoothly so negative values are attenuated rather than abruptly cut off as with ReLU. <strong>Advantage:</strong> it has a smooth response and retains gradients through part of the negative range. <strong>Drawbacks:</strong> it costs more to compute than ReLU and does not guarantee better results. <strong>Try it</strong> when that smooth transition is useful and there is time for the extra computation; <strong>do not prioritize it</strong> when maximum speed matters or comparable tests show no improvement over ReLU or Leaky ReLU.',
+          '<strong>GELU:</strong> smoothly weights each input, gradually attenuating negative values instead of cutting them off abruptly; this engine uses GELU’s tanh approximation. <strong>Advantage:</strong> it allows gradual transitions and can preserve negative information. <strong>Drawbacks:</strong> it costs more to compute than ReLU and does not guarantee better results. <strong>Try it</strong> when comparable tests show a benefit and there is enough time; <strong>do not prioritize it</strong> with a tight clock or when faster alternatives perform just as well.',
           'Changing it does not modify the parameter count, but it changes how the network represents relationships. The single output can use tanh or sigmoid; sigmoid values are mapped to the signed evaluation range.'
         ]
       },
@@ -1316,7 +1330,7 @@
       initializer: {
         title: 'Method that assigns initial random weight values when creating the network.',
         paragraphs: [
-          '<strong>He:</strong> scales spread by the size of the previous layer and is designed especially for ReLU and Leaky ReLU. It helps keep activations at a reasonable scale in those networks.',
+          '<strong>He:</strong> scales spread by the size of the previous layer. It is a common choice for ReLU, Leaky ReLU, and similar smooth activations such as SiLU and GELU; the right pairing depends on the network.',
           '<strong>Xavier/Glorot:</strong> balances the initial variance using both layer widths and is a natural choice for activations like tanh or sigmoid.',
           'Initialization only acts when weights are created. Changing it does not change layers or parameters, but it changes the starting point of learning. It is not re-applied between rounds: the network keeps its weights during the tournament.'
         ]
@@ -1490,6 +1504,8 @@
           '<strong>Leaky ReLU：</strong>类似 ReLU，但对负值保留小斜率。降低神经元死亡风险；引入的固定斜率未必适合所有数据。',
           '<strong>Tanh：</strong>将激活压缩到 −1 到 +1 并以零为中心。可产生有界表示；在 −1 或 +1 附近饱和时梯度变小，学习可能变慢。',
           '<strong>Sigmoid：</strong>平滑地将激活限制在 0 到 1，有助于控制其数值范围；但输出不以零为中心，极端输入会使其饱和、削弱梯度并减慢学习。',
+          '<strong>SiLU：</strong>计算 x·Sigmoid(x)，平滑地缩放输入，使负值逐渐减弱而不是像 ReLU 那样突然截断。<strong>优点：</strong>过渡平滑，并在部分负值区域保留梯度。<strong>缺点：</strong>计算成本高于 ReLU，且不保证效果更好。<strong>适合尝试：</strong>需要平滑过渡且有额外计算时间时；如果速度优先，或对照测试没有显示优于 ReLU/Leaky ReLU，则不必优先选择。',
+          '<strong>GELU：</strong>用平滑曲线调整输入权重，逐渐减弱负值而不是突然截断；本程序使用 GELU 的 tanh 近似。<strong>优点：</strong>过渡渐进，并可保留部分负值信息。<strong>缺点：</strong>计算成本高于 ReLU，且不保证效果更好。<strong>适合尝试：</strong>对照测试显示收益且时间充足时；时钟紧张或更快的选项效果相当时，不必优先选择。',
           '更改它不会改变参数数量，但会改变网络表达关系的方式。输出可配置为 tanh 或 sigmoid，sigmoid 输出会映射回有符号的局面评估范围。'
         ]
       },
@@ -1504,7 +1520,7 @@
       initializer: {
         title: '创建网络时分配初始随机权重的方法。',
         paragraphs: [
-          '<strong>He：</strong>按上一层规模缩放方差，专为 ReLU 和 Leaky ReLU 设计，有助于保持合理的激活尺度。',
+          '<strong>He：</strong>按上一层规模缩放方差，常用于 ReLU、Leaky ReLU，以及 SiLU 和 GELU 等类似的平滑激活；合适的搭配取决于网络。',
           '<strong>Xavier/Glorot：</strong>根据层的输入和输出宽度平衡初始方差，通常适合 tanh 或 sigmoid 等激活函数。',
           '初始化仅在创建权重时起作用。更改它不会改变层数或参数量，但会改变学习的起点。轮间不会重新初始化：网络在锦标赛中保留权重。'
         ]
@@ -1678,6 +1694,8 @@
           '<strong>Leaky ReLU:</strong> как ReLU, но пропускает малый наклон для отрицательных значений. Снижает риск «мёртвых нейронов»; вводит фиксированный наклон, который не всегда идеален.',
           '<strong>Tanh:</strong> сжимает активации между −1 и +1 вокруг нуля. Даёт ограниченные представления; при насыщении у −1 или +1 градиенты становятся малы и обучение замедляется.',
           '<strong>Sigmoid:</strong> плавно ограничивает активации диапазоном 0–1, что помогает контролировать их масштаб; однако выход не центрирован вокруг нуля, а на крайних входах функция насыщается, ослабляет градиенты и замедляет обучение.',
+          '<strong>SiLU:</strong> вычисляет x·Sigmoid(x), плавно ослабляя отрицательные значения вместо резкого отсечения, как у ReLU. <strong>Преимущество:</strong> плавный отклик и сохранение градиента в части отрицательной области. <strong>Недостатки:</strong> вычислительно дороже ReLU и не гарантирует лучший результат. <strong>Стоит попробовать</strong>, если полезен плавный переход и есть запас времени; <strong>не стоит отдавать ей приоритет</strong>, когда важна максимальная скорость или сравнимые тесты не показывают улучшения относительно ReLU/Leaky ReLU.',
+          '<strong>GELU:</strong> плавно взвешивает каждый вход, постепенно ослабляя отрицательные значения, а не резко отсекая их; здесь используется tanh-аппроксимация GELU. <strong>Преимущество:</strong> постепенный переход и возможность сохранить часть отрицательной информации. <strong>Недостатки:</strong> вычислительно дороже ReLU и не гарантирует лучший результат. <strong>Стоит попробовать</strong>, если сравнимые тесты показывают пользу и времени достаточно; <strong>не стоит отдавать ей приоритет</strong> при ограниченном времени или отсутствии выигрыша у более быстрых вариантов.',
           'Смена активации не меняет число параметров, но меняет представление зависимостей. Выход настраивается как tanh или sigmoid; значения sigmoid преобразуются обратно в знаковую оценку.'
         ]
       },
@@ -1692,7 +1710,7 @@
       initializer: {
         title: 'Метод назначения начальных случайных весов при создании сети.',
         paragraphs: [
-          '<strong>He:</strong> масштабирует разброс по размеру предыдущего слоя и создан специально для ReLU и Leaky ReLU. Помогает сохранять разумный масштаб активаций.',
+          '<strong>He:</strong> масштабирует разброс по размеру предыдущего слоя. Часто используется с ReLU, Leaky ReLU и похожими плавными активациями, такими как SiLU и GELU; подходящее сочетание зависит от сети.',
           '<strong>Xavier/Glorot:</strong> балансирует начальную дисперсию с учётом ширины входа и выхода слоя и подходит для tanh или sigmoid.',
           'Инициализация срабатывает только при создании весов. Её смена не меняет слои и параметры, но меняет стартовую точку обучения. Между раундами не применяется повторно: сеть сохраняет веса в турнире.'
         ]
@@ -1866,6 +1884,8 @@
           '<strong>Leaky ReLU:</strong> wie ReLU, lässt aber eine kleine Steigung für negative Werte durch. Reduziert das Risiko toter Neuronen; führt eine feste Steigung ein, die nicht für alle Daten ideal ist.',
           '<strong>Tanh:</strong> komprimiert Aktivierungen zwischen −1 und +1 um null. Liefert begrenzte Repräsentationen; bei Sättigung nahe −1 oder +1 werden Gradienten klein und das Lernen verlangsamt sich.',
           '<strong>Sigmoid:</strong> begrenzt Aktivierungen glatt auf 0 bis 1 und kann dadurch ihre Größenordnung kontrollieren; sie ist jedoch nicht um null zentriert und kann bei extremen Eingaben sättigen, Gradienten abschwächen und das Lernen verlangsamen.',
+          '<strong>SiLU:</strong> berechnet x·Sigmoid(x) und schwächt negative Werte sanft ab, statt sie wie ReLU abrupt abzuschneiden. <strong>Vorteil:</strong> ein weicher Übergang, bei dem im negativen Bereich teilweise Gradienten erhalten bleiben. <strong>Nachteile:</strong> mehr Rechenaufwand als ReLU und keine garantierte Verbesserung. <strong>Probiere sie aus</strong>, wenn der weiche Übergang nützlich ist und genug Zeit für die Berechnung bleibt; <strong>priorisiere sie nicht</strong>, wenn maximale Geschwindigkeit zählt oder vergleichbare Tests keinen Vorteil gegenüber ReLU/Leaky ReLU zeigen.',
+          '<strong>GELU:</strong> gewichtet Eingaben mit einer weichen Kurve und schwächt negative Werte schrittweise ab, statt sie abrupt abzuschneiden; diese Engine nutzt die tanh-Approximation von GELU. <strong>Vorteil:</strong> sanfte Übergänge und teilweise Erhaltung negativer Informationen. <strong>Nachteile:</strong> mehr Rechenaufwand als ReLU und keine garantierte Verbesserung. <strong>Probiere sie aus</strong>, wenn vergleichbare Tests einen Vorteil zeigen und genug Zeit vorhanden ist; <strong>priorisiere sie nicht</strong> bei knapper Zeit oder wenn schnellere Optionen gleich gut abschneiden.',
           'Die Aktivierung ändert nicht die Parameterzahl, aber die Darstellung von Beziehungen. Der einzelne Ausgang kann tanh oder sigmoid verwenden; sigmoid-Werte werden zurück in die vorzeichenbehaftete Bewertung abgebildet.'
         ]
       },
@@ -1880,7 +1900,7 @@
       initializer: {
         title: 'Methode zur Zuweisung zufälliger Startgewichte beim Erstellen des Netzes.',
         paragraphs: [
-          '<strong>He:</strong> skaliert die Streuung nach der Größe der vorherigen Schicht und ist speziell für ReLU und Leaky ReLU gedacht. Hilft, Aktivierungen in einem sinnvollen Bereich zu halten.',
+          '<strong>He:</strong> skaliert die Streuung anhand der Größe der vorherigen Schicht. Eine übliche Wahl für ReLU, Leaky ReLU und ähnliche glatte Aktivierungen wie SiLU und GELU; die passende Kombination hängt vom Netzwerk ab.',
           '<strong>Xavier/Glorot:</strong> gleicht die Anfangsvarianz anhand der Ein- und Ausgabebreite aus und eignet sich für Aktivierungen wie tanh oder sigmoid.',
           'Die Initialisierung wirkt nur beim Erstellen der Gewichte. Sie ändert keine Schichten oder Parameter, aber den Startpunkt des Lernens. Sie wird zwischen Runden nicht erneut angewendet: Das Netz behält seine Gewichte im Turnier.'
         ]
