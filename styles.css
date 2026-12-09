@@ -129,7 +129,6 @@
   .modalClose { width:32px; height:32px; padding:0; background:#303744; font-size:18px; }
   .modalGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
   .field { display:flex; flex-direction:column; gap:6px; min-width:0; font-size:12px; color:#b8c1cf; }
-  .fieldHint { color:#8f9aaa; font-size:10.5px; line-height:1.4; font-weight:400; }
   .field.full { grid-column:1/-1; }
   .field input { width:100%; min-width:0; padding:9px 10px; border-radius:7px; border:1px solid #424b59; background:#0e1117; color:#f8fafc; font-size:14px; }
   .field input:focus { outline:2px solid #3b82f6; outline-offset:1px; }
