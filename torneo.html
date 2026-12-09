@@ -188,6 +188,10 @@
       <h3 data-i18n="t_net_arch" title="La arquitectura define las transformaciones aprendidas. Profundidad = cantidad de capas; anchura = neuronas por capa. Más capacidad puede aprender patrones complejos, a cambio de más memoria y cálculo.">Arquitectura</h3>
       <div class="field" data-i18n="t_net_layers">Capas ocultas</div>
       <div id="networkALayers" class="layerEditor" title="Cada fila es una capa oculta. Aumentar neuronas ensancha esa capa; agregar una fila aumenta la profundidad; quitar una fila reduce profundidad. Más capacidad puede representar patrones complejos, pero aumenta parámetros, RAM y tiempo de evaluación por jugada; una red demasiado lenta puede perder por tiempo."></div>
+      <label class="featureOption residualOption">
+        <input data-setting="residualConnections" type="checkbox" data-i18n-title="t_residual_help">
+        <span><strong data-i18n="t_residual_label">Conexiones residuales</strong><small data-i18n="t_residual_help">Suma la activación de la capa oculta anterior cuando ambas capas tienen el mismo ancho. Requiere al menos un par consecutivo de igual tamaño.</small></span>
+      </label>
     </div>
 
     
@@ -235,8 +239,8 @@
     </div>
     <div class="configSection">
       <h3 data-i18n="t_json_sec" title="El JSON permite guardar, compartir y reproducir una configuración completa. Importar aplica valores al borrador; Guardar participante confirma los cambios.">Configuración completa por JSON</h3>
-      <p class="modalSubtitle" data-i18n="t_json_sub">Este JSON contiene toda la configuración individual del participante: nombre, entradas, arquitectura, funciones de activación, inicialización, optimizador y parámetros de aprendizaje. Podés pegar un diseño generado por una IA, aplicarlo al borrador y guardarlo con «Guardar participante». Las rondas, el reloj y el presupuesto RAM compartido siguen en el engranaje global.</p>
-      <textarea class="jsonEditor" data-json-text spellcheck="false" aria-label="JSON completo de configuración de red" title="Editor de configuración completa. Incluye nombre, entradas, arquitectura, activación, inicialización, optimizador y aprendizaje. Aplicar JSON actualiza el borrador; no guarda hasta pulsar Guardar participante. No contiene pesos entrenados ni cambia los ajustes globales." placeholder='{
+      <p class="modalSubtitle" data-i18n="t_json_sub">Este JSON contiene toda la configuración individual del participante: nombre, entradas, arquitectura, conexiones residuales, funciones de activación, inicialización, optimizador y parámetros de aprendizaje. Podés pegar un diseño generado por una IA, aplicarlo al borrador y guardarlo con «Guardar participante». Las rondas, el reloj y el presupuesto RAM compartido siguen en el engranaje global.</p>
+      <textarea class="jsonEditor" data-json-text spellcheck="false" aria-label="JSON completo de configuración de red" title="Editor de configuración completa. Incluye nombre, entradas, arquitectura, conexiones residuales, activación, inicialización, optimizador y aprendizaje. Aplicar JSON actualiza el borrador; no guarda hasta pulsar Guardar participante. No contiene pesos entrenados ni cambia los ajustes globales." placeholder='{
   "schemaVersion": 2,
   "participant": {
     "name": "Mi red",
@@ -245,6 +249,7 @@
       "inputUnits": 768,
       "hiddenLayers": [128, 64],
       "hiddenActivation": "ReLU",
+      "residualConnections": false,
       "outputUnits": 1,
       "outputActivation": "tanh",
       "weightInitializer": "He"
@@ -310,6 +315,10 @@
       <h3 data-i18n="t_net_arch" title="La arquitectura define las transformaciones aprendidas. Profundidad = cantidad de capas; anchura = neuronas por capa. Más capacidad puede aprender patrones complejos, a cambio de más memoria y cálculo.">Arquitectura</h3>
       <div class="field" data-i18n="t_net_layers">Capas ocultas</div>
       <div id="networkBLayers" class="layerEditor" title="Cada fila es una capa oculta. Aumentar neuronas ensancha esa capa; agregar una fila aumenta la profundidad; quitar una fila reduce profundidad. Más capacidad puede representar patrones complejos, pero aumenta parámetros, RAM y tiempo de evaluación por jugada; una red demasiado lenta puede perder por tiempo."></div>
+      <label class="featureOption residualOption">
+        <input data-setting="residualConnections" type="checkbox" data-i18n-title="t_residual_help">
+        <span><strong data-i18n="t_residual_label">Conexiones residuales</strong><small data-i18n="t_residual_help">Suma la activación de la capa oculta anterior cuando ambas capas tienen el mismo ancho. Requiere al menos un par consecutivo de igual tamaño.</small></span>
+      </label>
     </div>
 
     
@@ -357,8 +366,8 @@
     </div>
     <div class="configSection">
       <h3 data-i18n="t_json_sec" title="El JSON permite guardar, compartir y reproducir una configuración completa. Importar aplica valores al borrador; Guardar participante confirma los cambios.">Configuración completa por JSON</h3>
-      <p class="modalSubtitle" data-i18n="t_json_sub">Este JSON contiene toda la configuración individual del participante: nombre, entradas, arquitectura, funciones de activación, inicialización, optimizador y parámetros de aprendizaje. Podés pegar un diseño generado por una IA, aplicarlo al borrador y guardarlo con «Guardar participante». Las rondas, el reloj y el presupuesto RAM compartido siguen en el engranaje global.</p>
-      <textarea class="jsonEditor" data-json-text spellcheck="false" aria-label="JSON completo de configuración de red" title="Editor de configuración completa. Incluye nombre, entradas, arquitectura, activación, inicialización, optimizador y aprendizaje. Aplicar JSON actualiza el borrador; no guarda hasta pulsar Guardar participante. No contiene pesos entrenados ni cambia los ajustes globales." placeholder='{
+      <p class="modalSubtitle" data-i18n="t_json_sub">Este JSON contiene toda la configuración individual del participante: nombre, entradas, arquitectura, conexiones residuales, funciones de activación, inicialización, optimizador y parámetros de aprendizaje. Podés pegar un diseño generado por una IA, aplicarlo al borrador y guardarlo con «Guardar participante». Las rondas, el reloj y el presupuesto RAM compartido siguen en el engranaje global.</p>
+      <textarea class="jsonEditor" data-json-text spellcheck="false" aria-label="JSON completo de configuración de red" title="Editor de configuración completa. Incluye nombre, entradas, arquitectura, conexiones residuales, activación, inicialización, optimizador y aprendizaje. Aplicar JSON actualiza el borrador; no guarda hasta pulsar Guardar participante. No contiene pesos entrenados ni cambia los ajustes globales." placeholder='{
   "schemaVersion": 2,
   "participant": {
     "name": "Mi red",
@@ -367,6 +376,7 @@
       "inputUnits": 768,
       "hiddenLayers": [128, 64],
       "hiddenActivation": "ReLU",
+      "residualConnections": false,
       "outputUnits": 1,
       "outputActivation": "tanh",
       "weightInitializer": "He"

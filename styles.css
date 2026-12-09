@@ -144,6 +144,7 @@
   .featureOption { display:flex; gap:8px; align-items:flex-start; padding:9px 10px; border:1px solid #303846; border-radius:8px; background:#151922; color:#cbd5e1; font-size:12px; line-height:1.35; }
   .featureOption input { margin:2px 0 0; accent-color:#3b82f6; }
   .featureOption small { display:block; color:#8995a5; font-size:10.5px; margin-top:3px; }
+  .residualOption { margin-top:8px; }
   .inputDimension { margin-top:8px; color:#93c5fd; font-size:11px; }
   .inlineValidation { min-height:16px; margin-top:8px; color:#fbbf24; font-size:11px; line-height:1.4; }
   .inlineValidation:empty { display:none; }

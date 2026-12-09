@@ -88,6 +88,8 @@
       t_net_inputs: 'Entradas neuronales',
       t_net_arch: 'Arquitectura',
       t_net_layers: 'Capas ocultas',
+      t_residual_label: 'Conexiones residuales',
+      t_residual_help: 'Suma la activación de la capa oculta anterior a la siguiente si ambas tienen el mismo ancho. Necesita al menos un par consecutivo de igual tamaño.',
       t_net_funcs: 'Funciones de la red',
       t_net_save: 'Guardar participante',
       t_net_sub: 'Configuración individual de esta red. Para comparar solamente arquitecturas, mantené iguales las entradas y los parámetros de entrenamiento de ambos participantes. Los pesos siempre se inicializan desde cero en cada torneo.',
@@ -110,7 +112,7 @@
       t_eps_lbl: 'Exploración epsilon',
       t_mat_lbl: 'Peso de valoración material',
       t_json_sec: 'Configuración completa por JSON',
-      t_json_sub: 'Este JSON contiene toda la configuración individual del participante. Podés pegar un diseño generado por una IA, aplicarlo al borrador y guardarlo con «Guardar participante».',
+      t_json_sub: 'Este JSON contiene toda la configuración individual del participante, incluidas las conexiones residuales. Podés pegar un diseño generado por una IA, aplicarlo al borrador y guardarlo con «Guardar participante».',
       t_json_apply: 'Aplicar JSON completo',
       t_json_export: 'Generar JSON completo',
       t_json_copy: 'Copiar JSON',
@@ -125,6 +127,7 @@
       t_over_budget: 'Supera el presupuesto común.',
       t_guide_how: 'Qué hace y cómo afecta',
       t_guide_enable: 'Qué aporta activarlo',
+      t_guide_more: 'Ver más detalles',
       t_guide_req: 'Por qué es obligatorio',
       t_guide_depth: 'Cómo afectan la profundidad y la anchura',
       t_guide_json: 'Qué contiene el JSON y cómo aplicarlo',
@@ -310,6 +313,8 @@
       t_net_inputs: 'Neural inputs',
       t_net_arch: 'Architecture',
       t_net_layers: 'Hidden layers',
+      t_residual_label: 'Residual connections',
+      t_residual_help: 'Adds the previous hidden layer activation to the next when both have the same width. At least one consecutive equal-width pair is required.',
       t_net_funcs: 'Network functions',
       t_net_save: 'Save competitor',
       t_net_sub: 'Individual settings for this network. To compare architectures alone, keep inputs and training parameters identical for both competitors. Weights always initialize from scratch in each tournament.',
@@ -332,7 +337,7 @@
       t_eps_lbl: 'Epsilon exploration',
       t_mat_lbl: 'Material prior weight',
       t_json_sec: 'Full JSON configuration',
-      t_json_sub: 'This JSON contains the full individual competitor configuration. Paste an AI-generated design, apply it to the draft, and save.',
+      t_json_sub: 'This JSON contains the full individual competitor configuration, including residual connections. Paste an AI-generated design, apply it to the draft, and save.',
       t_json_apply: 'Apply full JSON',
       t_json_export: 'Generate full JSON',
       t_json_copy: 'Copy JSON',
@@ -347,6 +352,7 @@
       t_over_budget: 'Exceeds common budget.',
       t_guide_how: 'What it does and how it affects',
       t_guide_enable: 'What enabling it adds',
+      t_guide_more: 'See more details',
       t_guide_req: 'Why it is required',
       t_guide_depth: 'How depth and width affect the network',
       t_guide_json: 'What the JSON contains and how to apply it',
@@ -530,6 +536,8 @@
       t_net_inputs: '神经输入',
       t_net_arch: '网络架构',
       t_net_layers: '隐藏层',
+      t_residual_label: '残差连接',
+      t_residual_help: '当相邻隐藏层宽度相同时，将前一层的激活值加到后一层。至少需要一对连续的同宽隐藏层。',
       t_net_funcs: '网络函数',
       t_net_save: '保存参赛者',
       t_net_sub: '此网络的独立配置。若仅对比网络架构，请保持双方的输入和训练参数一致。每次比赛权重都会从零初始化。',
@@ -552,7 +560,7 @@
       t_eps_lbl: 'Epsilon 探索率',
       t_mat_lbl: '子力先验权重',
       t_json_sec: '完整 JSON 配置',
-      t_json_sub: '此 JSON 包含参赛者的全部独立配置。您可以粘贴 AI 生成的设计，应用到草稿并保存。',
+      t_json_sub: '此 JSON 包含参赛者的全部独立配置，包括残差连接。您可以粘贴 AI 生成的设计，应用到草稿并保存。',
       t_json_apply: '应用完整 JSON',
       t_json_export: '生成完整 JSON',
       t_json_copy: '复制 JSON',
@@ -567,6 +575,7 @@
       t_over_budget: '超出公共预算。',
       t_guide_how: '作用与影响',
       t_guide_enable: '启用后的作用',
+      t_guide_more: '查看更多详情',
       t_guide_req: '为什么是必选项',
       t_guide_depth: '深度与宽度如何影响网络',
       t_guide_json: 'JSON 包含内容及应用方式',
@@ -750,6 +759,8 @@
       t_net_inputs: 'Нейронные входы',
       t_net_arch: 'Архитектура',
       t_net_layers: 'Скрытые слои',
+      t_residual_label: 'Остаточные связи',
+      t_residual_help: 'Складывает активацию предыдущего скрытого слоя со следующим, если их ширина совпадает. Нужна хотя бы одна пара соседних слоёв одинаковой ширины.',
       t_net_funcs: 'Функции сети',
       t_net_save: 'Сохранить участника',
       t_net_sub: 'Индивидуальные настройки сети. Для сравнения только архитектур оставьте входы и параметры обучения одинаковыми. Веса всегда инициализируются с нуля.',
@@ -772,7 +783,7 @@
       t_eps_lbl: 'Исследование epsilon',
       t_mat_lbl: 'Вес материального приора',
       t_json_sec: 'Полная настройка JSON',
-      t_json_sub: 'Этот JSON содержит все индивидуальные настройки участника. Вы можете вставить конфиг от ИИ, применить к черновику и сохранить.',
+      t_json_sub: 'Этот JSON содержит все индивидуальные настройки участника, включая остаточные связи. Вы можете вставить конфиг от ИИ, применить к черновику и сохранить.',
       t_json_apply: 'Применить JSON',
       t_json_export: 'Создать JSON',
       t_json_copy: 'Копировать JSON',
@@ -787,6 +798,7 @@
       t_over_budget: 'Превышает общий бюджет.',
       t_guide_how: 'Что делает и на что влияет',
       t_guide_enable: 'Что даёт включение',
+      t_guide_more: 'Подробнее',
       t_guide_req: 'Почему это обязательно',
       t_guide_depth: 'Как влияют глубина и ширина',
       t_guide_json: 'Что внутри JSON и как применить',
@@ -970,6 +982,8 @@
       t_net_inputs: 'Neuronale Eingänge',
       t_net_arch: 'Architektur',
       t_net_layers: 'Versteckte Schichten',
+      t_residual_label: 'Residualverbindungen',
+      t_residual_help: 'Addiert die Aktivierung der vorherigen verborgenen Schicht zur nächsten, wenn beide gleich breit sind. Mindestens ein benachbartes Paar gleicher Breite ist erforderlich.',
       t_net_funcs: 'Netzfunktionen',
       t_net_save: 'Teilnehmer speichern',
       t_net_sub: 'Individuelle Einstellungen für dieses Netz. Um nur Architekturen zu vergleichen, lasse Eingaben und Trainingsparameter bei beiden gleich. Gewichte starten immer bei null.',
@@ -992,7 +1006,7 @@
       t_eps_lbl: 'Epsilon-Exploration',
       t_mat_lbl: 'Material-Prior-Gewicht',
       t_json_sec: 'Vollständige JSON-Konfiguration',
-      t_json_sub: 'Dieses JSON enthält die gesamte Einzelkonfiguration. Füge ein KI-Design ein, wende es auf den Entwurf an und speichere.',
+      t_json_sub: 'Dieses JSON enthält die gesamte Einzelkonfiguration einschließlich Residualverbindungen. Füge ein KI-Design ein, wende es auf den Entwurf an und speichere.',
       t_json_apply: 'JSON anwenden',
       t_json_export: 'JSON erzeugen',
       t_json_copy: 'JSON kopieren',
@@ -1007,6 +1021,7 @@
       t_over_budget: 'Überschreitet das gemeinsame Budget.',
       t_guide_how: 'Was es tut und wie es wirkt',
       t_guide_enable: 'Was die Aktivierung bringt',
+      t_guide_more: 'Weitere Details',
       t_guide_req: 'Warum es erforderlich ist',
       t_guide_depth: 'Wie Tiefe und Breite wirken',
       t_guide_json: 'Was das JSON enthält und wie man es anwendet',
@@ -1312,6 +1327,15 @@
           'Disabling it makes the network evaluate the current position without an explicit marker of the previous move.'
         ]
       },
+      residualConnections: {
+        title: 'Adds identity skip connections between consecutive hidden layers when both have the same width.',
+        paragraphs: [
+          '<strong>What it does:</strong> for a matching pair of hidden layers, the previous layer activation is added to the next layer’s weighted sum and bias, before its activation function: output = activation(dense(input) + input).',
+          '<strong>Why it can help:</strong> the identity path lets information and gradients pass across the block without relying only on learned weights. This can make deeper networks easier to optimize and help preserve useful representations, but it does not guarantee stronger play.',
+          '<strong>Width requirement:</strong> skips are applied only between adjacent hidden layers with equal neuron counts. The default [128, 64] layers have no compatible pair; [128, 128] does. In [128, 64, 64], only the 64-to-64 pair gets a skip. Unequal widths use the normal dense connection; no projection is added.',
+          '<strong>Cost:</strong> identity skips add no trainable weights or optimizer states, so they do not increase the parameter count or estimated memory budget. They add a small amount of computation.'
+        ]
+      },
       fixedPieces: {
         title: 'Mandatory 768 inputs represent 12 piece types/sides across 64 squares, from the perspective of the player to move. They cannot be removed because they form the basic board description.',
         paragraphs: [
@@ -1480,6 +1504,15 @@
           '<strong>启用后</strong>增加两个 64 格平面：上一步的起点与终点。',
           '<strong>优点：</strong>提供近期上下文，有助识别应对、刚产生的威胁或回吃模式。<strong>缺点：</strong>增大首层且可能冗余，因为部分信息已体现在棋盘上。',
           '关闭后网络评估当前局面时不带前一步的显式标记。'
+        ]
+      },
+      residualConnections: {
+        title: '当相邻隐藏层宽度相同时，在它们之间添加恒等残差连接。',
+        paragraphs: [
+          '<strong>作用：</strong>对于宽度匹配的隐藏层，将前一层的激活值加到后一层的加权和与偏置上，再应用激活函数：输出 = 激活函数(稠密变换(输入) + 输入)。',
+          '<strong>潜在优点：</strong>恒等路径让信息和梯度不必只依赖学习到的权重即可跨越该层块，有助于优化较深的网络并保留有用表示，但不保证棋力一定提高。',
+          '<strong>宽度要求：</strong>仅在相邻且神经元数量相同的隐藏层之间建立连接。默认的 [128, 64] 不兼容；[128, 128] 可以。[128, 64, 64] 只会在最后一对 64 层之间连接。宽度不同仍使用普通稠密连接，不会添加投影层。',
+          '<strong>开销：</strong>恒等连接不增加可训练权重或优化器状态，因此不增加参数数量或估算内存，只增加少量计算。'
         ]
       },
       fixedPieces: {
@@ -1652,6 +1685,15 @@
           'Отключение заставляет сеть оценивать текущую позицию без явной отметки прошлого хода.'
         ]
       },
+      residualConnections: {
+        title: 'Добавляет тождественные остаточные связи между соседними скрытыми слоями одинаковой ширины.',
+        paragraphs: [
+          '<strong>Что происходит:</strong> для пары слоёв одинаковой ширины активация предыдущего слоя прибавляется к взвешенной сумме и смещению следующего до применения функции активации: выход = активация(плотное преобразование(вход) + вход).',
+          '<strong>Зачем это нужно:</strong> тождественный путь позволяет информации и градиентам проходить через блок не только по обученным весам. Это может облегчить оптимизацию более глубоких сетей и сохранить полезные представления, но не гарантирует более сильную игру.',
+          '<strong>Требование к ширине:</strong> связь создаётся только между соседними скрытыми слоями с одинаковым числом нейронов. Значения по умолчанию [128, 64] несовместимы; [128, 128] подходит. В [128, 64, 64] связь будет только между двумя слоями по 64. При разной ширине остаётся обычное плотное соединение; проекция не добавляется.',
+          '<strong>Затраты:</strong> тождественные связи не добавляют обучаемых весов или состояний оптимизатора, поэтому число параметров и оценка памяти не растут. Добавляется лишь небольшое вычисление.'
+        ]
+      },
       fixedPieces: {
         title: 'Обязательные 768 входов представляют 12 типов/сторон фигур на 64 клетках с точки зрения ходящего игрока. Их нельзя убрать, так как они образуют базовое описание доски.',
         paragraphs: [
@@ -1820,6 +1862,15 @@
           '<strong>Aktiviert</strong> werden zwei 64-Felder-Ebenen hinzugefügt: Start und Ziel des vorherigen Zuges.',
           '<strong>Vorteil:</strong> liefert aktuellen Kontext für Antworten, neue Drohungen oder Rückschläge. <strong>Nachteil:</strong> vergrößert die erste Schicht und kann redundant sein, da ein Teil bereits auf dem Brett sichtbar ist.',
           'Deaktiviert bewertet das Netz die aktuelle Stellung ohne explizite Markierung des vorherigen Zuges.'
+        ]
+      },
+      residualConnections: {
+        title: 'Fügt Identitäts-Residualverbindungen zwischen benachbarten versteckten Schichten gleicher Breite hinzu.',
+        paragraphs: [
+          '<strong>Funktion:</strong> Bei einem passenden Schichtpaar wird die Aktivierung der vorherigen Schicht vor der Aktivierungsfunktion zur gewichteten Summe und zum Bias der nächsten addiert: Ausgabe = Aktivierung(dichte Transformation(Eingabe) + Eingabe).',
+          '<strong>Möglicher Nutzen:</strong> Der Identitätspfad lässt Informationen und Gradienten den Block durchlaufen, ohne nur von gelernten Gewichten abzuhängen. Das kann tiefere Netze leichter optimierbar machen und nützliche Repräsentationen erhalten, garantiert aber keine stärkere Spielweise.',
+          '<strong>Breitenanforderung:</strong> Verbindungen entstehen nur zwischen benachbarten versteckten Schichten mit gleicher Neuronenzahl. Die Standardwerte [128, 64] passen nicht; [128, 128] schon. Bei [128, 64, 64] wird nur das letzte Paar verbunden. Bei unterschiedlichen Breiten bleibt die normale dichte Verbindung; es wird keine Projektion ergänzt.',
+          '<strong>Aufwand:</strong> Identitätsverbindungen fügen keine trainierbaren Gewichte oder Optimiererzustände hinzu und erhöhen daher weder Parameterzahl noch geschätzten Speicherbedarf. Sie verursachen nur eine kleine zusätzliche Berechnung.'
         ]
       },
       fixedPieces: {

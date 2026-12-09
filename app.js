@@ -16,6 +16,7 @@ function defaultNetworkSettings(){
     momentum:0.9, beta1:0.9, beta2:0.999, adamEpsilon:1e-8,
     gamma:0.995, lambda:0.70, epsilon:0.12, materialPrior:0.28,
     replayCapacity:1200, trainSteps:8,
+    residualConnections:false,
     inputs:{mobility:false, ruleState:false, lastMove:false}
   };
 }
@@ -269,7 +270,9 @@ function forward(net,active){
     const rows=net.dims[l+1],cols=net.dims[l],weights=net.W[l],z=new Float32Array(rows);z.set(net.B[l]);
     if(l===0){for(const idx of active){if(idx<0||idx>=cols)continue;for(let i=0;i<rows;i++)z[i]+=weights[i*cols+idx];}}
     else{for(let i=0;i<rows;i++){const off=i*cols,end=off+cols;let sum=z[i];for(let j=off;j<end;j++)sum+=weights[j]*a[j-off];z[i]=sum;}}
-    zs[l]=z;const out=new Float32Array(rows),last=l===net.W.length-1;
+    const last=l===net.W.length-1;
+    if(net.config.residualConnections&&l>0&&!last&&rows===cols)for(let i=0;i<rows;i++)z[i]+=a[i];
+    zs[l]=z;const out=new Float32Array(rows);
     if(last){for(let i=0;i<rows;i++)out[i]=Math.tanh(z[i]);}
     else{for(let i=0;i<rows;i++)out[i]=activateHidden(z[i],net.config.activation);}
     a=out;acts[l+1]=a;
@@ -296,7 +299,7 @@ function train(net,active,target){
   let delta=Float32Array.of((cache.out-target)*(1-cache.out*cache.out));
   for(let l=L-1;l>=0;l--){
     const prev=cache.acts[l],rows=net.dims[l+1],cols=net.dims[l];let dPrev=null;
-    if(l>0){const weights=net.W[l],zPrev=cache.zs[l-1],aPrev=cache.acts[l];dPrev=new Float32Array(zPrev.length);for(let j=0;j<zPrev.length;j++){let sum=0;for(let i=0;i<rows;i++)sum+=weights[i*cols+j]*delta[i];dPrev[j]=sum*activationDerivative(zPrev[j],aPrev[j],net.config.activation);}}
+    if(l>0){const weights=net.W[l],zPrev=cache.zs[l-1],aPrev=cache.acts[l];dPrev=new Float32Array(zPrev.length);for(let j=0;j<zPrev.length;j++){let sum=0;for(let i=0;i<rows;i++)sum+=weights[i*cols+j]*delta[i];if(net.config.residualConnections&&l<L-1&&rows===cols)sum+=delta[j];dPrev[j]=sum*activationDerivative(zPrev[j],aPrev[j],net.config.activation);}}
     const weights=net.W[l],bias=net.B[l];
     if(l===0){
       for(let i=0;i<rows;i++){const gradient=delta[i];if(gradient){const off=i*cols;for(const idx of prev){const wi=off+idx;weights[wi]-=optimizerAdjustment(net,l,wi,gradient,false,step,lr);}bias[i]-=optimizerAdjustment(net,l,i,gradient,true,step,lr);}}
@@ -494,6 +497,7 @@ function readNetworkDraft(key){
       learningRate:num('learningRate'),momentum:num('momentum'),beta1:num('beta1'),beta2:num('beta2'),adamEpsilon:num('adamEpsilon'),
       gamma:num('gamma'),lambda:num('lambda'),epsilon:num('epsilon'),materialPrior:num('materialPrior'),
       trainSteps:num('trainSteps'),replayCapacity:num('replayCapacity'),
+      residualConnections:get('residualConnections').checked,
       inputs:{
         mobility:modal.querySelector('[data-input-group="mobility"]').checked,
         ruleState:modal.querySelector('[data-input-group="ruleState"]').checked,
@@ -506,6 +510,7 @@ function populateNetworkModal(key,draft){
   const modal=networkModal(key),settings=draft.settings,get=name=>modal.querySelector(`[data-setting="${name}"]`);
   get('name').value=draft.name;
   for(const prop of ['optimizer','activation','initializer','learningRate','momentum','beta1','beta2','adamEpsilon','gamma','lambda','epsilon','materialPrior','trainSteps','replayCapacity'])get(prop).value=settings[prop];
+  get('residualConnections').checked=settings.residualConnections;
   modal.querySelector('[data-input-group="mobility"]').checked=settings.inputs.mobility;
   modal.querySelector('[data-input-group="ruleState"]').checked=settings.inputs.ruleState;
   modal.querySelector('[data-input-group="lastMove"]').checked=settings.inputs.lastMove;
@@ -518,6 +523,8 @@ function validateNetworkDraft(draft){
   const invalidLayer=draft.layers.findIndex(n=>!Number.isSafeInteger(n)||n<1);
   if(invalidLayer!==-1)return`Capa oculta ${invalidLayer+1}: ingresá un entero positivo. No existe un máximo fijo de neuronas; el límite real es la memoria disponible.`;
   const c=draft.settings;
+  if(typeof c.residualConnections!=='boolean')return'La opción de conexiones residuales debe ser verdadera o falsa.';
+  if(c.residualConnections&&!draft.layers.slice(1).some((size,index)=>size===draft.layers[index]))return'Las conexiones residuales necesitan al menos dos capas ocultas consecutivas con la misma cantidad de neuronas.';
   if(!['SGD','Momentum','Adam'].includes(c.optimizer))return'Optimizador no reconocido. Elegí SGD, Momentum o Adam.';
   if(!['ReLU','LeakyReLU','Tanh'].includes(c.activation))return'Función de activación no reconocida.';
   if(!['He','Xavier'].includes(c.initializer))return'Inicialización de pesos no reconocida.';
@@ -612,6 +619,7 @@ function networkDraftJSON(draft){
         inputUnits:inputDimension(s),
         hiddenLayers:draft.layers.slice(),
         hiddenActivation:s.activation,
+        residualConnections:s.residualConnections,
         outputUnits:1,
         outputActivation:'tanh',
         weightInitializer:s.initializer
@@ -676,6 +684,9 @@ function normalizeImportedNetworkJSON(parsed,currentDraft){
         inputs:{mobility:i.mobility,ruleState:i.ruleState,lastMove:i.lastMove}
       }
     };
+    if(a.residualConnections!==undefined&&typeof a.residualConnections!=='boolean')
+      throw new Error('architecture.residualConnections debe ser true o false.');
+    draft.settings.residualConnections=a.residualConnections===true;
     const expectedInputs=inputDimension(draft.settings);
     if(!Number.isSafeInteger(a.inputUnits)||a.inputUnits!==expectedInputs)
       throw new Error(`architecture.inputUnits debe ser ${expectedInputs}, según los grupos de entradas seleccionados.`);
@@ -700,6 +711,10 @@ function normalizeImportedNetworkJSON(parsed,currentDraft){
   if(architecture.hiddenActivation)settings.activation=architecture.hiddenActivation;
   if(architecture.weightInitializer)settings.initializer=architecture.weightInitializer;
   const draft={name:String(root.name??root.participantName??currentDraft.name).trim(),layers:layers.map(value=>typeof value==='number'?value:NaN),settings:{...settings,inputs:mergedInputs}};
+  if(architecture.residualConnections!==undefined){
+    if(typeof architecture.residualConnections!=='boolean')throw new Error('"architecture.residualConnections" debe ser true o false.');
+    draft.settings.residualConnections=architecture.residualConnections;
+  }
   const error=validateNetworkDraft(draft);
   if(error)throw new Error(error);
   return draft;
@@ -777,6 +792,7 @@ function buildAIDesignPrompt(key){
     '',
     'DESIGN REQUIREMENTS',
     'Use only a fully connected MLP. Hidden activations: ReLU, LeakyReLU, or Tanh. Initializers: He or Xavier. Optimizers: SGD, Momentum, or Adam. Output is fixed to one tanh unit.',
+    'architecture.residualConnections is a boolean, default false. If true, add identity skip connections between consecutive hidden layers only when their widths match. At least one such pair is required; this adds no trainable parameters.',
     'Required input: piecePlanes=true (768 units). Optional inputs: mobility (+256), ruleState (+14), lastMove (+128). Set inputUnits to exactly 768 plus the enabled optional groups.',
     'Choose layer sizes, optimizer, learning rate, training updates, and replay capacity based on the actual clock, number of rounds, opponent configuration, and memory estimate. There is no required layer count or target percentage of memory use. Leave a sensible safety margin; a larger network can lose on time because every legal move is evaluated.',
     '',
@@ -793,7 +809,7 @@ function buildAIDesignPrompt(key){
     'Set participant.name to the name of the chatbot or model generating this response. It must be 1–10 characters; if its full name is longer, use a recognizable abbreviation. Do not use the current participant name or invent another model identity.',
     'Return only valid JSON with schemaVersion=2 and one participant object. Include exactly these supported fields:',
     'participant: name, architecture, inputs, optimizer, learning.',
-    'architecture: type="MLP", inputUnits, hiddenLayers, hiddenActivation, outputUnits=1, outputActivation="tanh", weightInitializer.',
+    'architecture: type="MLP", inputUnits, hiddenLayers, hiddenActivation, residualConnections, outputUnits=1, outputActivation="tanh", weightInitializer.',
     'inputs: piecePlanes=true, mobility, ruleState, lastMove (all booleans).',
     'optimizer: type, learningRate, momentum, beta1, beta2, epsilon.',
     'learning: updatesPerGame, replayCapacity, gamma, lambda, explorationEpsilon, materialPrior.',
@@ -1673,6 +1689,25 @@ function installNetworkLearningGuides(){
       const guide=(tr&&tr[key])||inputGuides[key];if(!guide)return;
       const card=control.closest('.featureOption');if(card){card.title=guide.title;control.title=guide.title;appendLearningDetails(card.querySelector('span'),guide.paragraphs,'t_guide_enable');}
     });
+
+    const residualGuide=(tr&&tr.residualConnections)||{
+      title:'Agrega conexiones de identidad entre capas ocultas consecutivas con el mismo ancho.',
+      paragraphs:[
+        '<strong>Qué hace:</strong> para cada par de capas ocultas compatibles, suma la activación de la capa anterior a la suma ponderada y el sesgo de la siguiente, antes de aplicar su función de activación: salida = activación(transformación densa(entrada) + entrada).',
+        '<strong>Por qué puede ayudar:</strong> el camino de identidad permite que información y gradientes atraviesen el bloque sin depender únicamente de los pesos aprendidos. Puede facilitar la optimización de redes profundas y conservar representaciones útiles, pero no garantiza una mejor partida.',
+        '<strong>Requisito de ancho:</strong> solo conecta capas ocultas consecutivas con igual cantidad de neuronas. La arquitectura predeterminada [128, 64] no tiene un par compatible; [128, 128] sí. En [128, 64, 64], solo se conecta el último par. Si los anchos difieren se conserva la conexión densa normal; no se agrega una capa de proyección.',
+        '<strong>Coste:</strong> no agrega pesos entrenables ni estados del optimizador, así que no aumenta el número de parámetros ni la estimación de memoria. Sí añade una pequeña operación de suma.'
+      ]
+    };
+    const residualControl=modal.querySelector('[data-setting="residualConnections"]');
+    if(residualControl){
+      const card=residualControl.closest('.featureOption');
+      if(card){
+        card.title=residualGuide.title;
+        residualControl.title=residualGuide.title;
+        appendLearningDetails(card.querySelector('span'),residualGuide.paragraphs,'t_guide_more');
+      }
+    }
 
     // Los planos de piezas son el bloque fijo obligatorio.
     const fixedPieces=Array.from(modal.querySelectorAll('.featureOption')).find(card=>card.querySelector('input[disabled]'));
