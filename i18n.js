@@ -97,7 +97,44 @@
       g_s2_h: '2. Entradas Neuronales (Representación del Tablero)',
       g_s3_h: '3. Arquitectura: Profundidad vs. Anchura',
       g_s4_h: '4. Funciones de la Red: Ventajas y Desventajas',
-      g_s5_h: '5. Configuración Global y Métricas'
+      g_s5_h: '5. Configuración Global y Métricas',
+      g_body: `<section><h2>1. Cómo aprende una red neuronal en este juego</h2>
+      <p>A diferencia de un motor de ajedrez clásico, aquí cada competidor es una <strong>función matemática parametrizada</strong> (Perceptrón Multicapa o MLP) que aprende por experiencia:</p>
+      <ol>
+        <li><strong>Estado inicial (tabula rasa):</strong> los pesos se generan al azar, sin libros de aperturas ni heurísticas.</li>
+        <li><strong>Forward Pass (evaluación):</strong> en su turno, evalúa cada jugada legal y obtiene un valor entre <code>-1</code> y <code>+1</code>.</li>
+        <li><strong>Replay Buffer (memoria):</strong> guarda las posiciones visitadas; al terminar la partida, el resultado real sirve como señal de aprendizaje.</li>
+        <li><strong>Backpropagation (entrenamiento):</strong> entre rondas (sin gastar reloj oficial), ajusta los pesos en dirección contraria al gradiente para reducir el error.</li>
+      </ol>
+      <div class="callout"><strong>Clave experimental:</strong> para aislar el efecto de una técnica (ej. <code>Adam</code> vs <code>SGD</code>), mantené idénticas todas las demás opciones de A y B.</div></section>
+      <section><h2>2. Entradas Neuronales (Representación del Tablero)</h2>
+      <table><thead><tr><th>Grupo</th><th>Entradas</th><th>Qué codifica</th><th>Ventajas / Desventajas</th></tr></thead><tbody>
+        <tr><td><strong>Ubicación de piezas</strong> <em>(Obligatorio)</em></td><td><code>768</code></td><td>12 planos binarios de 64 casillas desde quien mueve.</td><td><span class="pro">Ventaja:</span> base espacial mínima.<br><span class="con">Limitación:</span> no indica enroques ni movilidad explícita.</td></tr>
+        <tr><td><strong>Movilidad</strong> <em>(Opcional)</em></td><td><code>256</code></td><td>Mapas de casillas atacadas/disponibles propias y rivales.</td><td><span class="pro">Ventaja:</span> detecta actividad y clavadas.<br><span class="con">Desventaja:</span> suma 256 entradas y más parámetros.</td></tr>
+        <tr><td><strong>Estado de partida</strong> <em>(Opcional)</em></td><td><code>14</code></td><td>Jaque, enroques y captura al paso.</td><td><span class="pro">Ventaja:</span> costo mínimo (14) con reglas clave.<br><span class="con">Desventaja:</span> impacto menor al inicio.</td></tr>
+        <tr><td><strong>Última jugada</strong> <em>(Opcional)</em></td><td><code>128</code></td><td>64 origen + 64 destino de la jugada previa.</td><td><span class="pro">Ventaja:</span> contexto temporal.<br><span class="con">Desventaja:</span> puede añadir ruido en redes chicas.</td></tr>
+      </tbody></table></section>
+      <section><h2>3. Arquitectura: Profundidad vs. Anchura</h2><ul>
+        <li><strong>Anchura:</strong> más neuronas memorizan más patrones, pero el costo crece como N<sub>i-1</sub> × N<sub>i</sub> y puede causar sobreajuste o pérdida por tiempo.</li>
+        <li><strong>Profundidad:</strong> más capas abstraen conceptos tácticos, pero aumentan el riesgo de desvanecimiento del gradiente.</li>
+        <li><strong>Salida fija:</strong> 1 neurona <code>tanh</code> en <code>[-1, +1]</code>.</li>
+      </ul></section>
+      <section><h2>4. Funciones de la Red: Ventajas y Desventajas</h2>
+      <h3>Optimizadores</h3><table><thead><tr><th>Optimizador</th><th>Ventajas</th><th>Desventajas</th></tr></thead><tbody>
+        <tr><td><code>SGD</code></td><td>Mínima RAM, simple y predecible.</td><td>Oscila más y requiere ajustar bien el learning rate.</td></tr>
+        <tr><td><code>Momentum</code></td><td>Acelera direcciones consistentes y amortigua ruido.</td><td>Usa 1 buffer extra por peso y puede sobrepasarse.</td></tr>
+        <tr><td><code>Adam</code></td><td>Converge rápido y tolera distintas escalas de gradiente.</td><td>Consume el triple de memoria de estado (2 buffers extra).</td></tr>
+      </tbody></table>
+      <h3>Activación Oculta e Inicialización</h3><ul>
+        <li><code>ReLU</code>: rápida, pero puede sufrir neuronas muertas; combinar con <strong>He</strong>.</li>
+        <li><code>LeakyReLU</code>: evita neuronas muertas; combinar con <strong>He</strong>.</li>
+        <li><code>Tanh</code>: salida en <code>[-1, +1]</code>, se satura en extremos; combinar con <strong>Xavier</strong>.</li>
+      </ul></section>
+      <section><h2>5. Configuración Global y Métricas</h2><ul>
+        <li><strong>Reloj oficial (min):</strong> admite decimales (<code>0.05</code> a <code>600</code>). Al llegar a <code>≤ 10%</code> se marca en rojo.</li>
+        <li><strong>Presupuesto de RAM (MiB):</strong> límite preventivo independiente para A y B.</li>
+        <li><strong>Ajustes avanzados:</strong> pesos de ajedrez y eficiencia (suman <code>1.0</code>), referencia de entrenamiento y posiciones de validación.</li>
+      </ul></section>`
     },
     en: {
       nav_open_tournament: 'Open Tournament →',
@@ -182,7 +219,44 @@
       g_s2_h: '2. Neural Inputs (Board Representation)',
       g_s3_h: '3. Architecture: Depth vs. Width',
       g_s4_h: '4. Network Functions: Pros and Cons',
-      g_s5_h: '5. Global Settings and Metrics'
+      g_s5_h: '5. Global Settings and Metrics',
+      g_body: `<section><h2>1. How a neural network learns in this game</h2>
+      <p>Unlike a classic chess engine, each competitor here is a <strong>parameterized mathematical function</strong> (Multi-Layer Perceptron) that learns from experience:</p>
+      <ol>
+        <li><strong>Initial state (tabula rasa):</strong> weights are randomized with no opening books or heuristics.</li>
+        <li><strong>Forward Pass:</strong> on its turn, it evaluates every legal move and outputs a score in <code>[-1, +1]</code>.</li>
+        <li><strong>Replay Buffer:</strong> visited positions are stored; after the game, the actual outcome provides the learning signal.</li>
+        <li><strong>Backpropagation:</strong> between rounds (without using official clock), weights are updated opposite to the gradient to reduce error.</li>
+      </ol>
+      <div class="callout"><strong>Experimental tip:</strong> to isolate one technique (e.g. <code>Adam</code> vs <code>SGD</code>), keep all other options identical between A and B.</div></section>
+      <section><h2>2. Neural Inputs (Board Representation)</h2>
+      <table><thead><tr><th>Group</th><th>Inputs</th><th>What it encodes</th><th>Pros / Cons</th></tr></thead><tbody>
+        <tr><td><strong>Piece placement</strong> <em>(Required)</em></td><td><code>768</code></td><td>12 binary 64-square planes from the side to move.</td><td><span class="pro">Pro:</span> essential spatial base.<br><span class="con">Con:</span> no explicit castling or mobility.</td></tr>
+        <tr><td><strong>Mobility</strong> <em>(Optional)</em></td><td><code>256</code></td><td>Attack/legal-move maps for both sides.</td><td><span class="pro">Pro:</span> detects activity & pins.<br><span class="con">Con:</span> adds 256 inputs and more weights.</td></tr>
+        <tr><td><strong>Game state</strong> <em>(Optional)</em></td><td><code>14</code></td><td>Check, castling rights, and en passant.</td><td><span class="pro">Pro:</span> tiny cost (14) with key rules.<br><span class="con">Con:</span> minor impact early on.</td></tr>
+        <tr><td><strong>Last move</strong> <em>(Optional)</em></td><td><code>128</code></td><td>64 origin + 64 destination squares of previous move.</td><td><span class="pro">Pro:</span> temporal context.<br><span class="con">Con:</span> can add noise in small nets.</td></tr>
+      </tbody></table></section>
+      <section><h2>3. Architecture: Depth vs. Width</h2><ul>
+        <li><strong>Width:</strong> more neurons capture more patterns, but cost grows as N<sub>i-1</sub> × N<sub>i</sub> and may cause overfitting or time losses.</li>
+        <li><strong>Depth:</strong> more layers abstract tactics, but increase vanishing-gradient risk.</li>
+        <li><strong>Fixed output:</strong> 1 <code>tanh</code> neuron in <code>[-1, +1]</code>.</li>
+      </ul></section>
+      <section><h2>4. Network Functions: Pros and Cons</h2>
+      <h3>Optimizers</h3><table><thead><tr><th>Optimizer</th><th>Pros</th><th>Cons</th></tr></thead><tbody>
+        <tr><td><code>SGD</code></td><td>Minimal RAM, simple and predictable.</td><td>Oscillates more; needs careful learning rate tuning.</td></tr>
+        <tr><td><code>Momentum</code></td><td>Accelerates consistent directions and dampens noise.</td><td>Uses 1 extra buffer per weight; can overshoot.</td></tr>
+        <tr><td><code>Adam</code></td><td>Fast initial convergence; handles varying gradient scales.</td><td>Uses 3x state memory (2 extra buffers per weight).</td></tr>
+      </tbody></table>
+      <h3>Hidden Activation & Initialization</h3><ul>
+        <li><code>ReLU</code>: fast, but can suffer dead neurons; pair with <strong>He</strong>.</li>
+        <li><code>LeakyReLU</code>: prevents dead neurons; pair with <strong>He</strong>.</li>
+        <li><code>Tanh</code>: bounded in <code>[-1, +1]</code>, saturates at extremes; pair with <strong>Xavier</strong>.</li>
+      </ul></section>
+      <section><h2>5. Global Settings and Metrics</h2><ul>
+        <li><strong>Official clock (min):</strong> accepts decimals (<code>0.05</code> to <code>600</code>). Turns red at <code>≤ 10%</code> remaining.</li>
+        <li><strong>RAM budget (MiB):</strong> independent preventive limit for A and B.</li>
+        <li><strong>Advanced settings:</strong> chess & efficiency weights (sum to <code>1.0</code>), training reference, and validation positions.</li>
+      </ul></section>`
     },
     zh: {
       nav_open_tournament: '进入比赛 →',
@@ -267,7 +341,44 @@
       g_s2_h: '2. 神经输入（棋盘表示）',
       g_s3_h: '3. 网络架构：深度与宽度',
       g_s4_h: '4. 网络函数：优点与缺点',
-      g_s5_h: '5. 全局设置与评估指标'
+      g_s5_h: '5. 全局设置与评估指标',
+      g_body: `<section><h2>1. 神经网络如何在本游戏中学习</h2>
+      <p>与传统象棋引擎不同，这里的每个参赛者都是一个通过经验学习的<strong>参数化数学函数</strong>（多层感知机 MLP）：</p>
+      <ol>
+        <li><strong>初始状态：</strong>权重随机生成，没有开局库或人工启发式规则。</li>
+        <li><strong>前向传播：</strong>轮到自己时，评估所有合法走法并输出 <code>[-1, +1]</code> 的评分。</li>
+        <li><strong>经验回放池：</strong>保存对局局面；对局结束后，实际胜负结果作为学习信号。</li>
+        <li><strong>反向传播：</strong>在轮间（不消耗官方计时）沿梯度反方向更新权重以降低误差。</li>
+      </ol>
+      <div class="callout"><strong>实验技巧：</strong>若想单独对比某项技术（例如 <code>Adam</code> 对比 <code>SGD</code>），请保持 A 和 B 的其他设置完全一致。</div></section>
+      <section><h2>2. 神经输入（棋盘表示）</h2>
+      <table><thead><tr><th>分组</th><th>输入数</th><th>编码内容</th><th>优点 / 缺点</th></tr></thead><tbody>
+        <tr><td><strong>棋子位置</strong> <em>(必选)</em></td><td><code>768</code></td><td>从当前走子方视角的 12 个 64 格二值平面。</td><td><span class="pro">优点：</span>最基础的空间表示。<br><span class="con">局限：</span>不包含王车易位或机动性。</td></tr>
+        <tr><td><strong>机动性</strong> <em>(可选)</em></td><td><code>256</code></td><td>双方的攻击格与合法移动映射。</td><td><span class="pro">优点：</span>有助识别子力活跃度。<br><span class="con">缺点：</span>增加 256 个输入与更多参数。</td></tr>
+        <tr><td><strong>对局状态</strong> <em>(可选)</em></td><td><code>14</code></td><td>将军、易位权与吃过路兵。</td><td><span class="pro">优点：</span>开销极小（14）且提供关键规则。<br><span class="con">缺点：</span>初期影响较小。</td></tr>
+        <tr><td><strong>上一步棋</strong> <em>(可选)</em></td><td><code>128</code></td><td>上一步的 64 起点 + 64 终点。</td><td><span class="pro">优点：</span>提供时间上下文。<br><span class="con">缺点：</span>小网络中可能引入噪声。</td></tr>
+      </tbody></table></section>
+      <section><h2>3. 网络架构：深度与宽度</h2><ul>
+        <li><strong>宽度：</strong>神经元越多可记忆越多模式，但成本按 N<sub>i-1</sub> × N<sub>i</sub> 增长，可能导致过拟合或超时。</li>
+        <li><strong>深度：</strong>更多层可抽象战术概念，但会增加梯度消失风险。</li>
+        <li><strong>固定输出：</strong>1 个 <code>tanh</code> 神经元，范围 <code>[-1, +1]</code>。</li>
+      </ul></section>
+      <section><h2>4. 网络函数：优点与缺点</h2>
+      <h3>优化器</h3><table><thead><tr><th>优化器</th><th>优点</th><th>缺点</th></tr></thead><tbody>
+        <tr><td><code>SGD</code></td><td>内存占用最低，简单可预测。</td><td>震荡较大，需精细调节学习率。</td></tr>
+        <tr><td><code>Momentum</code></td><td>加速一致方向并平滑噪声。</td><td>每个权重需额外 1 个状态缓存，可能过冲。</td></tr>
+        <tr><td><code>Adam</code></td><td>初期收敛快，适应不同梯度尺度。</td><td>占用 3 倍状态内存（每个权重 2 个额外缓存）。</td></tr>
+      </tbody></table>
+      <h3>隐藏层激活与初始化</h3><ul>
+        <li><code>ReLU</code>：速度快，但可能出现神经元死亡；建议搭配 <strong>He</strong>。</li>
+        <li><code>LeakyReLU</code>：避免神经元死亡；建议搭配 <strong>He</strong>。</li>
+        <li><code>Tanh</code>：输出在 <code>[-1, +1]</code>，极端值会饱和；建议搭配 <strong>Xavier</strong>。</li>
+      </ul></section>
+      <section><h2>5. 全局设置与评估指标</h2><ul>
+        <li><strong>官方用时（分钟）：</strong>支持小数（<code>0.05</code> 至 <code>600</code>），剩余 <code>≤ 10%</code> 时变红。</li>
+        <li><strong>内存预算 (MiB)：</strong>分别应用于 A 和 B 的预防性上限。</li>
+        <li><strong>高级设置：</strong>棋力与效率权重（总和为 <code>1.0</code>）、训练参考时间及验证局面数。</li>
+      </ul></section>`
     },
     ru: {
       nav_open_tournament: 'Открыть турнир →',
@@ -352,7 +463,44 @@
       g_s2_h: '2. Входные данные (представление доски)',
       g_s3_h: '3. Архитектура: глубина против ширины',
       g_s4_h: '4. Функции сети: плюсы и минусы',
-      g_s5_h: '5. Глобальные настройки и метрики'
+      g_s5_h: '5. Глобальные настройки и метрики',
+      g_body: `<section><h2>1. Как нейросеть учится в этой игре</h2>
+      <p>В отличие от классических шахматных движков, здесь каждый участник — <strong>параметризованная математическая функция</strong> (MLP), обучающаяся на опыте:</p>
+      <ol>
+        <li><strong>Начальное состояние:</strong> веса случайны, без дебютных книг и эвристик.</li>
+        <li><strong>Forward Pass:</strong> в свой ход сеть оценивает каждый легальный ход в диапазоне <code>[-1, +1]</code>.</li>
+        <li><strong>Replay Buffer:</strong> позиции сохраняются; после партии её исход служит сигналом обучения.</li>
+        <li><strong>Backpropagation:</strong> между раундами (без траты часов) веса обновляются против градиента для снижения ошибки.</li>
+      </ol>
+      <div class="callout"><strong>Совет:</strong> чтобы изолировать эффект одной настройки (например, <code>Adam</code> против <code>SGD</code>), оставьте все остальные параметры A и B одинаковыми.</div></section>
+      <section><h2>2. Входные данные (представление доски)</h2>
+      <table><thead><tr><th>Группа</th><th>Входы</th><th>Что кодирует</th><th>Плюсы / Минусы</th></tr></thead><tbody>
+        <tr><td><strong>Фигуры</strong> <em>(Обяз.)</em></td><td><code>768</code></td><td>12 бинарных плоскостей 64 клеток со стороны ходящего.</td><td><span class="pro">Плюс:</span> базовая пространственная карта.<br><span class="con">Минус:</span> нет явной рокировки и мобильности.</td></tr>
+        <tr><td><strong>Мобильность</strong> <em>(Опц.)</em></td><td><code>256</code></td><td>Карты атак и доступных ходов обеих сторон.</td><td><span class="pro">Плюс:</span> помогает видеть активность.<br><span class="con">Минус:</span> +256 входов и больше весов.</td></tr>
+        <tr><td><strong>Состояние</strong> <em>(Опц.)</em></td><td><code>14</code></td><td>Шах, права рокировки и взятие на проходе.</td><td><span class="pro">Плюс:</span> минимум затрат (14) для правил.<br><span class="con">Минус:</span> слабый эффект на старте.</td></tr>
+        <tr><td><strong>Последний ход</strong> <em>(Опц.)</em></td><td><code>128</code></td><td>64 клетки откуда + 64 куда.</td><td><span class="pro">Плюс:</span> временной контекст.<br><span class="con">Минус:</span> может добавлять шум в малых сетях.</td></tr>
+      </tbody></table></section>
+      <section><h2>3. Архитектура: глубина против ширины</h2><ul>
+        <li><strong>Ширина:</strong> больше нейронов запоминают больше паттернов, но затраты растут как N<sub>i-1</sub> × N<sub>i</sub>, возможны переобучение и проигрыш по времени.</li>
+        <li><strong>Глубина:</strong> больше слоёв дают абстракции, но повышают риск затухания градиента.</li>
+        <li><strong>Выход:</strong> 1 нейрон <code>tanh</code> в <code>[-1, +1]</code>.</li>
+      </ul></section>
+      <section><h2>4. Функции сети: плюсы и минусы</h2>
+      <h3>Оптимизаторы</h3><table><thead><tr><th>Оптимизатор</th><th>Плюсы</th><th>Минусы</th></tr></thead><tbody>
+        <tr><td><code>SGD</code></td><td>Минимум ОЗУ, простой и предсказуемый.</td><td>Сильнее колеблется, требует точного learning rate.</td></tr>
+        <tr><td><code>Momentum</code></td><td>Ускоряет стабильные направления и гасит шум.</td><td>+1 буфер на вес, может проскочить минимум.</td></tr>
+        <tr><td><code>Adam</code></td><td>Быстрая сходимость на старте.</td><td>Тройной расход памяти состояния (2 доп. буфера на вес).</td></tr>
+      </tbody></table>
+      <h3>Активация и инициализация</h3><ul>
+        <li><code>ReLU</code>: быстрая, но возможны «мёртвые нейроны»; сочетайте с <strong>He</strong>.</li>
+        <li><code>LeakyReLU</code>: избегает мёртвых нейронов; сочетайте с <strong>He</strong>.</li>
+        <li><code>Tanh</code>: выход в <code>[-1, +1]</code>, насыщается на краях; сочетайте с <strong>Xavier</strong>.</li>
+      </ul></section>
+      <section><h2>5. Глобальные настройки и метрики</h2><ul>
+        <li><strong>Контроль времени (мин):</strong> дробные значения (<code>0.05</code>–<code>600</code>). Красный при <code>≤ 10%</code>.</li>
+        <li><strong>Бюджет ОЗУ (МиБ):</strong> независимый лимит для A и B.</li>
+        <li><strong>Расширенные настройки:</strong> веса шахмат и эффективности (сумма <code>1.0</code>), эталон обучения и позиции валидации.</li>
+      </ul></section>`
     },
     de: {
       nav_open_tournament: 'Turnier öffnen →',
@@ -437,7 +585,44 @@
       g_s2_h: '2. Neuronale Eingaben (Brettdarstellung)',
       g_s3_h: '3. Architektur: Tiefe vs. Breite',
       g_s4_h: '4. Netzfunktionen: Vor- und Nachteile',
-      g_s5_h: '5. Globale Einstellungen und Metriken'
+      g_s5_h: '5. Globale Einstellungen und Metriken',
+      g_body: `<section><h2>1. Wie ein neuronales Netz in diesem Spiel lernt</h2>
+      <p>Anders als klassische Schach-Engines ist jeder Teilnehmer hier eine <strong>parametrisierte mathematische Funktion</strong> (MLP), die aus Erfahrung lernt:</p>
+      <ol>
+        <li><strong>Startzustand:</strong> Gewichte sind zufällig, ohne Eröffnungsbuch oder Heuristiken.</li>
+        <li><strong>Forward Pass:</strong> Am Zug bewertet das Netz jeden legalen Zug im Bereich <code>[-1, +1]</code>.</li>
+        <li><strong>Replay Buffer:</strong> Positionen werden gespeichert; das Partieergebnis dient als Lernsignal.</li>
+        <li><strong>Backpropagation:</strong> Zwischen den Runden (ohne Zeitverbrauch) werden Gewichte entgegen dem Gradienten angepasst.</li>
+      </ol>
+      <div class="callout"><strong>Tipp:</strong> Um eine Technik (z. B. <code>Adam</code> vs. <code>SGD</code>) zu isolieren, lasse alle anderen Optionen bei A und B gleich.</div></section>
+      <section><h2>2. Neuronale Eingaben (Brettdarstellung)</h2>
+      <table><thead><tr><th>Gruppe</th><th>Eingänge</th><th>Kodierung</th><th>Vor- / Nachteile</th></tr></thead><tbody>
+        <tr><td><strong>Figuren</strong> <em>(Pflicht)</em></td><td><code>768</code></td><td>12 binäre 64-Felder-Ebenen aus Sicht des Zugrechts.</td><td><span class="pro">Vorteil:</span> räumliche Basis.<br><span class="con">Nachteil:</span> keine explizite Rochade/Mobilität.</td></tr>
+        <tr><td><strong>Mobilität</strong> <em>(Opt.)</em></td><td><code>256</code></td><td>Angriffs- und Zugkarten beider Seiten.</td><td><span class="pro">Vorteil:</span> erkennt Aktivität.<br><span class="con">Nachteil:</span> +256 Eingänge und mehr Gewichte.</td></tr>
+        <tr><td><strong>Spielstatus</strong> <em>(Opt.)</em></td><td><code>14</code></td><td>Schach, Rochaderechte, En passant.</td><td><span class="pro">Vorteil:</span> kaum Kosten (14) für Regeln.<br><span class="con">Nachteil:</span> anfangs geringer Effekt.</td></tr>
+        <tr><td><strong>Letzter Zug</strong> <em>(Opt.)</em></td><td><code>128</code></td><td>64 Start- + 64 Zielfelder.</td><td><span class="pro">Vorteil:</span> zeitlicher Kontext.<br><span class="con">Nachteil:</span> kann bei kleinen Netzen rauschen.</td></tr>
+      </tbody></table></section>
+      <section><h2>3. Architektur: Tiefe vs. Breite</h2><ul>
+        <li><strong>Breite:</strong> mehr Neuronen erfassen mehr Muster, aber Kosten wachsen mit N<sub>i-1</sub> × N<sub>i</sub> (Gefahr von Overfitting/Zeitverlust).</li>
+        <li><strong>Tiefe:</strong> mehr Schichten abstrahieren Taktik, erhöhen aber das Vanishing-Gradient-Risiko.</li>
+        <li><strong>Fester Ausgang:</strong> 1 <code>tanh</code>-Neuron in <code>[-1, +1]</code>.</li>
+      </ul></section>
+      <section><h2>4. Netzfunktionen: Vor- und Nachteile</h2>
+      <h3>Optimierer</h3><table><thead><tr><th>Optimierer</th><th>Vorteile</th><th>Nachteile</th></tr></thead><tbody>
+        <tr><td><code>SGD</code></td><td>Minimaler RAM, einfach und vorhersehbar.</td><td>Schwankt stärker, braucht feine Lernrate.</td></tr>
+        <tr><td><code>Momentum</code></td><td>Beschleunigt konsistente Richtungen.</td><td>+1 Puffer pro Gewicht, kann überschießen.</td></tr>
+        <tr><td><code>Adam</code></td><td>Schnelle Anfangskonvergenz.</td><td>Dreifacher Zustandsspeicher (2 Extra-Puffer).</td></tr>
+      </tbody></table>
+      <h3>Aktivierung & Initialisierung</h3><ul>
+        <li><code>ReLU</code>: schnell, aber Risiko toter Neuronen; mit <strong>He</strong> kombinieren.</li>
+        <li><code>LeakyReLU</code>: vermeidet tote Neuronen; mit <strong>He</strong> kombinieren.</li>
+        <li><code>Tanh</code>: Ausgang in <code>[-1, +1]</code>, sättigt an Rändern; mit <strong>Xavier</strong> kombinieren.</li>
+      </ul></section>
+      <section><h2>5. Globale Einstellungen und Metriken</h2><ul>
+        <li><strong>Bedenkzeit (Min):</strong> Dezimalwerte (<code>0.05</code>–<code>600</code>). Wird bei <code>≤ 10%</code> rot.</li>
+        <li><strong>RAM-Budget (MiB):</strong> unabhängiges Limit für A und B.</li>
+        <li><strong>Erweitert:</strong> Gewichte für Schach & Effizienz (Summe <code>1.0</code>), Trainingsreferenz und Validierungspositionen.</li>
+      </ul></section>`
     }
   };
 
