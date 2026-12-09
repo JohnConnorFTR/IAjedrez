@@ -118,7 +118,6 @@
       t_in_last_d: 'Casilla de origen y destino de la jugada anterior.',
       t_opt_lbl: 'Optimizador',
       t_act_lbl: 'Activación oculta',
-      t_act_hint: 'Sigmoid comprime las activaciones a 0–1; con entradas extremas puede saturarse y debilitar los gradientes. La activación oculta se configura por separado de la salida.',
       t_output_act_lbl: 'Activación de salida',
       t_output_act_hint: 'Tanh devuelve una valoración de −1 a +1. Sigmoid devuelve 0 a 1 y el motor la convierte a −1 a +1; no es una probabilidad de ganar.',
       t_init_lbl: 'Inicialización de pesos',
@@ -362,7 +361,6 @@
       t_in_last_d: 'Origin and destination squares of the previous move.',
       t_opt_lbl: 'Optimizer',
       t_act_lbl: 'Hidden activation',
-      t_act_hint: 'Sigmoid maps activations to 0–1; extreme inputs can saturate it and weaken gradients. Hidden activation is configured separately from the output.',
       t_output_act_lbl: 'Output activation',
       t_output_act_hint: 'Tanh directly returns a signed evaluation from −1 to +1. Sigmoid returns 0 to 1 and the engine maps it to −1 to +1; it is not a win probability.',
       t_init_lbl: 'Weight initialization',
@@ -604,7 +602,6 @@
       t_in_last_d: '上一步棋的起点和终点格。',
       t_opt_lbl: '优化器',
       t_act_lbl: '隐藏层激活',
-      t_act_hint: 'Sigmoid 将激活值压缩到 0–1；输入极端时可能饱和并削弱梯度。隐藏层激活与输出激活分别设置。',
       t_output_act_lbl: '输出激活',
       t_output_act_hint: 'Tanh 直接输出 −1 到 +1 的局面评估。Sigmoid 输出 0 到 1，程序会将其映射到 −1 到 +1；它不是获胜概率。',
       t_init_lbl: '权重初始化',
@@ -846,7 +843,6 @@
       t_in_last_d: 'Клетка начала и конца предыдущего хода.',
       t_opt_lbl: 'Оптимизатор',
       t_act_lbl: 'Скрытая активация',
-      t_act_hint: 'Sigmoid сжимает активации до 0–1; при крайних входах она может насыщаться и ослаблять градиенты. Скрытая активация настраивается отдельно от выходной.',
       t_output_act_lbl: 'Активация выхода',
       t_output_act_hint: 'Tanh напрямую выдаёт оценку от −1 до +1. Sigmoid выдаёт 0–1, и программа преобразует её в диапазон −1…+1; это не вероятность победы.',
       t_init_lbl: 'Инициализация весов',
@@ -1088,7 +1084,6 @@
       t_in_last_d: 'Start- und Zielfeld des vorherigen Zuges.',
       t_opt_lbl: 'Optimierer',
       t_act_lbl: 'Versteckte Aktivierung',
-      t_act_hint: 'Sigmoid komprimiert Aktivierungen auf 0–1; bei extremen Eingaben kann sie sättigen und Gradienten abschwächen. Die versteckte Aktivierung wird unabhängig vom Ausgang eingestellt.',
       t_output_act_lbl: 'Ausgabeaktivierung',
       t_output_act_hint: 'Tanh gibt direkt eine Bewertung von −1 bis +1 aus. Sigmoid gibt 0 bis 1 aus und wird auf −1 bis +1 abgebildet; es ist keine Gewinnwahrscheinlichkeit.',
       t_init_lbl: 'Gewichtsinitialisierung',
@@ -1276,6 +1271,18 @@
   };
 
   window.NNT_GUIDES = {
+    es: {
+      activation: {
+        title: 'Función no lineal aplicada después de cada capa oculta.',
+        paragraphs: [
+          '<strong>ReLU:</strong> devuelve cero para entradas negativas y conserva las positivas. Es rápida; neuronas que quedan siempre en la zona negativa pueden dejar de aprender.',
+          '<strong>Leaky ReLU:</strong> como ReLU, pero deja pasar una pequeña pendiente para valores negativos. Reduce el riesgo de neuronas muertas, aunque esa pendiente fija puede no ser ideal para todos los datos.',
+          '<strong>Tanh:</strong> comprime las activaciones entre −1 y +1 y las centra alrededor de cero. Cuando se satura cerca de los extremos, los gradientes se vuelven pequeños y el aprendizaje puede ralentizarse.',
+          '<strong>Sigmoid:</strong> comprime las activaciones de forma suave y las mantiene acotadas entre 0 y 1, lo que puede ayudar a limitar su escala; sin embargo, no está centrada en cero y, con entradas extremas, puede saturarse, debilitar los gradientes y ralentizar el aprendizaje.',
+          'Esta opción afecta solo a las capas ocultas y no cambia el número de parámetros. La activación de salida se configura por separado como Tanh o Sigmoid; la salida Sigmoid se transforma al rango firmado de evaluación y no representa una probabilidad de ganar.'
+        ]
+      }
+    },
     en: {
       name: {
         title: 'Visible name of the competitor. Does not change architecture, weights, learning, or playing strength.',
@@ -1299,7 +1306,7 @@
           '<strong>ReLU:</strong> returns zero for negative inputs and keeps positive ones. It is fast and usually trains deep networks well; neurons stuck in the negative zone can stop learning.',
           '<strong>Leaky ReLU:</strong> like ReLU, but lets a small slope pass for negative values. It reduces the risk of dead neurons; it introduces a fixed slope that may not suit all data.',
           '<strong>Tanh:</strong> squashes activations between −1 and +1 and centers them around zero. It can produce bounded representations; when it saturates near −1 or +1, gradients become small and learning can slow down.',
-          '<strong>Sigmoid:</strong> maps activations to 0–1; large positive or negative inputs saturate and can shrink gradients.',
+          '<strong>Sigmoid:</strong> smoothly bounds activations between 0 and 1, which can help limit their scale; however, it is not zero-centered and can saturate on extreme inputs, weakening gradients and slowing learning.',
           'Changing it does not modify the parameter count, but it changes how the network represents relationships. The single output can use tanh or sigmoid; sigmoid values are mapped to the signed evaluation range.'
         ]
       },
@@ -1487,7 +1494,7 @@
           '<strong>ReLU：</strong>负输入返回 0，保留正输入。速度快，深层网络通常训练良好；但长期处于负区的神经元可能停止学习。',
           '<strong>Leaky ReLU：</strong>类似 ReLU，但对负值保留小斜率。降低神经元死亡风险；引入的固定斜率未必适合所有数据。',
           '<strong>Tanh：</strong>将激活压缩到 −1 到 +1 并以零为中心。可产生有界表示；在 −1 或 +1 附近饱和时梯度变小，学习可能变慢。',
-          '<strong>Sigmoid：</strong>将激活映射到 0 到 1；输入绝对值较大时会饱和并缩小梯度。',
+          '<strong>Sigmoid：</strong>平滑地将激活限制在 0 到 1，有助于控制其数值范围；但输出不以零为中心，极端输入会使其饱和、削弱梯度并减慢学习。',
           '更改它不会改变参数数量，但会改变网络表达关系的方式。输出可配置为 tanh 或 sigmoid，sigmoid 输出会映射回有符号的局面评估范围。'
         ]
       },
@@ -1675,7 +1682,7 @@
           '<strong>ReLU:</strong> возвращает ноль для отрицательных входов и сохраняет положительные. Быстра и хорошо обучает глубокие сети; нейроны, застрявшие в отрицательной зоне, могут перестать учиться.',
           '<strong>Leaky ReLU:</strong> как ReLU, но пропускает малый наклон для отрицательных значений. Снижает риск «мёртвых нейронов»; вводит фиксированный наклон, который не всегда идеален.',
           '<strong>Tanh:</strong> сжимает активации между −1 и +1 вокруг нуля. Даёт ограниченные представления; при насыщении у −1 или +1 градиенты становятся малы и обучение замедляется.',
-          '<strong>Sigmoid:</strong> переводит активации в диапазон 0–1; при больших положительных или отрицательных входах насыщается и уменьшает градиенты.',
+          '<strong>Sigmoid:</strong> плавно ограничивает активации диапазоном 0–1, что помогает контролировать их масштаб; однако выход не центрирован вокруг нуля, а на крайних входах функция насыщается, ослабляет градиенты и замедляет обучение.',
           'Смена активации не меняет число параметров, но меняет представление зависимостей. Выход настраивается как tanh или sigmoid; значения sigmoid преобразуются обратно в знаковую оценку.'
         ]
       },
@@ -1863,7 +1870,7 @@
           '<strong>ReLU:</strong> gibt 0 für negative Eingaben zurück und behält positive. Schnell und gut für tiefe Netze; Neuronen, die im negativen Bereich bleiben, können aufhören zu lernen.',
           '<strong>Leaky ReLU:</strong> wie ReLU, lässt aber eine kleine Steigung für negative Werte durch. Reduziert das Risiko toter Neuronen; führt eine feste Steigung ein, die nicht für alle Daten ideal ist.',
           '<strong>Tanh:</strong> komprimiert Aktivierungen zwischen −1 und +1 um null. Liefert begrenzte Repräsentationen; bei Sättigung nahe −1 oder +1 werden Gradienten klein und das Lernen verlangsamt sich.',
-          '<strong>Sigmoid:</strong> bildet Aktivierungen auf 0–1 ab; große positive oder negative Eingaben sättigen die Funktion und verkleinern Gradienten.',
+          '<strong>Sigmoid:</strong> begrenzt Aktivierungen glatt auf 0 bis 1 und kann dadurch ihre Größenordnung kontrollieren; sie ist jedoch nicht um null zentriert und kann bei extremen Eingaben sättigen, Gradienten abschwächen und das Lernen verlangsamen.',
           'Die Aktivierung ändert nicht die Parameterzahl, aber die Darstellung von Beziehungen. Der einzelne Ausgang kann tanh oder sigmoid verwenden; sigmoid-Werte werden zurück in die vorzeichenbehaftete Bewertung abgebildet.'
         ]
       },

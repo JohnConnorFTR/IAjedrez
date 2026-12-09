@@ -1799,7 +1799,7 @@ const NETWORK_LEARNING_GUIDES = {
       '<strong>ReLU:</strong> devuelve cero para entradas negativas y conserva las positivas. Es rápida y suele entrenar bien redes profundas; neuronas que quedan siempre en la zona negativa pueden dejar de aprender.',
       '<strong>Leaky ReLU:</strong> como ReLU, pero deja pasar una pequeña pendiente para valores negativos. Reduce el riesgo de neuronas muertas; introduce una pendiente fija que puede no ser ideal para todos los datos.',
       '<strong>Tanh:</strong> comprime las activaciones entre −1 y +1 y las centra alrededor de cero. Puede producir representaciones acotadas; cuando se satura cerca de −1 o +1, los gradientes se vuelven pequeños y el aprendizaje puede ralentizarse.',
-      '<strong>Sigmoid:</strong> comprime las activaciones entre 0 y 1; con entradas muy grandes o pequeñas puede saturarse y debilitar los gradientes.',
+      '<strong>Sigmoid:</strong> comprime las activaciones de forma suave y las mantiene acotadas entre 0 y 1, lo que puede ayudar a limitar su escala; sin embargo, no está centrada en cero y, con entradas extremas, puede saturarse, debilitar los gradientes y ralentizar el aprendizaje.',
       'Cambiar la activación oculta no modifica el número de parámetros. La activación de salida se configura por separado como Tanh o Sigmoid; ambas producen una evaluación en el rango firmado usado para las posiciones.'
     ]
   },
@@ -1936,7 +1936,7 @@ function appendLearningDetails(host, paragraphs, summaryKey='t_guide_how') {
 
 function installNetworkLearningGuides(){
   const lang=window.NNT_I18N?window.NNT_I18N.getLang():'es';
-  const tr=(lang!=='es'&&window.NNT_GUIDES&&window.NNT_GUIDES[lang])?window.NNT_GUIDES[lang]:null;
+  const tr=window.NNT_GUIDES&&window.NNT_GUIDES[lang]?window.NNT_GUIDES[lang]:null;
   document.querySelectorAll('.networkModal').forEach(modal=>{
     // Nombre, optimizador, activación, inicialización e hiperparámetros.
     modal.querySelectorAll('[data-setting]').forEach(control=>{
