@@ -412,7 +412,7 @@ function fitArchitectureCellFonts(){
 
 let activeNetworkEditor=null;
 const networkDrafts={A:null,B:null};
-let savedGlobalSettings={rounds:10,minutes:DEFAULT_CLOCK_MINUTES,memoryMiB:DEFAULT_MEMORY_BUDGET_MIB};
+let savedGlobalSettings={rounds:14,minutes:DEFAULT_CLOCK_MINUTES,memoryMiB:DEFAULT_MEMORY_BUDGET_MIB};
 function showModal(id){const el=document.getElementById(id);if(el){el.hidden=false;const first=el.querySelector('input:not([type=checkbox]),select');if(first)setTimeout(()=>first.focus(),0);}}
 function closeModal(id){
   const el=document.getElementById(id);if(el)el.hidden=true;
@@ -1399,7 +1399,7 @@ async function startTournament(){
   }catch(err){document.getElementById('status').textContent='No se puede iniciar el torneo: '+err.message;document.getElementById('phase').textContent='Revisá la configuración';return;}
   running=true;document.getElementById('start').disabled=true;document.getElementById('stop').disabled=false;document.getElementById('viewTournamentReport').disabled=true;tournamentReportContext=null;document.getElementById('tournamentReportText').textContent='';document.getElementById('tournamentReportCopyStatus').textContent='';setConfigurationControlsDisabled(true);document.getElementById('log').innerHTML='';document.getElementById('status').textContent='';
   stats={A:{g:0,e:0,p:0,pts:0,trainingSec:0},B:{g:0,e:0,p:0,pts:0,trainingSec:0}};replay={A:[],B:[]};history=[];completedGames=[];latestLoss={A:0,B:0};latestValidation={A:0,B:0};updateStatsUI(0);drawCurve();
-  const rounds=Math.max(1,Number(savedGlobalSettings.rounds)||10);
+  const rounds=Math.max(1,Number(savedGlobalSettings.rounds)||14);
   startTournamentTimer();
   try{document.getElementById('phase').textContent='Creando redes desde cero…';netA=makeNet(dimsA,NET_A_SETTINGS);netB=makeNet(dimsB,NET_B_SETTINGS);}
   catch(err){netA=null;netB=null;running=false;resetTournamentTimer();document.getElementById('phase').textContent='No se pudieron crear las redes';document.getElementById('status').textContent='El navegador no pudo reservar la memoria solicitada: '+err.message+'. Probá con menos neuronas por capa.';document.getElementById('start').disabled=false;document.getElementById('stop').disabled=true;setConfigurationControlsDisabled(false);return;}

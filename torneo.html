@@ -14,7 +14,7 @@
 <header>
   <h1><span class="brandIcon" aria-hidden="true">♞</span><span class="brandTitle">Neural Network <span class="brandAccent">Tournament</span></span></h1>
   <div class="headerSpacer"></div>
-  <div id="globalConfigSummary" class="globalConfigSummary" aria-live="polite">10 rondas · 5 s/jugador · 50 MiB por red</div>
+  <div id="globalConfigSummary" class="globalConfigSummary" aria-live="polite">14 rondas · 5 s/jugador · 50 MiB por red</div>
   <div class="headerActions">
     <button id="openHelpModal" class="iconButton" type="button" data-i18n-title="t_title_help" title="Guía y tutorial del proyecto" aria-label="Abrir guía y tutorial"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button>
     <button id="openGlobalSettings" class="iconButton" type="button" data-i18n-title="t_title_global" title="Configuración global" aria-label="Abrir configuración global">⚙</button>
@@ -147,7 +147,7 @@
   <section class="modal" role="dialog" aria-modal="true" aria-labelledby="globalModalTitle">
     <div class="modalHeader"><h2 id="globalModalTitle" data-i18n="t_global_title">⚙ Configuración global</h2><button class="modalClose" type="button" data-close-modal="globalSettingsModal" aria-label="Cerrar">×</button></div>
     <div class="modalGrid">
-      <label class="field"><span data-i18n="t_rounds">Cantidad de rondas</span><input id="rounds" type="number" min="1" step="1" value="10"></label>
+      <label class="field"><span data-i18n="t_rounds">Cantidad de rondas</span><input id="rounds" type="number" min="1" step="1" value="14"></label>
       <label class="field"><span data-i18n="t_clock_min">Reloj oficial por jugador (minutos)</span><input id="base" type="number" min="0.05" max="600" step="any" value="0.08333333333333333"></label>
       <label class="field full"><span data-i18n="t_ram">Presupuesto estimado de memoria RAM por red (MiB)</span><input id="memoryBudget" type="number" min="32" max="4096" step="1" value="50"></label>
     </div>
