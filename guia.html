@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía Técnica Avanzada — Neural Network Tournament</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    background: radial-gradient(circle at 18% 12%, rgba(59, 130, 246, .12), transparent 42%), #0f1218;
+    color: #e2e8f0;
+    line-height: 1.65;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .nav {
+    max-width: 1040px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    text-decoration: none;
+    color: #f8fafc;
+  }
+  .brandIcon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: #fff;
+    background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+    border: 1px solid rgba(147, 197, 253, .35);
+  }
+  .brandAccent {
+    background: linear-gradient(90deg, #93c5fd 0%, #c4b5fd 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .navActions { display: flex; gap: 10px; align-items: center; }
+  .navLink {
+    padding: 8px 14px;
+    border-radius: 9px;
+    border: 1px solid #334155;
+    color: #cbd5e1;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .navLink:hover { border-color: #60a5fa; color: #f8fafc; }
+  .navBtn {
+    padding: 8px 16px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #3b82f6 0%, #4f46e5 100%);
+    color: #fff;
+    font-weight: 600;
+    font-size: 13.5px;
+    text-decoration: none;
+  }
+  .doc {
+    max-width: 1040px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 12px 24px 56px;
+    flex: 1 0 auto;
+  }
+  h1 {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: clamp(26px, 4vw, 38px);
+    margin: 8px 0 10px;
+    color: #f8fafc;
+  }
+  .lead { color: #94a3b8; font-size: 15.5px; margin: 0 0 28px; }
+  section {
+    background: #141821;
+    border: 1px solid #252c3b;
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin-bottom: 20px;
+  }
+  h2 {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: 19px;
+    color: #93c5fd;
+    margin: 0 0 12px;
+  }
+  h3 { font-size: 15.5px; color: #f1f5f9; margin: 18px 0 8px; }
+  p, li { font-size: 14px; color: #cbd5e1; }
+  ul, ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 7px; }
+  code {
+    background: #0b0e14;
+    border: 1px solid #262e3d;
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-size: 12.5px;
+    color: #93c5fd;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 13.5px;
+  }
+  th, td {
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid #232a38;
+    vertical-align: top;
+  }
+  th { color: #93c5fd; font-weight: 600; background: #181d28; }
+  .pro { color: #86efac; font-weight: 600; }
+  .con { color: #fda4af; font-weight: 600; }
+  .callout {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 9px;
+    background: rgba(59, 130, 246, .08);
+    border: 1px solid rgba(96, 165, 250, .25);
+    font-size: 13.5px;
+    color: #dbeafe;
+  }
+  footer {
+    border-top: 1px solid #1e2430;
+    padding: 18px 24px;
+    text-align: center;
+    font-size: 12.5px;
+    color: #64748b;
+  }
+</style>
+</head>
+<body>
+  <nav class="nav">
+    <a class="brand" href="index.html">
+      <span class="brandIcon" aria-hidden="true">♞</span>
+      <span>Neural Network <span class="brandAccent">Tournament</span></span>
+    </a>
+    <div class="navActions">
+      <a class="navLink" href="index.html" data-i18n="nav_home">← Inicio</a>
+      <a class="navBtn" href="torneo.html" data-i18n="nav_open_tournament">Abrir Torneo →</a>
+      <select id="langSelect" aria-label="Language" style="height:28px;padding:0 6px;border-radius:7px;border:1px solid #334155;background:#141821;color:#cbd5e1;font-size:11.5px;font-weight:600;cursor:pointer;"></select>
+    </div>
+  </nav>
+
+  <main class="doc">
+    <h1 data-i18n="g_title">Guía Técnica Avanzada</h1>
+    <p class="lead" data-i18n="g_lead">Referencia completa sobre cómo funcionan las redes neuronales en este laboratorio, qué hace cada parámetro y cuáles son sus ventajas y desventajas frente a otras configuraciones.</p>
+
+    <section>
+      <h2 data-i18n="g_s1_h">1. Cómo aprende una red neuronal en este juego</h2>
+      <p>A diferencia de un motor de ajedrez clásico (que usa árboles de búsqueda profundos y reglas escritas por humanos), aquí cada competidor es una <strong>función matemática parametrizada</strong> (Perceptrón Multicapa o MLP) que aprende por experiencia:</p>
+      <ol>
+        <li><strong>Estado inicial (tabula rasa):</strong> al iniciar un torneo, los pesos sinápticos se generan al azar. La red no sabe qué es un jaque mate ni cuánto vale una dama.</li>
+        <li><strong>Forward Pass (evaluación):</strong> en su turno, el motor genera todas las jugadas legales, codifica cada tablero resultante en un vector numérico y lo pasa por las capas de la red. La salida es un único número entre <code>-1</code> (derrota segura) y <code>+1</code> (victoria segura). Se elige la jugada mejor evaluada.</li>
+        <li><strong>Replay Buffer (memoria):</strong> durante la partida se guardan las posiciones visitadas. Al terminar la ronda, el resultado real de la partida sirve como señal de aprendizaje.</li>
+        <li><strong>Backpropagation (entrenamiento):</strong> entre rondas (sin gastar reloj oficial), se calcula el error entre lo que la red predijo y el resultado objetivo, y se ajustan los pesos en dirección contraria al gradiente para reducir ese error.</li>
+      </ol>
+      <div class="callout"><strong>Clave experimental:</strong> si querés aislar el efecto de una sola técnica (por ejemplo, <code>Adam</code> vs <code>SGD</code>), mantené idénticas todas las demás opciones de Model A y Model B.</div>
+    </section>
+
+    <section>
+      <h2 data-i18n="g_s2_h">2. Entradas Neuronales (Representación del Tablero)</h2>
+      <p>Las entradas definen qué información ve la red en cada posición. Agregar más entradas aporta contexto explícito, pero aumenta el tamaño de la primera capa de pesos ($D_{\text{in}} \times N_1$), lo que consume más RAM y vuelve más lenta cada evaluación.</p>
+      <table>
+        <thead><tr><th>Grupo</th><th>Entradas</th><th>Qué codifica</th><th>Ventajas / Desventajas</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Ubicación de piezas</strong><br><em>(Obligatorio)</em></td>
+            <td><code>768</code></td>
+            <td>12 planos binarios de 64 casillas (6 tipos de pieza propias + 6 rivales) orientados desde quien mueve.</td>
+            <td><span class="pro">Ventaja:</span> representación espacial mínima indispensable.<br><span class="con">Limitación:</span> por sí sola no indica derechos de enroque ni movilidad explícita.</td>
+          </tr>
+          <tr>
+            <td><strong>Movilidad</strong><br><em>(Opcional)</em></td>
+            <td><code>256</code></td>
+            <td>Mapas de casillas atacadas/disponibles para piezas propias y rivales.</td>
+            <td><span class="pro">Ventaja:</span> ayuda a detectar actividad, clavadas y control del centro sin inferirlo desde cero.<br><span class="con">Desventaja:</span> suma 256 entradas, aumentando bastante los parámetros de la primera capa.</td>
+          </tr>
+          <tr>
+            <td><strong>Estado de partida</strong><br><em>(Opcional)</em></td>
+            <td><code>14</code></td>
+            <td>Jaque actual, 4 derechos de enroque y columna de captura al paso.</td>
+            <td><span class="pro">Ventaja:</span> costo mínimo (14 entradas) y aporta reglas que no se ven en una foto estática.<br><span class="con">Desventaja:</span> impacto menor si la red todavía está en etapas muy tempranas.</td>
+          </tr>
+          <tr>
+            <td><strong>Última jugada</strong><br><em>(Opcional)</em></td>
+            <td><code>128</code></td>
+            <td>64 entradas de casilla de origen + 64 de destino de la jugada previa.</td>
+            <td><span class="pro">Ventaja:</span> da contexto temporal sobre amenazas recientes.<br><span class="con">Desventaja:</span> añade 128 entradas y puede introducir ruido si la red es pequeña.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2 data-i18n="g_s3_h">3. Arquitectura: Profundidad vs. Anchura</h2>
+      <ul>
+        <li><strong>Anchura (neuronas por capa):</strong> una capa ancha (ej. <code>128</code> o <code>256</code>) puede memorizar más patrones simultáneos, pero el costo crece como $N_{i-1} \times N_i$. Demasiadas neuronas con pocos datos pueden causar <em>sobreajuste</em> (memorizar partidas en vez de generalizar) y hacer que la red pierda por tiempo.</li>
+        <li><strong>Profundidad (cantidad de capas):</strong> agregar capas permite combinar características simples en conceptos tácticos más abstractos. Sin embargo, redes muy profundas son más difíciles de optimizar y sufren más riesgo de <em>desvanecimiento del gradiente</em> si se usan activaciones como <code>Tanh</code>.</li>
+        <li><strong>Capa de salida fija:</strong> 1 neurona con activación <code>tanh</code> en <code>[-1, +1]</code>.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 data-i18n="g_s4_h">4. Funciones de la Red: Ventajas y Desventajas</h2>
+
+      <h3>Optimizadores (Cómo se actualizan los pesos)</h3>
+      <table>
+        <thead><tr><th>Optimizador</th><th>Cómo funciona</th><th>Ventajas</th><th>Desventajas</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>SGD</code></td>
+            <td>Actualiza cada peso directamente en dirección opuesta al gradiente: $w \leftarrow w - \eta \nabla L$.</td>
+            <td>Mínimo consumo de RAM, simple y predecible.</td>
+            <td>Oscila más en valles estrechos y suele requerir ajuste fino de la tasa de aprendizaje.</td>
+          </tr>
+          <tr>
+            <td><code>Momentum</code></td>
+            <td>Acumula una velocidad suavizada de gradientes pasados para mantener dirección.</td>
+            <td>Acelera el avance en direcciones consistentes y amortigua ruido.</td>
+            <td>Usa memoria extra (1 estado por peso) y puede pasarse del mínimo si el momentum es alto.</td>
+          </tr>
+          <tr>
+            <td><code>Adam</code></td>
+            <td>Combina momentum (primer momento) y escala adaptativa por parámetro (segundo momento).</td>
+            <td>Converge rápido al inicio y es muy tolerante a distintas escalas de gradiente.</td>
+            <td>Consume el triple de memoria de estado (2 buffers extra por peso) y puede generalizar peor en algunos casos que SGD bien ajustado.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Funciones de Activación Oculta</h3>
+      <table>
+        <thead><tr><th>Activación</th><th>Fórmula</th><th>Ventajas</th><th>Desventajas</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>ReLU</code></td>
+            <td>$\max(0, x)$</td>
+            <td>Muy rápida de calcular; evita saturación para valores positivos.</td>
+            <td><strong>Neuronas muertas:</strong> si una neurona recibe siempre $x &lt; 0$, su gradiente es 0 y deja de aprender.</td>
+          </tr>
+          <tr>
+            <td><code>LeakyReLU</code></td>
+            <td>$x$ si $x &gt; 0$, $\alpha x$ si $x \le 0$</td>
+            <td>Mantiene una pequeña pendiente negativa, evitando neuronas muertas.</td>
+            <td>Ligeramente más costosa que ReLU; requiere elegir la pendiente negativa.</td>
+          </tr>
+          <tr>
+            <td><code>Tanh</code></td>
+            <td>$\frac{e^x - e^{-x}}{e^x + e^{-x}}$</td>
+            <td>Salida acotada en <code>[-1, +1]</code> y centrada en cero.</td>
+            <td>Se satura en extremos grandes, debilitando gradientes en redes profundas.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Inicialización de Pesos</h3>
+      <ul>
+        <li><strong>He:</strong> escala los pesos según $\sqrt{2 / N_{\text{in}}}$. Compensando que ReLU anula la mitad negativa, es la mejor pareja para <code>ReLU</code> y <code>LeakyReLU</code>.</li>
+        <li><strong>Xavier (Glorot):</strong> equilibra la varianza entre entrada y salida. Recomendada para <code>Tanh</code>; usarla con ReLU puede atenuar la señal en capas profundas.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 data-i18n="g_s5_h">5. Configuración Global y Métricas</h2>
+      <ul>
+        <li><strong>Reloj oficial (min):</strong> admite decimales (<code>0.05</code> a <code>600</code>). Al llegar a <code>≤ 10%</code> del tiempo inicial se marca en rojo.</li>
+        <li><strong>Presupuesto de RAM (MiB):</strong> límite preventivo independiente para A y B.</li>
+        <li><strong>Ajustes avanzados:</strong> permiten equilibrar el <em>Peso rendimiento ajedrez</em> y el <em>Peso eficiencia entrenamiento</em> (sumando siempre <code>1.0</code>), definir los segundos de referencia para obtener <code>50/100</code> en eficiencia y elegir cuántas posiciones de validación material se evalúan tras cada ronda.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer data-i18n="footer_text">Open Source · Desarrollado con cariño por JohnConnor (Facundo Rinaldi)</footer>
+<script src="i18n.js"></script>
+</body>
+</html>

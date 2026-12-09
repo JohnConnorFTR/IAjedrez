@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neural Network Tournament — Ajedrez entre Redes Neuronales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    background: radial-gradient(circle at 18% 12%, rgba(59, 130, 246, .14), transparent 42%),
+                radial-gradient(circle at 82% 18%, rgba(244, 114, 182, .10), transparent 38%),
+                #0f1218;
+    color: #e2e8f0;
+    line-height: 1.55;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  a { color: inherit; }
+  .nav {
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    text-decoration: none;
+    color: #f8fafc;
+  }
+  .brandIcon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    color: #fff;
+    background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+    border: 1px solid rgba(147, 197, 253, .35);
+    box-shadow: 0 2px 12px rgba(59, 130, 246, .35);
+  }
+  .brandAccent {
+    background: linear-gradient(90deg, #93c5fd 0%, #c4b5fd 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .navBtn {
+    padding: 9px 18px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #3b82f6 0%, #4f46e5 100%);
+    color: #fff;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    box-shadow: 0 4px 16px rgba(59, 130, 246, .3);
+    transition: transform .15s, filter .15s;
+  }
+  .navBtn:hover { transform: translateY(-1px); filter: brightness(1.1); }
+
+  .container {
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
+    flex: 1 0 auto;
+  }
+  .hero {
+    text-align: center;
+    padding: 44px 16px 40px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 13px;
+    border-radius: 999px;
+    background: rgba(59, 130, 246, .12);
+    border: 1px solid rgba(96, 165, 250, .28);
+    color: #93c5fd;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: clamp(32px, 5vw, 52px);
+    line-height: 1.1;
+    margin: 0 0 18px;
+    color: #f8fafc;
+    letter-spacing: -.4px;
+  }
+  .hero p {
+    font-size: clamp(15.5px, 2vw, 18px);
+    color: #94a3b8;
+    margin: 0 auto 28px;
+    max-width: 650px;
+  }
+  .ctaRow {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+  .ctaPrimary {
+    padding: 13px 26px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+    color: #fff;
+    font-weight: 700;
+    font-size: 15.5px;
+    text-decoration: none;
+    box-shadow: 0 8px 24px rgba(59, 130, 246, .35);
+    transition: transform .15s, filter .15s;
+  }
+  .ctaPrimary:hover { transform: translateY(-2px); filter: brightness(1.1); }
+  .ctaSecondary {
+    padding: 13px 22px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, .04);
+    border: 1px solid #334155;
+    color: #e2e8f0;
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+    transition: border-color .15s, background .15s;
+  }
+  .ctaSecondary:hover { border-color: #60a5fa; background: rgba(59, 130, 246, .08); }
+
+  .sectionTitle {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: 22px;
+    color: #f1f5f9;
+    margin: 28px 0 16px;
+    text-align: center;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: linear-gradient(180deg, #171c26 0%, #131720 100%);
+    border: 1px solid #262e3d;
+    border-radius: 14px;
+    padding: 20px;
+    transition: border-color .18s, transform .18s;
+  }
+  .card:hover { border-color: #3b82f6; transform: translateY(-2px); }
+  .cardIcon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    margin-bottom: 12px;
+    background: rgba(59, 130, 246, .14);
+    border: 1px solid rgba(96, 165, 250, .25);
+  }
+  .card h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    color: #f8fafc;
+  }
+  .card p {
+    margin: 0;
+    font-size: 13.5px;
+    color: #94a3b8;
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-top: 12px;
+  }
+  .step {
+    background: #141821;
+    border: 1px solid #232a38;
+    border-radius: 12px;
+    padding: 18px;
+  }
+  .stepNum {
+    display: inline-block;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: #f472b6;
+    background: rgba(244, 114, 182, .12);
+    border: 1px solid rgba(244, 114, 182, .25);
+    padding: 2px 9px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .step h4 { margin: 0 0 6px; font-size: 15px; color: #f1f5f9; }
+  .step p { margin: 0; font-size: 13px; color: #94a3b8; }
+
+  footer {
+    border-top: 1px solid #1e2430;
+    padding: 20px 24px;
+    text-align: center;
+    font-size: 12.5px;
+    color: #64748b;
+  }
+  .footerLinks {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 18px;
+  }
+  .footerLinks a {
+    color: #f472b6;
+    font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Quicksand', 'Segoe UI', system-ui, sans-serif;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .footerLinks a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+  <nav class="nav">
+    <a class="brand" href="index.html">
+      <span class="brandIcon" aria-hidden="true">♞</span>
+      <span>Neural Network <span class="brandAccent">Tournament</span></span>
+    </a>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <a class="navBtn" href="torneo.html" data-i18n="nav_open_tournament">Abrir Torneo →</a>
+      <select id="langSelect" aria-label="Language" style="height:28px;padding:0 6px;border-radius:7px;border:1px solid #334155;background:#141821;color:#cbd5e1;font-size:11.5px;font-weight:600;cursor:pointer;"></select>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="hero">
+      <div class="badge" data-i18n="idx_badge">Open Source · Laboratorio de IA en el navegador</div>
+      <h1 data-i18n-html="idx_h1">Poné a competir dos <span class="brandAccent">Redes Neuronales</span> en ajedrez</h1>
+      <p data-i18n="idx_sub">Un entorno interactivo para diseñar arquitecturas neuronales, enfrentarlas desde cero sin conocimiento previo y observar en tiempo real cómo aprenden, entrenan y evolucionan ronda a ronda.</p>
+      <div class="ctaRow">
+        <a class="ctaPrimary" href="torneo.html" data-i18n="idx_cta_start">Iniciar experiencia →</a>
+        <a class="ctaSecondary" href="guia.html" data-i18n="nav_guide">Guía técnica</a>
+        <a class="ctaSecondary" href="https://github.com/JohnConnorFTR/" target="_blank" rel="noopener noreferrer" data-i18n="idx_cta_github">Ver en GitHub</a>
+      </div>
+    </section>
+
+    <h2 class="sectionTitle" data-i18n="idx_what_title">¿Qué podés hacer?</h2>
+    <section class="grid">
+      <article class="card">
+        <div class="cardIcon">🧠</div>
+        <h3 data-i18n="idx_c1_t">Arquitecturas a medida</h3>
+        <p data-i18n="idx_c1_p">Configurá capas ocultas, neuronas, funciones de activación (ReLU, Leaky ReLU, Tanh), inicializadores (He, Xavier) y optimizadores (SGD, Momentum, Adam) para cada competidor.</p>
+      </article>
+      <article class="card">
+        <div class="cardIcon">♟️</div>
+        <h3 data-i18n="idx_c2_t">Entradas del tablero</h3>
+        <p data-i18n="idx_c2_p">Elegí qué información recibe cada red: 768 planos obligatorios de piezas más mapas opcionales de movilidad, estado reglamentario y última jugada.</p>
+      </article>
+      <article class="card">
+        <div class="cardIcon">⚡</div>
+        <h3 data-i18n="idx_c3_t">Entrenamiento entre rondas</h3>
+        <p data-i18n="idx_c3_p">Al terminar cada partida, las redes entrenan con su <em>replay buffer</em> fuera del reloj oficial, bajo un presupuesto de memoria RAM configurable.</p>
+      </article>
+      <article class="card">
+        <div class="cardIcon">📈</div>
+        <h3 data-i18n="idx_c4_t">Métricas y gráficos en vivo</h3>
+        <p data-i18n="idx_c4_p">Seguí 6 métricas por ronda: puntaje competitivo, puntos de ajedrez, tiempo de entrenamiento, error de entrenamiento, pensamiento medio y validación material.</p>
+      </article>
+    </section>
+
+    <h2 class="sectionTitle" data-i18n="idx_how_title">Cómo funciona</h2>
+    <section class="steps">
+      <div class="step">
+        <span class="stepNum" data-i18n="idx_s1_n">Paso 1</span>
+        <h4 data-i18n="idx_s1_t">Configurá Model A y Model B</h4>
+        <p data-i18n="idx_s1_p">Abrí los ajustes de cada red y cambiá una o más variables para comparar qué arquitectura o hiperparámetro rinde mejor.</p>
+      </div>
+      <div class="step">
+        <span class="stepNum" data-i18n="idx_s2_n">Paso 2</span>
+        <h4 data-i18n="idx_s2_t">Iniciá el torneo</h4>
+        <p data-i18n="idx_s2_p">Definí rondas y reloj oficial (incluso en decimales para partidas rápidas). Las redes alternan Blancas y Negras en cada ronda.</p>
+      </div>
+      <div class="step">
+        <span class="stepNum" data-i18n="idx_s3_n">Paso 3</span>
+        <h4 data-i18n="idx_s3_t">Analizá el aprendizaje</h4>
+        <p data-i18n="idx_s3_p">Observá el tablero en vivo, la tabla de eficiencia y las curvas de error para entender cómo impacta cada decisión técnica.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div data-i18n="footer_text">Open Source · Desarrollado con cariño por JohnConnor (Facundo Rinaldi) para que todos puedan aprender cómo funcionan las redes neuronales.</div>
+    <div class="footerLinks">
+      <a href="https://github.com/JohnConnorFTR/" target="_blank" rel="noopener noreferrer">GitHub: JohnConnorFTR</a>
+      <a href="https://www.linkedin.com/in/facundorinaldi91/" target="_blank" rel="noopener noreferrer">LinkedIn: facundorinaldi91</a>
+      <a href="https://www.instagram.com/facundorinaldi91/" target="_blank" rel="noopener noreferrer">Instagram: @facundorinaldi91</a>
+    </div>
+  </footer>
+<script src="i18n.js"></script>
+</body>
+</html>
