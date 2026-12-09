@@ -45,7 +45,7 @@
     <div id="status"></div>
     <div class="scoreWrap">
       <table>
-        <thead><tr><th data-i18n="t_th_comp">Competidor</th><th data-i18n="t_th_arch">Arquitectura / parámetros</th><th data-i18n="t_th_g">G</th><th data-i18n="t_th_e">E</th><th data-i18n="t_th_p">P</th><th data-i18n="t_th_pts">Pts</th><th data-i18n="t_th_train">Entrenamiento</th><th data-i18n="t_th_eff">Eficiencia</th><th data-i18n="t_th_score">Puntaje final</th></tr></thead>
+        <thead><tr><th data-i18n="t_th_comp">Competidor</th><th data-i18n="t_th_arch">Arquitectura / parámetros</th><th data-i18n="t_th_g">G</th><th data-i18n="t_th_e">E</th><th data-i18n="t_th_p">P</th><th data-i18n="t_th_pts">Pts</th><th data-i18n="t_th_train">Entrenamiento</th><th data-i18n="t_th_eff">Eficiencia</th><th data-i18n="t_th_score">Puntaje experimental</th></tr></thead>
         <tbody>
           <tr><td class="tagA competitorCell">A · <span id="nameA">Model A</span><button type="button" class="editGear" id="editA" title="Configurar participante A" aria-label="Configurar participante A">⚙</button></td><td id="netA_desc" class="archCell">—</td><td id="aG">0</td><td id="aE">0</td><td id="aP">0</td><td id="aPts">0</td><td id="aTrain">0 s</td><td id="aEff">—</td><td id="aScore">—</td></tr>
           <tr><td class="tagB competitorCell">B · <span id="nameB">Model B</span><button type="button" class="editGear" id="editB" title="Configurar participante B" aria-label="Configurar participante B">⚙</button></td><td id="netB_desc" class="archCell">—</td><td id="bG">0</td><td id="bE">0</td><td id="bP">0</td><td id="bPts">0</td><td id="bTrain">0 s</td><td id="bEff">—</td><td id="bScore">—</td></tr>
@@ -57,7 +57,7 @@
         <div class="chartTitle" id="chartHeading" data-i18n="t_chart_title">Rendimiento competitivo por ronda</div>
         <label class="chartControls"><span data-i18n="t_chart_label">Gráfico</span>
           <select id="chartMetric">
-            <option value="score" data-i18n="t_opt_score">Puntaje competitivo acumulado</option>
+            <option value="score" data-i18n="t_opt_score">Puntaje experimental ponderado</option>
             <option value="chess" data-i18n="t_opt_chess">Puntos oficiales de ajedrez</option>
             <option value="training" data-i18n="t_opt_train">Tiempo de entrenamiento por ronda</option>
             <option value="loss" data-i18n="t_opt_loss">Error de entrenamiento por ronda</option>
@@ -71,7 +71,7 @@
         <div id="chartMeta" class="chartMeta"><span>Esperando la primera ronda completada.</span></div>
         <div class="chartLegend"><span><i class="dot legendA"></i><span id="legendNameA">Model A</span></span><span><i class="dot legendB"></i><span id="legendNameB">Model B</span></span></div>
       </div>
-      <div id="chartInfo" class="note" data-i18n="t_chart_info">El puntaje competitivo combina 85% de rendimiento ajedrecístico y 15% de eficiencia de entrenamiento. La referencia es 60 segundos de entrenamiento por ronda; 60 s medios equivalen a 50/100 en eficiencia. El resultado de cada partida sigue usando la puntuación oficial: victoria 1, empate 0,5 y derrota 0. El entrenamiento ocurre entre partidas y no consume el reloj oficial.</div>
+      <div id="chartInfo" class="note" data-i18n="t_chart_info">El puntaje experimental ponderado es informativo y no determina al ganador. El torneo se decide por puntos oficiales de ajedrez; la eficiencia solo desempata si los puntos son iguales. El entrenamiento ocurre entre partidas y no consume el reloj oficial.</div>
     </section>
     <div id="log"></div>
     <div class="poweredBy">Powered by JohnConnor</div>
@@ -105,7 +105,7 @@
       <div class="helpSection">
         <h3>4. Cómo leer los resultados</h3>
         <ul>
-          <li><strong>Tabla superior:</strong> muestra Ganadas (G), Empatadas (E), Perdidas (P), Puntos oficiales (Pts), tiempo de entrenamiento, Eficiencia y el Puntaje final combinado.</li>
+          <li><strong>Tabla superior:</strong> muestra Ganadas (G), Empatadas (E), Perdidas (P), Puntos oficiales (Pts), tiempo de entrenamiento, Eficiencia y un puntaje experimental ponderado informativo. El torneo se decide por puntos de ajedrez y la eficiencia solo desempata.</li>
           <li><strong>Gráfico por ronda:</strong> podés cambiar entre 6 métricas (puntaje acumulado, puntos de ajedrez, tiempo de entrenamiento, error de entrenamiento, pensamiento medio y validación material).</li>
           <li><strong>Registro inferior:</strong> detalla jugada a jugada el resultado de cada ronda, el entrenamiento y las capturas.</li>
         </ul>
@@ -140,8 +140,8 @@
     <details class="advancedSettings">
       <summary data-i18n="t_adv">Ajustes avanzados</summary>
       <div class="modalGrid">
-        <label class="field" data-i18n-title="t_title_adv_chess" title="Qué es: importancia de los puntos obtenidos en las partidas (victorias y empates) dentro del Puntaje final."><span data-i18n="t_adv_chess">Peso rendimiento ajedrez</span><input id="advChessWeight" type="number" min="0" max="1" step="0.05" value="0.85"></label>
-        <label class="field" data-i18n-title="t_title_adv_eff" title="Qué es: importancia de qué tan rápido entrena la red entre rondas dentro del Puntaje final."><span data-i18n="t_adv_eff">Peso eficiencia entrenamiento</span><input id="advEffWeight" type="number" min="0" max="1" step="0.05" value="0.15"></label>
+        <label class="field" data-i18n-title="t_title_adv_chess" title="Peso de los puntos de ajedrez en el puntaje experimental ponderado; no cambia el criterio del ganador."><span data-i18n="t_adv_chess">Peso rendimiento ajedrez</span><input id="advChessWeight" type="number" min="0" max="1" step="0.05" value="0.85"></label>
+        <label class="field" data-i18n-title="t_title_adv_eff" title="Peso de la eficiencia en el puntaje experimental ponderado; en el resultado del torneo solo desempata."><span data-i18n="t_adv_eff">Peso eficiencia entrenamiento</span><input id="advEffWeight" type="number" min="0" max="1" step="0.05" value="0.15"></label>
         <label class="field" data-i18n-title="t_title_adv_ref" title="Qué es: tiempo medio por ronda (en segundos) que equivale a 50/100 puntos de Eficiencia."><span data-i18n="t_adv_ref">Referencia entrenamiento (s/ronda)</span><input id="advTrainRef" type="number" min="1" max="3600" step="1" value="60"></label>
         <label class="field" data-i18n-title="t_title_adv_val" title="Qué es: cantidad de tableros de prueba evaluados tras cada ronda para medir el error de validación material."><span data-i18n="t_adv_val">Posiciones de validación</span><input id="advValPos" type="number" min="1" max="128" step="1" value="8"></label>
       </div>

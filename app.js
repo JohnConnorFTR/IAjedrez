@@ -728,147 +728,66 @@ async function copyNetworkJSON(key){
 
 function buildAIDesignPrompt(key){
   const draft=readNetworkDraft(key);
-  const budget=Number(savedGlobalSettings.memoryMiB)||250;
-  const rounds=Math.max(1,Number(savedGlobalSettings.rounds)||10);
-  const minutes=Math.max(1,Number(savedGlobalSettings.minutes)||60);
-  const currentLayers=Array.isArray(draft.layers)?draft.layers.slice():[];
-  const currentDepth=currentLayers.length;
-  const targetLow=Math.round(budget*0.82);
-  const targetHigh=Math.round(budget*0.93);
-  const targetReplay=Math.max(600,Math.min(8000,rounds*100));
-  const totalClockMinutes=rounds*minutes;
+  const opponentKey=key==='A'?'B':'A';
+  const opponentDraft={
+    name:currentName(opponentKey),
+    layers:currentLayers(opponentKey),
+    settings:currentSettings(opponentKey)
+  };
+  const context={
+    tournament:{
+      rounds:savedGlobalSettings.rounds,
+      officialClockMinutesPerPlayerPerGame:savedGlobalSettings.minutes,
+      memoryBudgetMiBPerNetwork:savedGlobalSettings.memoryMiB
+    },
+    winnerRule:'Official chess points decide the tournament. Training efficiency is used only to break a tie in chess points. The weighted experimental score is informational only.',
+    experimentalScore:{
+      chessWeight:SCORE_CHESS_WEIGHT,
+      efficiencyWeight:SCORE_EFFICIENCY_WEIGHT,
+      trainingReferenceSecondsPerRound:TRAINING_REFERENCE_SECONDS_PER_ROUND
+    }
+  };
   const lines=[
-    'ROL Y OBJETIVO',
-    'Actuá como investigador/a principal en diseño de redes neuronales, aprendizaje por refuerzo, optimización numérica y evaluación computacional de ajedrez. Tu tarea es diseñar una configuración neuronal competitiva, técnicamente sólida y lista para importar en un laboratorio experimental. No entregues una red mínima, de demostración o deliberadamente pequeña: el diseño debe aprovechar de forma responsable los recursos disponibles.',
+    'TASK',
+    'Design a strong, practical configuration for the selected neural-network participant in the chess tournament. You may change its network-level settings, but do not change tournament-wide settings or invent unsupported features. Optimize for chess performance first; do not maximize model size just to use memory.',
     '',
-    'QUÉ ES ESTE LABORATORIO',
-    'Dos redes neuronales MLP independientes juegan un torneo de ajedrez. La competición evalúa qué diseño aprende y juega mejor dentro de límites idénticos. Cada red comienza cada torneo con pesos aleatorios nuevos; conserva pesos, estado del optimizador y replay durante ese torneo; al comenzar otro torneo se reinicia por completo. No se transfieren pesos ni experiencias entre torneos.',
-    'El motor de ajedrez genera y valida las jugadas legales. La red no genera movimientos ni aplica reglas: recibe una codificación numérica del tablero desde la perspectiva del jugador al que le toca mover y devuelve una evaluación escalar tanh entre -1 y +1. El motor prueba posiciones resultantes de jugadas legales, evalúa cada una y combina la predicción con una preferencia material. No hay búsqueda profunda de árbol ni simulación de respuestas múltiples.',
-    'Cada participante usa su propio tiempo de reloj durante sus turnos de ajedrez. El reloj se reinicia en cada partida. El entrenamiento ocurre entre partidas y no descuenta el reloj oficial; sin embargo, su duración real se mide y afecta al componente de eficiencia del puntaje experimental.',
+    'HOW THE ENGINE WORKS',
+    'The chess engine generates legal moves. The MLP does not generate moves or enforce chess rules; it evaluates resulting positions from the side-to-move perspective and returns one tanh value in [-1, 1]. The engine also applies a material preference. It does not perform deep tree search. Networks start each tournament with fresh random weights; learning is retained between rounds within that tournament only.',
     '',
-    'IDENTIDAD DEL PARTICIPANTE — SIN NOMBRES DE EJEMPLO',
-    'participant.name debe identificarte a vos, el sistema/modelo que está generando esta respuesta, únicamente si conocés tu identidad con certeza por tu propio contexto de sistema. No deduzcas tu identidad a partir de nombres visibles en la interfaz, conversaciones, participantes, rivales, archivos o instrucciones. No copies ni reutilices nombres ajenos. Si no podés verificar tu identidad, elegí un identificador neutral y honesto para el diseño, sin atribuirte un proveedor o modelo. Máximo estricto: 10 caracteres, contando espacios y símbolos. No incluyas nombres de modelos, proveedores o asistentes en ninguna otra parte de tu respuesta.',
+    'ACTUAL TOURNAMENT CONTEXT',
+    JSON.stringify(context,null,2),
     '',
-    'RECURSOS GLOBALES DEL TORNEO — NO MODIFICABLES',
-    'Rondas configuradas: '+rounds+'. Se juega exactamente una partida por ronda.',
-    'Reloj oficial: '+minutes+' minutos por participante y por partida, sin incremento. El reloj vuelve a ese valor al comenzar cada ronda.',
-    'Tiempo máximo teórico de reloj por participante en todo el torneo: '+totalClockMinutes+' minutos, repartidos en '+rounds+' relojes independientes de '+minutes+' minutos.',
-    'Presupuesto máximo de memoria estimada: '+budget+' MiB por red. Ambas redes tienen exactamente el mismo límite individual. No podés elevarlo, reducirlo ni agregarlo al JSON.',
-    'Puntaje experimental: 85% rendimiento ajedrecístico y 15% eficiencia de entrenamiento. Los puntos de ajedrez son 1 por victoria, 0,5 por empate y 0 por derrota. La eficiencia de entrenamiento se calcula como 100 / (1 + segundos medios de entrenamiento por ronda / 60). El entrenamiento más largo reduce la eficiencia, aunque no consume el reloj oficial.',
-    'No agregues al JSON rondas, reloj, presupuesto global, pesos ya entrenados, estado de optimizador, historial del torneo ni datos persistentes. Son recursos o estados gestionados por el laboratorio.',
+    'CURRENT CONFIGURATIONS',
+    'The first JSON is the editable configuration for the selected participant. Use it as the starting point; change settings only when you can justify the change.',
+    JSON.stringify(networkDraftJSON(draft),null,2),
+    'The second JSON is the opponent configuration for context only. Do not modify or include it in your answer.',
+    JSON.stringify(networkDraftJSON(opponentDraft),null,2),
     '',
-    'EXIGENCIA DE DISEÑO: APROVECHÁ LOS RECURSOS',
-    'La configuración predeterminada suele ser demasiado pequeña para este experimento. No devuelvas una arquitectura básica ni uses una fracción pequeña de la RAM por comodidad. Diseñá una red de capacidad sustancial, con profundidad y anchura suficientes para aprender representaciones útiles de posiciones de ajedrez.',
-    'Objetivo de ocupación: la estimación de memoria del diseño debe quedar preferentemente entre '+targetLow+' y '+targetHigh+' MiB, equivalente al 82–93% del presupuesto de '+budget+' MiB. No superes '+budget+' MiB. No dejes más del 18% del presupuesto sin utilizar salvo que exista una razón técnica concreta relacionada con el coste de evaluación por jugada o el tiempo de entrenamiento; en ese caso acercate todo lo posible al límite sin poner en riesgo la ejecución.',
-    'No infles artificialmente el consumo reservando replay vacío: el grueso del presupuesto debe respaldar capacidad neuronal real (pesos y estados del optimizador). Elegí un replay suficiente para el número de rondas y las experiencias esperadas, no un valor arbitrario para aparentar uso de memoria.',
-    'Profundidad esperada: proponé normalmente entre 3 y 6 capas ocultas. Podés salir de ese rango solo si tu cálculo demuestra una ventaja clara. La cantidad de capas debe ser DIFERENTE de la configuración que ya tiene este participante, que actualmente contiene '+currentDepth+' capas ocultas. Debés agregar o quitar al menos una capa. No copies tamaños de capas preexistentes.',
-    'Ancho: elegí tamaños de neuronas acordes con el presupuesto. No te limites a unas pocas decenas o centenas si el presupuesto permite una red mucho mayor. Evaluá arquitecturas progresivas, anchas al inicio y más compactas hacia la salida, u otras distribuciones justificadas. Calculá el coste de cada matriz densa antes de decidir.',
-    'No maximices ciegamente el número de parámetros: la red evalúa muchas jugadas legales por turno. Una arquitectura que ocupa toda la RAM pero tarda demasiado en evaluar movimientos puede perder por reloj. Buscá el mejor equilibrio entre capacidad, coste de inferencia, coste de entrenamiento y margen de memoria.',
-    'Debés mostrar ambición de diseño: si tu estimación inicial queda por debajo del 82% del límite, revisá la arquitectura y aumentá de forma razonada el ancho o la profundidad. No entregues la primera solución pequeña que simplemente funciona.',
+    'DESIGN REQUIREMENTS',
+    'Use only a fully connected MLP. Hidden activations: ReLU, LeakyReLU, or Tanh. Initializers: He or Xavier. Optimizers: SGD, Momentum, or Adam. Output is fixed to one tanh unit.',
+    'Required input: piecePlanes=true (768 units). Optional inputs: mobility (+256), ruleState (+14), lastMove (+128). Set inputUnits to exactly 768 plus the enabled optional groups.',
+    'Choose layer sizes, optimizer, learning rate, training updates, and replay capacity based on the actual clock, number of rounds, opponent configuration, and memory estimate. There is no required layer count or target percentage of memory use. Leave a sensible safety margin; a larger network can lose on time because every legal move is evaluated.',
     '',
-    'CÓMO CALCULAR LA MEMORIA — USÁ ESTA ESTIMACIÓN DEL MOTOR',
-    'Sea dims = [inputUnits, ...hiddenLayers, 1]. Parámetros = suma, para cada capa consecutiva, de (dimAnterior × dimActual + dimActual). Cada parámetro usa 4 bytes Float32.',
-    'Multiplicador total de parámetros y estados: SGD = 1 bloque; Momentum = 2 bloques; Adam = 3 bloques. Esto incluye pesos/sesgos y los estados que necesita el optimizador.',
-    'Memoria de parámetros y optimizador = parámetros × 4 × multiplicador.',
-    'Memoria temporal estimada de activaciones = suma(dims) × 4 × 3 bytes.',
-    'Memoria estimada de replay = replayCapacity × (min(inputUnits, 600) × 8 + 160) bytes.',
-    'Estructura de capas = (cantidad de capas densas) × 4096 bytes.',
-    'Estimación final del motor en MiB = ((memoriaParámetros + activaciones + replay + estructura) / 1.048.576) × 1,20 + 12.',
-    'Calculá esta estimación antes de decidir. Comprobá que sea inferior o igual a '+budget+' MiB. Para el objetivo recomendado, apuntá a '+targetLow+'–'+targetHigh+' MiB. Si Adam consume demasiado, no cambies a SGD automáticamente para liberar memoria: compará el coste de Adam con la posibilidad de ajustar ancho/profundidad y elegí la configuración de mayor capacidad útil.',
+    'MEMORY CHECK',
+    'Estimate dims=[inputUnits,...hiddenLayers,1]. Parameters=sum(previousSize*nextSize+nextSize) across layers. Parameter/optimizer multiplier: SGD=1, Momentum=2, Adam=3. Add activations=sum(dims)*4*3 bytes; replay=replayCapacity*(min(inputUnits,600)*8+160) bytes; layer structures=(number of dense layers)*4096 bytes. Estimated MiB=((parameterAndOptimizerBytes+activationBytes+replayBytes+layerStructureBytes)/1048576)*1.20+12.',
+    'The estimate must not exceed the actual per-network memory budget in the context. It is an estimate, not a hard browser memory limit. Do not target maximum utilization at the expense of inference speed.',
     '',
-    'ENTRADAS DISPONIBLES — NO INVENTES OTRAS',
-    'La dimensión base obligatoria es piecePlanes = true: 768 entradas (12 planos de piezas × 64 casillas), vistas desde el lado al que le toca mover.',
-    'Grupo opcional mobility: booleano; si true agrega 256 entradas de mapas de movilidad propia/rival y su relación con las piezas ocupantes.',
-    'Grupo opcional ruleState: booleano; si true agrega 14 entradas sobre jaque, derechos de enroque y captura al paso.',
-    'Grupo opcional lastMove: booleano; si true agrega 128 entradas que codifican origen y destino de la última jugada.',
-    'inputUnits debe ser exactamente 768 + (mobility ? 256 : 0) + (ruleState ? 14 : 0) + (lastMove ? 128 : 0). Máximo disponible: 1166 entradas.',
-    'Usá las tres entradas opcionales salvo que tengas un motivo técnico concreto para excluir alguna. No dejes grupos desactivados por copiar los valores predeterminados. Considerá que recibir información más rica puede ayudar a la evaluación, pero también aumenta el coste de entrada y la primera matriz.',
+    'SUPPORTED SETTINGS AND VALIDATION',
+    'hiddenLayers: non-empty array of positive safe integers. No fixed layer/neuron maximum is imposed; memory and runtime are the practical limits.',
+    'optimizer.type: SGD, Momentum, or Adam. learningRate: 0.000001 to 1. Momentum momentum: 0 inclusive to less than 1. Adam beta1 and beta2: strictly between 0 and 1; Adam epsilon: greater than 0 and at most 0.1. Include all optimizer fields even when unused.',
+    'learning.updatesPerGame: integer 1–1000. replayCapacity: integer 1–20000. gamma, lambda, explorationEpsilon: 0–1. materialPrior: 0–2.',
     '',
-    'ARQUITECTURA Y FUNCIONES ADMITIDAS',
-    'Familia única implementada: MLP totalmente conectada (feed-forward densa). No declares CNN, Transformer, ResNet, atención, convoluciones, conexiones residuales, normalización por lotes, dropout, recurrencia, redes de grafos ni operaciones que el motor no implemente.',
-    'architecture.hiddenLayers: array no vacío de enteros positivos. No hay límite fijo de 10.000 neuronas ni máximo fijo de capas; los límites reales son el presupuesto, la seguridad numérica y el tiempo de ejecución del navegador.',
-    'architecture.hiddenActivation: ReLU, LeakyReLU o Tanh.',
-    'architecture.outputUnits: siempre 1. architecture.outputActivation: siempre tanh.',
-    'architecture.weightInitializer: He o Xavier.',
+    'OUTPUT RULES',
+    'Set participant.name to the name of the chatbot or model generating this response. It must be 1–10 characters; if its full name is longer, use a recognizable abbreviation. Do not use the current participant name or invent another model identity.',
+    'Return only valid JSON with schemaVersion=2 and one participant object. Include exactly these supported fields:',
+    'participant: name, architecture, inputs, optimizer, learning.',
+    'architecture: type="MLP", inputUnits, hiddenLayers, hiddenActivation, outputUnits=1, outputActivation="tanh", weightInitializer.',
+    'inputs: piecePlanes=true, mobility, ruleState, lastMove (all booleans).',
+    'optimizer: type, learningRate, momentum, beta1, beta2, epsilon.',
+    'learning: updatesPerGame, replayCapacity, gamma, lambda, explorationEpsilon, materialPrior.',
+    'Use valid JSON strings, numbers, and booleans. No comments, Markdown, extra properties, nulls, or placeholders. Do not include tournament-wide settings or opponent configuration in the output.',
     '',
-    'OPTIMIZADORES ADMITIDOS Y PARÁMETROS',
-    'optimizer.type: SGD, Momentum o Adam. No elijas SGD por defecto sin evaluar las alternativas. Adam puede acelerar la adaptación pero requiere tres bloques de parámetros en la estimación de memoria; Momentum requiere dos; SGD requiere uno.',
-    'optimizer.learningRate: número entre 0.000001 y 1.',
-    'optimizer.momentum: número desde 0 inclusive hasta menos de 1.',
-    'optimizer.beta1 y optimizer.beta2: números estrictamente entre 0 y 1.',
-    'optimizer.epsilon: número mayor que 0 y hasta 0.1. Incluí todos los campos del optimizador incluso cuando no se utilicen en el algoritmo seleccionado.',
-    '',
-    'ENTRENAMIENTO: NO USES LOS VALORES MÍNIMOS POR DEFECTO',
-    'learning.updatesPerGame: entero entre 1 y 1000. La configuración básica actual usa pocas actualizaciones. Para un diseño serio, evaluá normalmente 64–192 actualizaciones por partida, ajustándolas al tamaño de la red, las rondas y el coste real de cada paso. No pongas 8 ni el mínimo por inercia. Más actualizaciones mejoran la oportunidad de aprender, pero elevan el tiempo de entrenamiento y reducen el componente de eficiencia: elegí una cantidad sustancial y razonada.',
-    'learning.replayCapacity: entero entre 1 y 20000. Dimensioná el buffer según las experiencias que razonablemente se producirán en '+rounds+' rondas. Como referencia de planificación, evaluá aproximadamente '+targetReplay+' posiciones, y ajustá la capacidad si la duración esperada de las partidas o el horizonte lo justifican. No lo reduzcas al valor mínimo ni lo infles sin necesidad.',
-    'learning.gamma: número entre 0 y 1. learning.lambda: número entre 0 y 1. learning.explorationEpsilon: número entre 0 y 1. learning.materialPrior: número entre 0 y 2.',
-    'Elegí gamma y lambda pensando en la propagación de resultados hacia posiciones anteriores; epsilon debe conservar exploración útil sin convertir el juego en azar; materialPrior debe ayudar sin dominar la evaluación neuronal. No copies valores predeterminados sin analizarlos.',
-    '',
-    'COMPROMISO ENTRE MEMORIA, PENSAMIENTO Y APRENDIZAJE',
-    'El reloj de '+minutes+' minutos por jugador y por partida limita el coste de inferencia durante los turnos. El entrenamiento entre partidas no consume ese reloj, pero su duración cuenta en la puntuación de eficiencia. Las rondas disponibles son '+rounds+'.',
-    'Con pocas rondas, priorizá aprendizaje rápido y una arquitectura que pueda extraer valor de pocos ejemplos. Con muchas rondas, podés aprovechar más capacidad y replay sostenido. No diseñes una red gigantesca que requiera un horizonte de cientos de partidas cuando el torneo es corto.',
-    'Pensá en el coste aproximado por posición: la red evalúa cada jugada legal disponible. Evitá que la complejidad densa haga probable agotar el reloj. Aun así, no sacrifiques toda la capacidad por una velocidad innecesaria: el usuario quiere una propuesta exigente que use de forma efectiva el hardware disponible.',
-    'No fuerces valores artificialmente pequeños para mejorar el tiempo de entrenamiento ni valores desmesurados para consumir RAM. El objetivo es rendimiento ajedrecístico y aprendizaje real, dentro de los límites medidos.',
-    '',
-    'RESTRICCIONES DE SALIDA Y JSON',
-    'Entregá exclusivamente un objeto JSON válido, sin Markdown, sin bloques de código, sin comentarios y sin texto antes o después.',
-    'La raíz debe contener schemaVersion = 2 y participant. Dentro de participant deben existir name, architecture, inputs, optimizer y learning.',
-    'architecture debe contener exactamente los campos type, inputUnits, hiddenLayers, hiddenActivation, outputUnits, outputActivation y weightInitializer.',
-    'inputs debe contener piecePlanes, mobility, ruleState y lastMove.',
-    'optimizer debe contener type, learningRate, momentum, beta1, beta2 y epsilon.',
-    'learning debe contener updatesPerGame, replayCapacity, gamma, lambda, explorationEpsilon y materialPrior.',
-    'No agregues propiedades no soportadas. Usá números JSON reales, booleanos y strings donde corresponda. No uses null, placeholders ni strings para valores numéricos.',
-    'La propiedad participant.name debe ser una cadena de 1 a 10 caracteres y no debe contener una identidad que no puedas verificar. Este prompt no proporciona nombres de ejemplo deliberadamente.',
-    '',
-    'ESQUELETO DE CAMPOS — COMPLETÁ TODOS LOS VALORES; NO DEVUELVAS LOS PLACEHOLDERS',
-    '{',
-    '  "schemaVersion": 2,',
-    '  "participant": {',
-    '    "name": "",',
-    '    "architecture": {',
-    '      "type": "",',
-    '      "inputUnits": 0,',
-    '      "hiddenLayers": [],',
-    '      "hiddenActivation": "",',
-    '      "outputUnits": 1,',
-    '      "outputActivation": "tanh",',
-    '      "weightInitializer": ""',
-    '    },',
-    '    "inputs": {',
-    '      "piecePlanes": true,',
-    '      "mobility": false,',
-    '      "ruleState": false,',
-    '      "lastMove": false',
-    '    },',
-    '    "optimizer": {',
-    '      "type": "",',
-    '      "learningRate": 0,',
-    '      "momentum": 0,',
-    '      "beta1": 0,',
-    '      "beta2": 0,',
-    '      "epsilon": 0',
-    '    },',
-    '    "learning": {',
-    '      "updatesPerGame": 0,',
-    '      "replayCapacity": 0,',
-    '      "gamma": 0,',
-    '      "lambda": 0,',
-    '      "explorationEpsilon": 0,',
-    '      "materialPrior": 0',
-    '    }',
-    '  }',
-    '}',
-    '',
-    'VALIDACIÓN FINAL ANTES DE RESPONDER',
-    '1. La identidad no se infirió ni copió de nombres externos; participant.name tiene entre 1 y 10 caracteres.',
-    '2. La cantidad de capas ocultas es distinta de la profundidad actual ('+currentDepth+').',
-    '3. La red tiene una arquitectura sustancial, normalmente 3–6 capas ocultas, y no es una configuración mínima.',
-    '4. La estimación de memoria usa la fórmula proporcionada y apunta a '+targetLow+'–'+targetHigh+' MiB, sin superar '+budget+' MiB.',
-    '5. Se aprovecharon las entradas opcionales salvo motivo técnico concreto.',
-    '6. updatesPerGame es una cantidad sustancial y replayCapacity corresponde al horizonte de '+rounds+' rondas.',
-    '7. La inferencia por jugada es razonable para un reloj de '+minutes+' minutos por partida.',
-    '8. Todos los campos son compatibles con el esquema v2 y no quedan placeholders.',
-    'Respondé únicamente con el JSON definitivo.'
+    'Before returning the JSON, check that inputUnits matches the selected inputs, all values meet the ranges above, and estimated memory is within budget with a safety margin. Return the final configuration only.'
   ];
   return lines.join('\n');
 }
@@ -933,6 +852,11 @@ function updateCaptured(){document.querySelector('#capW .capGlyphs').textContent
 function updateStatusText(){if(gameOver){document.getElementById('status').textContent=gameOverMsg;return;}const t=window.NNT_I18N?window.NNT_I18N.t:(k=>k);const name=turn==='w'?playerName(currentAIsWhite):playerName(!currentAIsWhite),cn=turn==='w'?t('js_white'):t('js_black');document.getElementById('status').textContent=t('js_turn_of')+' '+name+' ('+cn+')'+(inCheck(turn)?' · ¡JAQUE!':'');}
 function addLog(html){const log=document.getElementById('log'),d=document.createElement('div');d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;}
 function paramScore(pts,rounds,trainingSec){if(rounds<=0)return{chess:0,efficiency:0,total:0};const chess=100*(pts/rounds);const avgTraining=trainingSec/rounds;const efficiency=100/(1+(avgTraining/TRAINING_REFERENCE_SECONDS_PER_ROUND));const total=SCORE_CHESS_WEIGHT*chess+SCORE_EFFICIENCY_WEIGHT*efficiency;return{chess,efficiency,total};}
+function tournamentWinner(ptsA,ptsB,efficiencyA,efficiencyB){
+  if(ptsA!==ptsB)return ptsA>ptsB?'A':'B';
+  if(efficiencyA===efficiencyB)return null;
+  return efficiencyA>efficiencyB?'A':'B';
+}
 function updateStatsUI(roundsCompleted=history.length){
   for(const [key,prefix] of [['A','a'],['B','b']]){
     const s=stats[key],score=paramScore(s.pts,roundsCompleted,s.trainingSec);
@@ -948,6 +872,8 @@ function addLogText(text){
 function renderTournamentFinalReport(rounds,stopped){
   const completed=history.length;
   const a=paramScore(stats.A.pts,completed,stats.A.trainingSec),b=paramScore(stats.B.pts,completed,stats.B.trainingSec);
+  const winnerKey=tournamentWinner(stats.A.pts,stats.B.pts,a.efficiency,b.efficiency);
+  const winner=winnerKey==='A'?playerName(true):winnerKey==='B'?playerName(false):'Empate';
   addLog('<hr><b>INFORME COMPLETO DEL TORNEO</b>');
   addLogText('Estado: '+(stopped?'detenido por el usuario':'finalizado')+' · Rondas completadas: '+completed+' / '+rounds+' · Tiempo total: '+document.getElementById('tournamentElapsed').textContent);
   addLogText('Configuración global: '+savedGlobalSettings.rounds+' rondas · '+savedGlobalSettings.minutes+' min por jugador · '+savedGlobalSettings.memoryMiB+' MiB por red · sin incremento.');
@@ -979,8 +905,8 @@ function renderTournamentFinalReport(rounds,stopped){
     addLogText('  Pensamiento total '+formatDuration(m.thinkingSec)+' · promedio '+m.meanThinking.toFixed(4)+' s/jugada · jugadas '+m.moves+' · capturas '+m.captures+' · capturas al paso '+m.enPassant+' · enroques '+m.castles+' · coronaciones '+m.promotions+' · jaques '+m.checks+' · mates '+m.mates+'.');
     addLogText('  Entrenamiento total '+formatDuration(s.trainingSec)+' · error última ronda '+(latestLoss[key]||0).toFixed(5)+' · error validación '+(latestValidation[key]||0).toFixed(5)+'.');
   }
-  addLog('<b>Resultado ajedrecístico:</b> '+escapeHtml(stats.A.pts>stats.B.pts?playerName(true):stats.B.pts>stats.A.pts?playerName(false):'Empate')+' · '+stats.A.pts.toFixed(1)+' – '+stats.B.pts.toFixed(1)+'.');
-  addLog('<b>Resultado experimental:</b> '+escapeHtml(Number(a.total.toFixed(2))>Number(b.total.toFixed(2))?playerName(true):Number(b.total.toFixed(2))>Number(a.total.toFixed(2))?playerName(false):'Empate')+' · '+a.total.toFixed(2)+' – '+b.total.toFixed(2)+'.');
+  addLog('<b>Resultado del torneo (ajedrez primero; eficiencia desempata):</b> '+escapeHtml(winner)+' · '+stats.A.pts.toFixed(1)+' – '+stats.B.pts.toFixed(1)+(stats.A.pts===stats.B.pts?' · Eficiencia A='+a.efficiency.toFixed(2)+' / B='+b.efficiency.toFixed(2):'')+'.');
+  addLog('<b>Puntaje experimental ponderado (informativo):</b> '+a.total.toFixed(2)+' – '+b.total.toFixed(2)+'.');
 }
 
 
@@ -1437,12 +1363,12 @@ async function startTournament(){
   if(running){
     const completed=history.length,a=paramScore(stats.A.pts,completed,stats.A.trainingSec),b=paramScore(stats.B.pts,completed,stats.B.trainingSec);
     document.getElementById('phase').textContent=tr('log_finished');
-    const roundedA=Number(a.total.toFixed(2)),roundedB=Number(b.total.toFixed(2));
-    const winner=roundedA>roundedB?playerName(true):roundedB>roundedA?playerName(false):tr('log_tie');
+    const winnerKey=tournamentWinner(stats.A.pts,stats.B.pts,a.efficiency,b.efficiency);
+    const winner=winnerKey==='A'?playerName(true):winnerKey==='B'?playerName(false):tr('log_tie');
     const chessWinner=stats.A.pts>stats.B.pts?playerName(true):stats.B.pts>stats.A.pts?playerName(false):tr('log_tie');
-    addLog('<b>'+tr('log_finished')+'</b> · '+tr('log_winner_exp')+': '+escapeHtml(winner)+' · '+a.total.toFixed(2)+' – '+b.total.toFixed(2));
+    addLog('<b>'+tr('log_finished')+'</b> · '+tr('log_winner_exp')+': '+escapeHtml(winner)+' · '+stats.A.pts.toFixed(1)+' – '+stats.B.pts.toFixed(1)+(stats.A.pts===stats.B.pts?' · '+tr('t_th_eff')+': '+a.efficiency.toFixed(2)+' – '+b.efficiency.toFixed(2):''));
     addLog(tr('log_winner_chess')+': '+escapeHtml(chessWinner)+' · '+stats.A.pts.toFixed(1)+' – '+stats.B.pts.toFixed(1));
-    document.getElementById('status').textContent=tr('log_winner_exp')+': '+winner+' · '+a.total.toFixed(2)+' / '+b.total.toFixed(2)+' · '+tr('log_winner_chess')+': '+chessWinner+'.';
+    document.getElementById('status').textContent=tr('log_winner_exp')+': '+winner+' · '+stats.A.pts.toFixed(1)+' – '+stats.B.pts.toFixed(1)+(stats.A.pts===stats.B.pts?' · '+tr('t_th_eff')+': '+a.efficiency.toFixed(2)+' – '+b.efficiency.toFixed(2):'')+' · '+tr('log_exp_score')+': '+a.total.toFixed(2)+' – '+b.total.toFixed(2)+'.';
   }else{
     document.getElementById('phase').textContent=tr('log_stopped');
     document.getElementById('status').textContent=tr('log_stopped');
