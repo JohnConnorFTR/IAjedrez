@@ -118,7 +118,9 @@
       t_in_last_d: 'Casilla de origen y destino de la jugada anterior.',
       t_opt_lbl: 'Optimizador',
       t_act_lbl: 'Activación oculta',
+      t_act_hint: 'Sigmoid comprime las activaciones a 0–1; con entradas extremas puede saturarse y debilitar los gradientes. La activación oculta se configura por separado de la salida.',
       t_output_act_lbl: 'Activación de salida',
+      t_output_act_hint: 'Tanh devuelve una valoración de −1 a +1. Sigmoid devuelve 0 a 1 y el motor la convierte a −1 a +1; no es una probabilidad de ganar.',
       t_init_lbl: 'Inicialización de pesos',
       t_lr_lbl: 'Tasa de aprendizaje',
       t_learn_sec: 'Aprendizaje durante el torneo',
@@ -360,7 +362,9 @@
       t_in_last_d: 'Origin and destination squares of the previous move.',
       t_opt_lbl: 'Optimizer',
       t_act_lbl: 'Hidden activation',
+      t_act_hint: 'Sigmoid maps activations to 0–1; extreme inputs can saturate it and weaken gradients. Hidden activation is configured separately from the output.',
       t_output_act_lbl: 'Output activation',
+      t_output_act_hint: 'Tanh directly returns a signed evaluation from −1 to +1. Sigmoid returns 0 to 1 and the engine maps it to −1 to +1; it is not a win probability.',
       t_init_lbl: 'Weight initialization',
       t_lr_lbl: 'Learning rate',
       t_learn_sec: 'In-tournament learning',
@@ -600,7 +604,9 @@
       t_in_last_d: '上一步棋的起点和终点格。',
       t_opt_lbl: '优化器',
       t_act_lbl: '隐藏层激活',
+      t_act_hint: 'Sigmoid 将激活值压缩到 0–1；输入极端时可能饱和并削弱梯度。隐藏层激活与输出激活分别设置。',
       t_output_act_lbl: '输出激活',
+      t_output_act_hint: 'Tanh 直接输出 −1 到 +1 的局面评估。Sigmoid 输出 0 到 1，程序会将其映射到 −1 到 +1；它不是获胜概率。',
       t_init_lbl: '权重初始化',
       t_lr_lbl: '学习率',
       t_learn_sec: '赛中学习参数',
@@ -840,7 +846,9 @@
       t_in_last_d: 'Клетка начала и конца предыдущего хода.',
       t_opt_lbl: 'Оптимизатор',
       t_act_lbl: 'Скрытая активация',
+      t_act_hint: 'Sigmoid сжимает активации до 0–1; при крайних входах она может насыщаться и ослаблять градиенты. Скрытая активация настраивается отдельно от выходной.',
       t_output_act_lbl: 'Активация выхода',
+      t_output_act_hint: 'Tanh напрямую выдаёт оценку от −1 до +1. Sigmoid выдаёт 0–1, и программа преобразует её в диапазон −1…+1; это не вероятность победы.',
       t_init_lbl: 'Инициализация весов',
       t_lr_lbl: 'Скорость обучения',
       t_learn_sec: 'Обучение в турнире',
@@ -1080,7 +1088,9 @@
       t_in_last_d: 'Start- und Zielfeld des vorherigen Zuges.',
       t_opt_lbl: 'Optimierer',
       t_act_lbl: 'Versteckte Aktivierung',
+      t_act_hint: 'Sigmoid komprimiert Aktivierungen auf 0–1; bei extremen Eingaben kann sie sättigen und Gradienten abschwächen. Die versteckte Aktivierung wird unabhängig vom Ausgang eingestellt.',
       t_output_act_lbl: 'Ausgabeaktivierung',
+      t_output_act_hint: 'Tanh gibt direkt eine Bewertung von −1 bis +1 aus. Sigmoid gibt 0 bis 1 aus und wird auf −1 bis +1 abgebildet; es ist keine Gewinnwahrscheinlichkeit.',
       t_init_lbl: 'Gewichtsinitialisierung',
       t_lr_lbl: 'Lernrate',
       t_learn_sec: 'Lernen im Turnier',
@@ -1293,6 +1303,14 @@
           'Changing it does not modify the parameter count, but it changes how the network represents relationships. The single output can use tanh or sigmoid; sigmoid values are mapped to the signed evaluation range.'
         ]
       },
+      outputActivation: {
+        title: 'Non-linear function applied to the single output neuron, which estimates a position value.',
+        paragraphs: [
+          '<strong>Tanh:</strong> directly returns an evaluation from −1 to +1, the signed range used by the training targets.',
+          '<strong>Sigmoid:</strong> returns a value from 0 to 1; the engine maps it to the signed evaluation <code>2p − 1</code> for play and training.',
+          'The sigmoid output is not a win probability. Both options evaluate positions in the same range; they differ in function shape and how gradients flow during learning. Output activation is configured independently from hidden activations.'
+        ]
+      },
       initializer: {
         title: 'Method that assigns initial random weight values when creating the network.',
         paragraphs: [
@@ -1471,6 +1489,14 @@
           '<strong>Tanh：</strong>将激活压缩到 −1 到 +1 并以零为中心。可产生有界表示；在 −1 或 +1 附近饱和时梯度变小，学习可能变慢。',
           '<strong>Sigmoid：</strong>将激活映射到 0 到 1；输入绝对值较大时会饱和并缩小梯度。',
           '更改它不会改变参数数量，但会改变网络表达关系的方式。输出可配置为 tanh 或 sigmoid，sigmoid 输出会映射回有符号的局面评估范围。'
+        ]
+      },
+      outputActivation: {
+        title: '应用于单个输出神经元的非线性函数，用于估计局面价值。',
+        paragraphs: [
+          '<strong>Tanh：</strong>直接输出 −1 到 +1 的评估值，与训练目标使用的有符号范围相同。',
+          '<strong>Sigmoid：</strong>输出 0 到 1；程序会用 <code>2p − 1</code> 将其转换为有符号评估值，用于对弈和训练。',
+          'Sigmoid 输出不代表获胜概率。两种选项都在相同范围内评估局面，区别在于函数形状以及学习时梯度的传播方式。输出激活可独立于隐藏层激活进行设置。'
         ]
       },
       initializer: {
@@ -1653,6 +1679,14 @@
           'Смена активации не меняет число параметров, но меняет представление зависимостей. Выход настраивается как tanh или sigmoid; значения sigmoid преобразуются обратно в знаковую оценку.'
         ]
       },
+      outputActivation: {
+        title: 'Нелинейная функция единственного выходного нейрона, оценивающего позицию.',
+        paragraphs: [
+          '<strong>Tanh:</strong> напрямую выдаёт оценку от −1 до +1 — тот же знаковый диапазон, что используют цели обучения.',
+          '<strong>Sigmoid:</strong> выдаёт значение от 0 до 1; программа переводит его в знаковую оценку <code>2p − 1</code> для игры и обучения.',
+          'Выход sigmoid не является вероятностью победы. Обе функции оценивают позиции в одном диапазоне, но отличаются формой и тем, как градиенты распространяются при обучении. Активация выхода настраивается независимо от скрытых слоёв.'
+        ]
+      },
       initializer: {
         title: 'Метод назначения начальных случайных весов при создании сети.',
         paragraphs: [
@@ -1831,6 +1865,14 @@
           '<strong>Tanh:</strong> komprimiert Aktivierungen zwischen −1 und +1 um null. Liefert begrenzte Repräsentationen; bei Sättigung nahe −1 oder +1 werden Gradienten klein und das Lernen verlangsamt sich.',
           '<strong>Sigmoid:</strong> bildet Aktivierungen auf 0–1 ab; große positive oder negative Eingaben sättigen die Funktion und verkleinern Gradienten.',
           'Die Aktivierung ändert nicht die Parameterzahl, aber die Darstellung von Beziehungen. Der einzelne Ausgang kann tanh oder sigmoid verwenden; sigmoid-Werte werden zurück in die vorzeichenbehaftete Bewertung abgebildet.'
+        ]
+      },
+      outputActivation: {
+        title: 'Nichtlineare Funktion des einzelnen Ausgabeneurons, das den Positionswert schätzt.',
+        paragraphs: [
+          '<strong>Tanh:</strong> gibt direkt eine Bewertung von −1 bis +1 aus, denselben vorzeichenbehafteten Bereich wie die Trainingsziele.',
+          '<strong>Sigmoid:</strong> gibt einen Wert von 0 bis 1 aus; das Programm bildet ihn für Spiel und Training mit <code>2p − 1</code> auf den vorzeichenbehafteten Bereich ab.',
+          'Die Sigmoid-Ausgabe ist keine Gewinnwahrscheinlichkeit. Beide Optionen bewerten Positionen im selben Bereich; sie unterscheiden sich in Funktionsform und Gradientenfluss beim Lernen. Die Ausgabeaktivierung ist unabhängig von den versteckten Aktivierungen.'
         ]
       },
       initializer: {

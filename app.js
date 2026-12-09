@@ -1800,7 +1800,15 @@ const NETWORK_LEARNING_GUIDES = {
       '<strong>Leaky ReLU:</strong> como ReLU, pero deja pasar una pequeña pendiente para valores negativos. Reduce el riesgo de neuronas muertas; introduce una pendiente fija que puede no ser ideal para todos los datos.',
       '<strong>Tanh:</strong> comprime las activaciones entre −1 y +1 y las centra alrededor de cero. Puede producir representaciones acotadas; cuando se satura cerca de −1 o +1, los gradientes se vuelven pequeños y el aprendizaje puede ralentizarse.',
       '<strong>Sigmoid:</strong> comprime las activaciones entre 0 y 1; con entradas muy grandes o pequeñas puede saturarse y debilitar los gradientes.',
-      'Cambiar la activación oculta no modifica el número de parámetros. La única salida también se configura por separado como Tanh o Sigmoid; las salidas Sigmoid se convierten al rango firmado usado para evaluar posiciones.'
+      'Cambiar la activación oculta no modifica el número de parámetros. La activación de salida se configura por separado como Tanh o Sigmoid; ambas producen una evaluación en el rango firmado usado para las posiciones.'
+    ]
+  },
+  outputActivation: {
+    title: 'Función no lineal aplicada a la única neurona de salida, que estima el valor de una posición.',
+    paragraphs: [
+      '<strong>Tanh:</strong> produce directamente una valoración entre −1 y +1, el mismo rango firmado que usan los objetivos de entrenamiento.',
+      '<strong>Sigmoid:</strong> produce un valor entre 0 y 1; el motor lo convierte a la valoración firmada mediante <code>2p − 1</code> para jugar y entrenar.',
+      'La salida sigmoid no representa una probabilidad de ganar. Ambas opciones evalúan posiciones en el mismo rango; lo que cambia es la forma de la función y cómo fluyen los gradientes durante el aprendizaje. La activación de salida se configura de manera independiente de las activaciones ocultas.'
     ]
   },
   initializer: {
@@ -2010,7 +2018,7 @@ function installNetworkLearningGuides(){
           '<strong>Profundidad:</strong> agregar una fila incorpora otra transformación entre capas; quitarla hace la red más superficial. Más profundidad puede representar relaciones jerárquicas más complejas, pero hace más difícil optimizar y aumenta el recorrido de cálculo.',
           '<strong>Anchura:</strong> aumentar neuronas en una fila amplía la representación de esa capa. Puede capturar más patrones, pero las capas densas conectan cada neurona con todas las de la capa vecina: el coste crece aproximadamente como neuronas anteriores × neuronas nuevas.',
           '<strong>Reducir:</strong> quitar neuronas o capas ahorra memoria y acelera cada evaluación, pero una red demasiado pequeña puede quedarse corta (subajuste). Una red demasiado grande puede ser lenta, gastar el presupuesto y ajustar demasiado las pocas experiencias disponibles.',
-          'La salida de este laboratorio es fija: una neurona con tanh que produce una evaluación entre −1 y +1. Las capas ocultas son las que se diseñan aquí.'
+          'La salida también es configurable: una neurona con Tanh o Sigmoid. Sigmoid se transforma al rango firmado de evaluación; la activación de salida es independiente de las capas ocultas.'
         ],'t_guide_depth');
       }
     }
