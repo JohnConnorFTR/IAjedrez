@@ -23,7 +23,7 @@
       idx_cta_github: 'Ver en GitHub',
       idx_what_title: '¿Qué podés hacer?',
       idx_c1_t: 'Arquitecturas a medida',
-      idx_c1_p: 'Configurá capas ocultas, neuronas, funciones de activación (ReLU, Leaky ReLU, Tanh), inicializadores (He, Xavier) y optimizadores (SGD, Momentum, Adam) para cada competidor.',
+      idx_c1_p: 'Configurá capas ocultas, neuronas, funciones de activación (ReLU, Leaky ReLU, Tanh, Sigmoid), activación de salida (Tanh o Sigmoid), inicializadores (He, Xavier) y optimizadores (SGD, Momentum, Adam) para cada competidor.',
       idx_c2_t: 'Entradas del tablero',
       idx_c2_p: 'Elegí qué información recibe cada red: 768 planos obligatorios de piezas más mapas opcionales de movilidad, estado reglamentario y última jugada.',
       idx_c3_t: 'Entrenamiento entre rondas',
@@ -118,6 +118,7 @@
       t_in_last_d: 'Casilla de origen y destino de la jugada anterior.',
       t_opt_lbl: 'Optimizador',
       t_act_lbl: 'Activación oculta',
+      t_output_act_lbl: 'Activación de salida',
       t_init_lbl: 'Inicialización de pesos',
       t_lr_lbl: 'Tasa de aprendizaje',
       t_learn_sec: 'Aprendizaje durante el torneo',
@@ -233,7 +234,7 @@
       <section><h2>3. Arquitectura: Profundidad vs. Anchura</h2><ul>
         <li><strong>Anchura:</strong> más neuronas memorizan más patrones, pero el costo crece como N<sub>i-1</sub> × N<sub>i</sub> y puede causar sobreajuste o pérdida por tiempo.</li>
         <li><strong>Profundidad:</strong> más capas abstraen conceptos tácticos, pero aumentan el riesgo de desvanecimiento del gradiente.</li>
-        <li><strong>Salida fija:</strong> 1 neurona <code>tanh</code> en <code>[-1, +1]</code>.</li>
+        <li><strong>Salida configurable:</strong> 1 neurona con <code>tanh</code> o <code>sigmoid</code>; la sigmoide se reescala a <code>[-1, +1]</code> para evaluar posiciones.</li>
       </ul></section>
       <section><h2>4. Funciones de la Red: Ventajas y Desventajas</h2>
       <h3>Optimizadores</h3><table><thead><tr><th>Optimizador</th><th>Ventajas</th><th>Desventajas</th></tr></thead><tbody>
@@ -245,6 +246,7 @@
         <li><code>ReLU</code>: rápida, pero puede sufrir neuronas muertas; combinar con <strong>He</strong>.</li>
         <li><code>LeakyReLU</code>: evita neuronas muertas; combinar con <strong>He</strong>.</li>
         <li><code>Tanh</code>: salida en <code>[-1, +1]</code>, se satura en extremos; combinar con <strong>Xavier</strong>.</li>
+        <li><code>Sigmoid</code>: salida en <code>[0, 1]</code>; puede saturarse en los extremos. La inicialización y profundidad influyen en sus gradientes.</li>
       </ul></section>
       <section><h2>5. Configuración Global y Métricas</h2><ul>
         <li><strong>Reloj oficial (min):</strong> admite decimales (<code>0.05</code> a <code>600</code>). Al llegar a <code>≤ 10%</code> se marca en rojo.</li>
@@ -264,7 +266,7 @@
       idx_cta_github: 'View on GitHub',
       idx_what_title: 'What can you do?',
       idx_c1_t: 'Custom architectures',
-      idx_c1_p: 'Configure hidden layers, neurons, activation functions (ReLU, Leaky ReLU, Tanh), initializers (He, Xavier), and optimizers (SGD, Momentum, Adam) for each competitor.',
+      idx_c1_p: 'Configure hidden layers, neurons, hidden activations (ReLU, Leaky ReLU, Tanh, Sigmoid), output activation (Tanh or Sigmoid), initializers (He, Xavier), and optimizers (SGD, Momentum, Adam) for each competitor.',
       idx_c2_t: 'Board inputs',
       idx_c2_p: 'Choose what each network sees: 768 mandatory piece planes plus optional mobility maps, rule state, and last move.',
       idx_c3_t: 'Between-round training',
@@ -358,6 +360,7 @@
       t_in_last_d: 'Origin and destination squares of the previous move.',
       t_opt_lbl: 'Optimizer',
       t_act_lbl: 'Hidden activation',
+      t_output_act_lbl: 'Output activation',
       t_init_lbl: 'Weight initialization',
       t_lr_lbl: 'Learning rate',
       t_learn_sec: 'In-tournament learning',
@@ -471,7 +474,7 @@
       <section><h2>3. Architecture: Depth vs. Width</h2><ul>
         <li><strong>Width:</strong> more neurons capture more patterns, but cost grows as N<sub>i-1</sub> × N<sub>i</sub> and may cause overfitting or time losses.</li>
         <li><strong>Depth:</strong> more layers abstract tactics, but increase vanishing-gradient risk.</li>
-        <li><strong>Fixed output:</strong> 1 <code>tanh</code> neuron in <code>[-1, +1]</code>.</li>
+        <li><strong>Configurable output:</strong> 1 <code>tanh</code> or <code>sigmoid</code> neuron; sigmoid is mapped back to <code>[-1, +1]</code> for position evaluation.</li>
       </ul></section>
       <section><h2>4. Network Functions: Pros and Cons</h2>
       <h3>Optimizers</h3><table><thead><tr><th>Optimizer</th><th>Pros</th><th>Cons</th></tr></thead><tbody>
@@ -483,6 +486,7 @@
         <li><code>ReLU</code>: fast, but can suffer dead neurons; pair with <strong>He</strong>.</li>
         <li><code>LeakyReLU</code>: prevents dead neurons; pair with <strong>He</strong>.</li>
         <li><code>Tanh</code>: bounded in <code>[-1, +1]</code>, saturates at extremes; pair with <strong>Xavier</strong>.</li>
+        <li><code>Sigmoid</code>: bounded in <code>[0, 1]</code> and may saturate at extremes; initialization and depth affect its gradients.</li>
       </ul></section>
       <section><h2>5. Global Settings and Metrics</h2><ul>
         <li><strong>Official clock (min):</strong> accepts decimals (<code>0.05</code> to <code>600</code>). Turns red at <code>≤ 10%</code> remaining.</li>
@@ -502,7 +506,7 @@
       idx_cta_github: '在 GitHub 查看',
       idx_what_title: '你可以做什么？',
       idx_c1_t: '自定义网络架构',
-      idx_c1_p: '为每个参赛网络配置隐藏层、神经元数量、激活函数（ReLU、Leaky ReLU、Tanh）、初始化器（He、Xavier）和优化器（SGD、Momentum、Adam）。',
+      idx_c1_p: '为每个参赛网络配置隐藏层、神经元数量、隐藏层激活函数（ReLU、Leaky ReLU、Tanh、Sigmoid）、输出激活函数（Tanh 或 Sigmoid）、初始化器（He、Xavier）和优化器（SGD、Momentum、Adam）。',
       idx_c2_t: '棋盘输入特征',
       idx_c2_p: '自由选择网络接收的信息：768 个必选棋子平面，以及可选的机动性映射、规则状态和上一步棋。',
       idx_c3_t: '轮间训练',
@@ -596,6 +600,7 @@
       t_in_last_d: '上一步棋的起点和终点格。',
       t_opt_lbl: '优化器',
       t_act_lbl: '隐藏层激活',
+      t_output_act_lbl: '输出激活',
       t_init_lbl: '权重初始化',
       t_lr_lbl: '学习率',
       t_learn_sec: '赛中学习参数',
@@ -709,7 +714,7 @@
       <section><h2>3. 网络架构：深度与宽度</h2><ul>
         <li><strong>宽度：</strong>神经元越多可记忆越多模式，但成本按 N<sub>i-1</sub> × N<sub>i</sub> 增长，可能导致过拟合或超时。</li>
         <li><strong>深度：</strong>更多层可抽象战术概念，但会增加梯度消失风险。</li>
-        <li><strong>固定输出：</strong>1 个 <code>tanh</code> 神经元，范围 <code>[-1, +1]</code>。</li>
+        <li><strong>可配置输出：</strong>1 个 <code>tanh</code> 或 <code>sigmoid</code> 神经元；sigmoid 会映射回 <code>[-1, +1]</code> 以评估局面。</li>
       </ul></section>
       <section><h2>4. 网络函数：优点与缺点</h2>
       <h3>优化器</h3><table><thead><tr><th>优化器</th><th>优点</th><th>缺点</th></tr></thead><tbody>
@@ -721,6 +726,7 @@
         <li><code>ReLU</code>：速度快，但可能出现神经元死亡；建议搭配 <strong>He</strong>。</li>
         <li><code>LeakyReLU</code>：避免神经元死亡；建议搭配 <strong>He</strong>。</li>
         <li><code>Tanh</code>：输出在 <code>[-1, +1]</code>，极端值会饱和；建议搭配 <strong>Xavier</strong>。</li>
+        <li><code>Sigmoid</code>：输出在 <code>[0, 1]</code>，极端输入下可能饱和；初始化和网络深度会影响梯度。</li>
       </ul></section>
       <section><h2>5. 全局设置与评估指标</h2><ul>
         <li><strong>官方用时（分钟）：</strong>支持小数（<code>0.05</code> 至 <code>600</code>），剩余 <code>≤ 10%</code> 时变红。</li>
@@ -740,7 +746,7 @@
       idx_cta_github: 'Открыть на GitHub',
       idx_what_title: 'Что можно делать?',
       idx_c1_t: 'Гибкая архитектура',
-      idx_c1_p: 'Настраивайте скрытые слои, число нейронов, функции активации (ReLU, Leaky ReLU, Tanh), инициализаторы (He, Xavier) и оптимизаторы (SGD, Momentum, Adam) для каждого участника.',
+      idx_c1_p: 'Настраивайте скрытые слои, число нейронов, активации скрытых слоёв (ReLU, Leaky ReLU, Tanh, Sigmoid), активацию выхода (Tanh или Sigmoid), инициализаторы (He, Xavier) и оптимизаторы (SGD, Momentum, Adam) для каждого участника.',
       idx_c2_t: 'Входные данные доски',
       idx_c2_p: 'Выбирайте, что видит сеть: 768 обязательных плоскостей фигур плюс опциональные карты мобильности, состояния правил и последнего хода.',
       idx_c3_t: 'Обучение между раундами',
@@ -834,6 +840,7 @@
       t_in_last_d: 'Клетка начала и конца предыдущего хода.',
       t_opt_lbl: 'Оптимизатор',
       t_act_lbl: 'Скрытая активация',
+      t_output_act_lbl: 'Активация выхода',
       t_init_lbl: 'Инициализация весов',
       t_lr_lbl: 'Скорость обучения',
       t_learn_sec: 'Обучение в турнире',
@@ -947,7 +954,7 @@
       <section><h2>3. Архитектура: глубина против ширины</h2><ul>
         <li><strong>Ширина:</strong> больше нейронов запоминают больше паттернов, но затраты растут как N<sub>i-1</sub> × N<sub>i</sub>, возможны переобучение и проигрыш по времени.</li>
         <li><strong>Глубина:</strong> больше слоёв дают абстракции, но повышают риск затухания градиента.</li>
-        <li><strong>Выход:</strong> 1 нейрон <code>tanh</code> в <code>[-1, +1]</code>.</li>
+        <li><strong>Настраиваемый выход:</strong> 1 нейрон <code>tanh</code> или <code>sigmoid</code>; sigmoid преобразуется обратно в <code>[-1, +1]</code> для оценки позиции.</li>
       </ul></section>
       <section><h2>4. Функции сети: плюсы и минусы</h2>
       <h3>Оптимизаторы</h3><table><thead><tr><th>Оптимизатор</th><th>Плюсы</th><th>Минусы</th></tr></thead><tbody>
@@ -959,6 +966,7 @@
         <li><code>ReLU</code>: быстрая, но возможны «мёртвые нейроны»; сочетайте с <strong>He</strong>.</li>
         <li><code>LeakyReLU</code>: избегает мёртвых нейронов; сочетайте с <strong>He</strong>.</li>
         <li><code>Tanh</code>: выход в <code>[-1, +1]</code>, насыщается на краях; сочетайте с <strong>Xavier</strong>.</li>
+        <li><code>Sigmoid</code>: выход в <code>[0, 1]</code>, может насыщаться на краях; инициализация и глубина влияют на градиенты.</li>
       </ul></section>
       <section><h2>5. Глобальные настройки и метрики</h2><ul>
         <li><strong>Контроль времени (мин):</strong> дробные значения (<code>0.05</code>–<code>600</code>). Красный при <code>≤ 10%</code>.</li>
@@ -978,7 +986,7 @@
       idx_cta_github: 'Auf GitHub ansehen',
       idx_what_title: 'Was kannst du tun?',
       idx_c1_t: 'Maßgeschneiderte Architekturen',
-      idx_c1_p: 'Konfiguriere versteckte Schichten, Neuronen, Aktivierungsfunktionen (ReLU, Leaky ReLU, Tanh), Initialisierer (He, Xavier) und Optimierer (SGD, Momentum, Adam).',
+      idx_c1_p: 'Konfiguriere versteckte Schichten, Neuronen, Aktivierungen (ReLU, Leaky ReLU, Tanh, Sigmoid), die Ausgabeaktivierung (Tanh oder Sigmoid), Initialisierer (He, Xavier) und Optimierer (SGD, Momentum, Adam).',
       idx_c2_t: 'Bretteingaben',
       idx_c2_p: 'Wähle, was jedes Netz sieht: 768 obligatorische Figurenebenen sowie optionale Mobilitätskarten, Regelstatus und letzter Zug.',
       idx_c3_t: 'Training zwischen den Runden',
@@ -1072,6 +1080,7 @@
       t_in_last_d: 'Start- und Zielfeld des vorherigen Zuges.',
       t_opt_lbl: 'Optimierer',
       t_act_lbl: 'Versteckte Aktivierung',
+      t_output_act_lbl: 'Ausgabeaktivierung',
       t_init_lbl: 'Gewichtsinitialisierung',
       t_lr_lbl: 'Lernrate',
       t_learn_sec: 'Lernen im Turnier',
@@ -1185,7 +1194,7 @@
       <section><h2>3. Architektur: Tiefe vs. Breite</h2><ul>
         <li><strong>Breite:</strong> mehr Neuronen erfassen mehr Muster, aber Kosten wachsen mit N<sub>i-1</sub> × N<sub>i</sub> (Gefahr von Overfitting/Zeitverlust).</li>
         <li><strong>Tiefe:</strong> mehr Schichten abstrahieren Taktik, erhöhen aber das Vanishing-Gradient-Risiko.</li>
-        <li><strong>Fester Ausgang:</strong> 1 <code>tanh</code>-Neuron in <code>[-1, +1]</code>.</li>
+        <li><strong>Konfigurierbarer Ausgang:</strong> 1 <code>tanh</code>- oder <code>sigmoid</code>-Neuron; sigmoid wird für die Stellungsbewertung zurück auf <code>[-1, +1]</code> abgebildet.</li>
       </ul></section>
       <section><h2>4. Netzfunktionen: Vor- und Nachteile</h2>
       <h3>Optimierer</h3><table><thead><tr><th>Optimierer</th><th>Vorteile</th><th>Nachteile</th></tr></thead><tbody>
@@ -1197,6 +1206,7 @@
         <li><code>ReLU</code>: schnell, aber Risiko toter Neuronen; mit <strong>He</strong> kombinieren.</li>
         <li><code>LeakyReLU</code>: vermeidet tote Neuronen; mit <strong>He</strong> kombinieren.</li>
         <li><code>Tanh</code>: Ausgang in <code>[-1, +1]</code>, sättigt an Rändern; mit <strong>Xavier</strong> kombinieren.</li>
+        <li><code>Sigmoid</code>: Ausgang in <code>[0, 1]</code>, kann an den Rändern sättigen; Initialisierung und Tiefe beeinflussen die Gradienten.</li>
       </ul></section>
       <section><h2>5. Globale Einstellungen und Metriken</h2><ul>
         <li><strong>Bedenkzeit (Min):</strong> Dezimalwerte (<code>0.05</code>–<code>600</code>). Wird bei <code>≤ 10%</code> rot.</li>
@@ -1279,14 +1289,15 @@
           '<strong>ReLU:</strong> returns zero for negative inputs and keeps positive ones. It is fast and usually trains deep networks well; neurons stuck in the negative zone can stop learning.',
           '<strong>Leaky ReLU:</strong> like ReLU, but lets a small slope pass for negative values. It reduces the risk of dead neurons; it introduces a fixed slope that may not suit all data.',
           '<strong>Tanh:</strong> squashes activations between −1 and +1 and centers them around zero. It can produce bounded representations; when it saturates near −1 or +1, gradients become small and learning can slow down.',
-          'Changing it does not modify the parameter count, but it changes how the network represents relationships. In this engine the output remains a single tanh neuron.'
+          '<strong>Sigmoid:</strong> maps activations to 0–1; large positive or negative inputs saturate and can shrink gradients.',
+          'Changing it does not modify the parameter count, but it changes how the network represents relationships. The single output can use tanh or sigmoid; sigmoid values are mapped to the signed evaluation range.'
         ]
       },
       initializer: {
         title: 'Method that assigns initial random weight values when creating the network.',
         paragraphs: [
           '<strong>He:</strong> scales spread by the size of the previous layer and is designed especially for ReLU and Leaky ReLU. It helps keep activations at a reasonable scale in those networks.',
-          '<strong>Xavier:</strong> uses a more conservative scale and is usually a natural choice for activations like tanh. It can preserve scale better in roughly symmetric networks.',
+          '<strong>Xavier/Glorot:</strong> balances the initial variance using both layer widths and is a natural choice for activations like tanh or sigmoid.',
           'Initialization only acts when weights are created. Changing it does not change layers or parameters, but it changes the starting point of learning. It is not re-applied between rounds: the network keeps its weights during the tournament.'
         ]
       },
@@ -1424,7 +1435,7 @@
           '<strong>Depth:</strong> adding a row incorporates another transformation between layers; removing it makes the network shallower. More depth can represent more complex hierarchical relationships, but makes optimization harder and increases computation path.',
           '<strong>Width:</strong> increasing neurons in a row widens that layer representation. It can capture more patterns, but dense layers connect every neuron to all neurons in the neighboring layer: cost grows roughly as previous neurons × new neurons.',
           '<strong>Reducing:</strong> removing neurons or layers saves memory and speeds up each evaluation, though a network that is too small may fall short (underfitting). A network that is too large can be slow, exhaust the budget, and overfit the few available experiences.',
-          'The output of this laboratory is fixed: one tanh neuron producing an evaluation between −1 and +1. The hidden layers are what you design here.'
+          'The output is configurable: one tanh or sigmoid neuron. Sigmoid outputs are mapped back to the signed evaluation range; hidden layers and output activation can be configured independently.'
         ]
       },
       json: {
@@ -1458,14 +1469,15 @@
           '<strong>ReLU：</strong>负输入返回 0，保留正输入。速度快，深层网络通常训练良好；但长期处于负区的神经元可能停止学习。',
           '<strong>Leaky ReLU：</strong>类似 ReLU，但对负值保留小斜率。降低神经元死亡风险；引入的固定斜率未必适合所有数据。',
           '<strong>Tanh：</strong>将激活压缩到 −1 到 +1 并以零为中心。可产生有界表示；在 −1 或 +1 附近饱和时梯度变小，学习可能变慢。',
-          '更改它不会改变参数数量，但会改变网络表达关系的方式。本引擎输出仍固定为单个 tanh 神经元。'
+          '<strong>Sigmoid：</strong>将激活映射到 0 到 1；输入绝对值较大时会饱和并缩小梯度。',
+          '更改它不会改变参数数量，但会改变网络表达关系的方式。输出可配置为 tanh 或 sigmoid，sigmoid 输出会映射回有符号的局面评估范围。'
         ]
       },
       initializer: {
         title: '创建网络时分配初始随机权重的方法。',
         paragraphs: [
           '<strong>He：</strong>按上一层规模缩放方差，专为 ReLU 和 Leaky ReLU 设计，有助于保持合理的激活尺度。',
-          '<strong>Xavier：</strong>采用更保守的尺度，通常适合 tanh 等激活函数，在近似对称的网络中能更好保持尺度。',
+          '<strong>Xavier/Glorot：</strong>根据层的输入和输出宽度平衡初始方差，通常适合 tanh 或 sigmoid 等激活函数。',
           '初始化仅在创建权重时起作用。更改它不会改变层数或参数量，但会改变学习的起点。轮间不会重新初始化：网络在锦标赛中保留权重。'
         ]
       },
@@ -1637,14 +1649,15 @@
           '<strong>ReLU:</strong> возвращает ноль для отрицательных входов и сохраняет положительные. Быстра и хорошо обучает глубокие сети; нейроны, застрявшие в отрицательной зоне, могут перестать учиться.',
           '<strong>Leaky ReLU:</strong> как ReLU, но пропускает малый наклон для отрицательных значений. Снижает риск «мёртвых нейронов»; вводит фиксированный наклон, который не всегда идеален.',
           '<strong>Tanh:</strong> сжимает активации между −1 и +1 вокруг нуля. Даёт ограниченные представления; при насыщении у −1 или +1 градиенты становятся малы и обучение замедляется.',
-          'Её смена не меняет число параметров, но меняет способ представления зависимостей. В этом движке выход остаётся одним нейроном tanh.'
+          '<strong>Sigmoid:</strong> переводит активации в диапазон 0–1; при больших положительных или отрицательных входах насыщается и уменьшает градиенты.',
+          'Смена активации не меняет число параметров, но меняет представление зависимостей. Выход настраивается как tanh или sigmoid; значения sigmoid преобразуются обратно в знаковую оценку.'
         ]
       },
       initializer: {
         title: 'Метод назначения начальных случайных весов при создании сети.',
         paragraphs: [
           '<strong>He:</strong> масштабирует разброс по размеру предыдущего слоя и создан специально для ReLU и Leaky ReLU. Помогает сохранять разумный масштаб активаций.',
-          '<strong>Xavier:</strong> использует более консервативный масштаб и естественно подходит для tanh. Лучше сохраняет масштаб в примерно симметричных сетях.',
+          '<strong>Xavier/Glorot:</strong> балансирует начальную дисперсию с учётом ширины входа и выхода слоя и подходит для tanh или sigmoid.',
           'Инициализация срабатывает только при создании весов. Её смена не меняет слои и параметры, но меняет стартовую точку обучения. Между раундами не применяется повторно: сеть сохраняет веса в турнире.'
         ]
       },
@@ -1816,14 +1829,15 @@
           '<strong>ReLU:</strong> gibt 0 für negative Eingaben zurück und behält positive. Schnell und gut für tiefe Netze; Neuronen, die im negativen Bereich bleiben, können aufhören zu lernen.',
           '<strong>Leaky ReLU:</strong> wie ReLU, lässt aber eine kleine Steigung für negative Werte durch. Reduziert das Risiko toter Neuronen; führt eine feste Steigung ein, die nicht für alle Daten ideal ist.',
           '<strong>Tanh:</strong> komprimiert Aktivierungen zwischen −1 und +1 um null. Liefert begrenzte Repräsentationen; bei Sättigung nahe −1 oder +1 werden Gradienten klein und das Lernen verlangsamt sich.',
-          'Eine Änderung ändert nicht die Parameterzahl, aber wie das Netz Beziehungen darstellt. In dieser Engine bleibt der Ausgang ein einzelnes tanh-Neuron.'
+          '<strong>Sigmoid:</strong> bildet Aktivierungen auf 0–1 ab; große positive oder negative Eingaben sättigen die Funktion und verkleinern Gradienten.',
+          'Die Aktivierung ändert nicht die Parameterzahl, aber die Darstellung von Beziehungen. Der einzelne Ausgang kann tanh oder sigmoid verwenden; sigmoid-Werte werden zurück in die vorzeichenbehaftete Bewertung abgebildet.'
         ]
       },
       initializer: {
         title: 'Methode zur Zuweisung zufälliger Startgewichte beim Erstellen des Netzes.',
         paragraphs: [
           '<strong>He:</strong> skaliert die Streuung nach der Größe der vorherigen Schicht und ist speziell für ReLU und Leaky ReLU gedacht. Hilft, Aktivierungen in einem sinnvollen Bereich zu halten.',
-          '<strong>Xavier:</strong> nutzt eine konservativere Skala und ist eine natürliche Wahl für Aktivierungen wie tanh. Hält die Skala in annähernd symmetrischen Netzen oft besser.',
+          '<strong>Xavier/Glorot:</strong> gleicht die Anfangsvarianz anhand der Ein- und Ausgabebreite aus und eignet sich für Aktivierungen wie tanh oder sigmoid.',
           'Die Initialisierung wirkt nur beim Erstellen der Gewichte. Sie ändert keine Schichten oder Parameter, aber den Startpunkt des Lernens. Sie wird zwischen Runden nicht erneut angewendet: Das Netz behält seine Gewichte im Turnier.'
         ]
       },
@@ -1961,7 +1975,7 @@
           '<strong>Tiefe:</strong> eine Zeile hinzufügen ergänzt eine weitere Transformation zwischen Schichten; entfernen macht das Netz flacher. Mehr Tiefe kann komplexere hierarchische Beziehungen darstellen, erschwert aber die Optimierung und verlängert die Berechnung.',
           '<strong>Breite:</strong> mehr Neuronen in einer Zeile erweitern die Repräsentation dieser Schicht. Erfasst mehr Muster, aber dichte Schichten verbinden jedes Neuron mit allen der Nachbarschicht: Kosten wachsen etwa wie vorherige × neue Neuronen.',
           '<strong>Reduzieren:</strong> weniger Neuronen oder Schichten sparen Speicher und beschleunigen die Bewertung, ein zu kleines Netz kann aber unteranpassen (Underfitting). Ein zu großes kann langsam sein, das Budget sprengen und wenige Erfahrungen überanpassen.',
-          'Der Ausgang dieses Labors ist fest: ein tanh-Neuron mit Bewertung zwischen −1 und +1. Hier werden nur die versteckten Schichten entworfen.'
+          'Der Ausgang ist konfigurierbar: ein tanh- oder sigmoid-Neuron. Sigmoid-Ausgaben werden in den vorzeichenbehafteten Bewertungsbereich zurückgeführt; versteckte Schichten und Ausgangsaktivierung sind unabhängig konfigurierbar.'
         ]
       },
       json: {

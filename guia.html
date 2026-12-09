@@ -218,7 +218,7 @@
       <ul>
         <li><strong>Anchura (neuronas por capa):</strong> una capa ancha (ej. <code>128</code> o <code>256</code>) puede memorizar más patrones simultáneos, pero el costo crece como $N_{i-1} \times N_i$. Demasiadas neuronas con pocos datos pueden causar <em>sobreajuste</em> (memorizar partidas en vez de generalizar) y hacer que la red pierda por tiempo.</li>
         <li><strong>Profundidad (cantidad de capas):</strong> agregar capas permite combinar características simples en conceptos tácticos más abstractos. Sin embargo, redes muy profundas son más difíciles de optimizar y sufren más riesgo de <em>desvanecimiento del gradiente</em> si se usan activaciones como <code>Tanh</code>.</li>
-        <li><strong>Capa de salida fija:</strong> 1 neurona con activación <code>tanh</code> en <code>[-1, +1]</code>.</li>
+        <li><strong>Capa de salida configurable:</strong> 1 neurona con activación <code>tanh</code> o <code>sigmoid</code>. La salida sigmoid se transforma al rango firmado <code>[-1, +1]</code> para evaluar posiciones y entrenar.</li>
       </ul>
     </section>
 
@@ -272,13 +272,19 @@
             <td>Salida acotada en <code>[-1, +1]</code> y centrada en cero.</td>
             <td>Se satura en extremos grandes, debilitando gradientes en redes profundas.</td>
           </tr>
+          <tr>
+            <td><code>Sigmoid</code></td>
+            <td>$\frac{1}{1 + e^{-x}}$</td>
+            <td>Salida suave acotada en <code>[0, 1]</code>; puede representar compuertas graduales.</td>
+            <td>Se satura con entradas extremas y sus gradientes pueden debilitarse en redes profundas.</td>
+          </tr>
         </tbody>
       </table>
 
       <h3>Inicialización de Pesos</h3>
       <ul>
         <li><strong>He:</strong> escala los pesos según $\sqrt{2 / N_{\text{in}}}$. Compensando que ReLU anula la mitad negativa, es la mejor pareja para <code>ReLU</code> y <code>LeakyReLU</code>.</li>
-        <li><strong>Xavier (Glorot):</strong> equilibra la varianza entre entrada y salida. Recomendada para <code>Tanh</code>; usarla con ReLU puede atenuar la señal en capas profundas.</li>
+        <li><strong>Xavier (Glorot):</strong> equilibra la varianza entre entrada y salida. Es una opción natural para <code>Tanh</code> y <code>Sigmoid</code>; usarla con ReLU puede atenuar la señal en capas profundas.</li>
       </ul>
     </section>
 

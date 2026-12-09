@@ -12,7 +12,7 @@ const DEFAULT_CLOCK_MINUTES=DEFAULT_CLOCK_SECONDS/60;
 const DEFAULT_MEMORY_BUDGET_MIB=50;
 function defaultNetworkSettings(){
   return {
-    optimizer:'SGD', activation:'ReLU', initializer:'He', learningRate:0.002,
+    optimizer:'SGD', activation:'ReLU', outputActivation:'tanh', initializer:'He', learningRate:0.002,
     momentum:0.9, beta1:0.9, beta2:0.999, adamEpsilon:1e-8,
     gamma:0.995, lambda:0.70, epsilon:0.12, materialPrior:0.28,
     replayCapacity:1200, trainSteps:8,
@@ -24,6 +24,7 @@ function defaultNetworkSettings(){
 function cloneNetworkSettings(settings){
   return {
     ...settings,
+    outputActivation:settings.outputActivation??'tanh',
     quantizationEnabled:settings.quantizationEnabled===true,
     quantizationMode:settings.quantizationMode==='automatic'?'automatic':'manual',
     inputs:{...settings.inputs}
@@ -257,7 +258,7 @@ function makeNet(dims,settings){
   for(let l=1;l<dims.length;l++){
     const rows=dims[l],cols=dims[l-1],count=rows*cols;
     if(!Number.isSafeInteger(count)||count<1)throw new Error('La matriz '+l+' es demasiado grande.');
-    const weights=new Float32Array(count),scale=config.initializer==='Xavier'?Math.sqrt(1/cols):Math.sqrt(2/cols);
+    const weights=new Float32Array(count),scale=config.initializer==='Xavier'?Math.sqrt(6/(cols+rows)):Math.sqrt(2/cols);
     for(let i=0;i<count;i++)weights[i]=(Math.random()*2-1)*scale;
     W.push(weights);B.push(new Float32Array(rows));
   }
@@ -271,16 +272,25 @@ function makeNet(dims,settings){
   net.optimizerState=createOptimizerState(net);
   return net;
 }
+function sigmoid(z){
+  if(z>=0){const exp=Math.exp(-z);return 1/(1+exp);}
+  const exp=Math.exp(z);return exp/(1+exp);
+}
 function activateHidden(z,name){
+  if(name==='Sigmoid')return sigmoid(z);
   if(name==='Tanh')return Math.tanh(z);
   if(name==='LeakyReLU')return z>0?z:0.01*z;
   return z>0?z:0;
 }
 function activationDerivative(z,a,name){
+  if(name==='Sigmoid')return a*(1-a);
   if(name==='Tanh')return 1-a*a;
   if(name==='LeakyReLU')return z>0?1:0.01;
   return z>0?1:0;
 }
+function activateOutput(z,name){return name==='sigmoid'?sigmoid(z):Math.tanh(z);}
+function signedOutputValue(raw,name){return name==='sigmoid'?2*raw-1:raw;}
+function outputDerivative(raw,name){return name==='sigmoid'?2*raw*(1-raw):1-raw*raw;}
 async function updateQuantizedLayer(net,layer){
   const rows=net.dims[layer+1],cols=net.dims[layer],weights=net.W[layer];
   const quantized=net.quantizedWeights[layer],scales=net.quantizedWeightScales[layer];
@@ -336,11 +346,9 @@ function forwardQuantized(net,active){
       for(let row=0;row<rows;row++)out[row]+=residual[row];
     }
     if(last){
-      for(let row=0;row<rows;row++){
-        out[row]=Math.tanh(out[row]);
-        if(!Number.isFinite(out[row]))throw new Error('La salida INT8 produjo un valor no finito.');
-      }
-      return out[0];
+      const raw=activateOutput(out[0],net.config.outputActivation),value=signedOutputValue(raw,net.config.outputActivation);
+      if(!Number.isFinite(value))throw new Error('La salida INT8 produjo un valor no finito.');
+      return value;
     }
     let maxAbs=0;
     for(let row=0;row<rows;row++){
@@ -369,11 +377,11 @@ function forward(net,active,useQuantized=false){
     const last=l===net.W.length-1;
     if(net.config.residualConnections&&l>0&&!last&&rows===cols)for(let i=0;i<rows;i++)z[i]+=a[i];
     zs[l]=z;const out=new Float32Array(rows);
-    if(last){for(let i=0;i<rows;i++)out[i]=Math.tanh(z[i]);}
+    if(last){for(let i=0;i<rows;i++)out[i]=activateOutput(z[i],net.config.outputActivation);}
     else{for(let i=0;i<rows;i++)out[i]=activateHidden(z[i],net.config.activation);}
     a=out;acts[l+1]=a;
   }
-  return{acts,zs,out:a[0]};
+  return{acts,zs,rawOut:a[0],out:signedOutputValue(a[0],net.config.outputActivation)};
 }
 function optimizerAdjustment(net,layer,index,gradient,isBias,step,lr){
   const mode=net.config.optimizer,state=net.optimizerState;
@@ -392,7 +400,7 @@ function optimizerAdjustment(net,layer,index,gradient,isBias,step,lr){
 }
 function train(net,active,target){
   const cache=forward(net,active),L=net.W.length,lr=net.config.learningRate,step=++net.optimizerStep;
-  let delta=Float32Array.of((cache.out-target)*(1-cache.out*cache.out));
+  let delta=Float32Array.of((cache.out-target)*outputDerivative(cache.rawOut,net.config.outputActivation));
   for(let l=L-1;l>=0;l--){
     const prev=cache.acts[l],rows=net.dims[l+1],cols=net.dims[l];let dPrev=null;
     if(l>0){const weights=net.W[l],zPrev=cache.zs[l-1],aPrev=cache.acts[l];dPrev=new Float32Array(zPrev.length);for(let j=0;j<zPrev.length;j++){let sum=0;for(let i=0;i<rows;i++)sum+=weights[i*cols+j]*delta[i];if(net.config.residualConnections&&l<L-1&&rows===cols)sum+=delta[j];dPrev[j]=sum*activationDerivative(zPrev[j],aPrev[j],net.config.activation);}}
@@ -604,7 +612,7 @@ function readNetworkDraft(key){
   const modal=networkModal(key),get=name=>modal.querySelector(`[data-setting="${name}"]`),num=name=>get(name).value.trim()===''?NaN:Number(get(name).value);
   return{
     name:get('name').value.trim(),layers:collectDraftLayers(key),settings:{
-      optimizer:get('optimizer').value,activation:get('activation').value,initializer:get('initializer').value,
+      optimizer:get('optimizer').value,activation:get('activation').value,outputActivation:get('outputActivation').value,initializer:get('initializer').value,
       learningRate:num('learningRate'),momentum:num('momentum'),beta1:num('beta1'),beta2:num('beta2'),adamEpsilon:num('adamEpsilon'),
       gamma:num('gamma'),lambda:num('lambda'),epsilon:num('epsilon'),materialPrior:num('materialPrior'),
       trainSteps:num('trainSteps'),replayCapacity:num('replayCapacity'),
@@ -622,7 +630,7 @@ function readNetworkDraft(key){
 function populateNetworkModal(key,draft){
   const modal=networkModal(key),settings=draft.settings,get=name=>modal.querySelector(`[data-setting="${name}"]`);
   get('name').value=draft.name;
-  for(const prop of ['optimizer','activation','initializer','learningRate','momentum','beta1','beta2','adamEpsilon','gamma','lambda','epsilon','materialPrior','trainSteps','replayCapacity'])get(prop).value=settings[prop];
+  for(const prop of ['optimizer','activation','outputActivation','initializer','learningRate','momentum','beta1','beta2','adamEpsilon','gamma','lambda','epsilon','materialPrior','trainSteps','replayCapacity'])get(prop).value=settings[prop];
   get('residualConnections').checked=settings.residualConnections;
   get('quantizationEnabled').checked=settings.quantizationEnabled;
   get('quantizationMode').value=settings.quantizationMode;
@@ -644,7 +652,8 @@ function validateNetworkDraft(draft){
   if(typeof c.quantizationEnabled!=='boolean')return'La opción de cuantización debe ser verdadera o falsa.';
   if(!['manual','automatic'].includes(c.quantizationMode))return'El modo de cuantización debe ser manual o automático.';
   if(!['SGD','Momentum','Adam'].includes(c.optimizer))return'Optimizador no reconocido. Elegí SGD, Momentum o Adam.';
-  if(!['ReLU','LeakyReLU','Tanh'].includes(c.activation))return'Función de activación no reconocida.';
+  if(!['ReLU','LeakyReLU','Tanh','Sigmoid'].includes(c.activation))return'Función de activación oculta no reconocida.';
+  if(!['tanh','sigmoid'].includes(c.outputActivation))return'Función de activación de salida no reconocida.';
   if(!['He','Xavier'].includes(c.initializer))return'Inicialización de pesos no reconocida.';
   const ranges=[['learningRate',c.learningRate,0.000001,1],['gamma',c.gamma,0,1],['lambda',c.lambda,0,1],['epsilon',c.epsilon,0,1],['materialPrior',c.materialPrior,0,2],['trainSteps',c.trainSteps,1,1000],['replayCapacity',c.replayCapacity,1,20000]];
   for(const [name,value,min,max] of ranges){if(!Number.isFinite(value)||value<min||value>max)return`Revisá el parámetro ${name}: debe estar entre ${min} y ${max}.`;if(['trainSteps','replayCapacity'].includes(name)&&!Number.isInteger(value))return`${name} debe ser un número entero.`;}
@@ -744,7 +753,7 @@ function networkDraftJSON(draft){
         residualConnections:s.residualConnections,
         quantization:{enabled:s.quantizationEnabled,mode:s.quantizationMode},
         outputUnits:1,
-        outputActivation:'tanh',
+        outputActivation:s.outputActivation,
         weightInitializer:s.initializer
       },
       inputs,
@@ -779,7 +788,8 @@ function normalizeImportedNetworkJSON(parsed,currentDraft){
       throw new Error('El JSON completo necesita "architecture", "inputs", "optimizer" y "learning".');
     if(a.type!=='MLP')throw new Error('Esta versión del laboratorio admite architecture.type = "MLP".');
     if(!Array.isArray(a.hiddenLayers)||a.hiddenLayers.length===0)throw new Error('architecture.hiddenLayers debe contener al menos una capa.');
-    if(a.outputUnits!==1||a.outputActivation!=='tanh')throw new Error('La salida actual del motor es fija: una neurona con activación tanh.');
+    const outputActivation=a.outputActivation??'tanh';
+    if(a.outputUnits!==1||!['tanh','sigmoid'].includes(outputActivation))throw new Error('architecture.outputUnits debe ser 1 y outputActivation debe ser "tanh" o "sigmoid".');
     if(i.piecePlanes!==true)throw new Error('inputs.piecePlanes debe ser true: los planos de piezas son obligatorios.');
     for(const field of ['mobility','ruleState','lastMove'])if(typeof i[field]!=='boolean')throw new Error(`Falta inputs.${field} o no es booleano.`);
     const requiredOptimizer=['type','learningRate','momentum','beta1','beta2','epsilon'];
@@ -792,6 +802,7 @@ function normalizeImportedNetworkJSON(parsed,currentDraft){
       settings:{
         optimizer:o.type,
         activation:a.hiddenActivation,
+        outputActivation,
         initializer:a.weightInitializer,
         quantizationEnabled:false,
         quantizationMode:'manual',
@@ -843,6 +854,7 @@ function normalizeImportedNetworkJSON(parsed,currentDraft){
   const mergedInputs={...currentDraft.settings.inputs,...rawInputs};
   for(const name of ['mobility','ruleState','lastMove'])if(typeof mergedInputs[name]!=='boolean')throw new Error(`"inputs.${name}" debe ser true o false.`);
   if(architecture.hiddenActivation)settings.activation=architecture.hiddenActivation;
+  if(architecture.outputActivation!==undefined)settings.outputActivation=architecture.outputActivation;
   if(architecture.weightInitializer)settings.initializer=architecture.weightInitializer;
   const draft={name:String(root.name??root.participantName??currentDraft.name).trim(),layers:layers.map(value=>typeof value==='number'?value:NaN),settings:{...settings,inputs:mergedInputs}};
   if(architecture.residualConnections!==undefined){
@@ -923,7 +935,7 @@ function buildAIDesignPrompt(key){
     'Design a strong, practical configuration for the selected neural-network participant in the chess tournament. You may change its network-level settings, but do not change tournament-wide settings or invent unsupported features. Optimize for chess performance first; do not maximize model size just to use memory.',
     '',
     'HOW THE ENGINE WORKS',
-    'The chess engine generates legal moves. The MLP does not generate moves or enforce chess rules; it evaluates resulting positions from the side-to-move perspective and returns one tanh value in [-1, 1]. The engine also applies a material preference. It does not perform deep tree search. Networks start each tournament with fresh random weights; learning is retained between rounds within that tournament only.',
+    'The chess engine generates legal moves. The MLP does not generate moves or enforce chess rules; it evaluates resulting positions from the side-to-move perspective and returns one signed value in [-1, 1]. The output can use tanh or sigmoid (sigmoid outputs are mapped back to this signed range for game evaluation). The engine also applies a material preference. It does not perform deep tree search. Networks start each tournament with fresh random weights; learning is retained between rounds within that tournament only.',
     '',
     'ACTUAL TOURNAMENT CONTEXT',
     JSON.stringify(context,null,2),
@@ -935,7 +947,7 @@ function buildAIDesignPrompt(key){
     JSON.stringify(networkDraftJSON(opponentDraft),null,2),
     '',
     'DESIGN REQUIREMENTS',
-    'Use only a fully connected MLP. Hidden activations: ReLU, LeakyReLU, or Tanh. Initializers: He or Xavier. Optimizers: SGD, Momentum, or Adam. Output is fixed to one tanh unit.',
+    'Use only a fully connected MLP. Hidden activations: ReLU, LeakyReLU, Tanh, or Sigmoid. Initializers: He or Xavier. Optimizers: SGD, Momentum, or Adam. Output: one unit with activation "tanh" or "sigmoid".',
     'architecture.residualConnections is a boolean, default false. If true, add identity skip connections between consecutive hidden layers only when their widths match. At least one such pair is required; this adds no trainable parameters.',
     'architecture.quantization is {enabled:boolean, mode:"manual"|"automatic"}. Default to {enabled:false,mode:"manual"}. If enabled, preserve the Float32 master weights for training and create an INT8 inference copy. Automatic uses INT8 for every turn; manual exposes an independent in-tournament toggle applied at the next turn. Do not claim it is faster without measuring it in this browser.',
     'Required input: piecePlanes=true (768 units). Optional inputs: mobility (+256), ruleState (+14), lastMove (+128). Set inputUnits to exactly 768 plus the enabled optional groups.',
@@ -954,7 +966,7 @@ function buildAIDesignPrompt(key){
     'Set participant.name to the name of the chatbot or model generating this response. It must be 1–10 characters; if its full name is longer, use a recognizable abbreviation. Do not use the current participant name or invent another model identity.',
     'Return only valid JSON with schemaVersion=2 and one participant object. Include exactly these supported fields:',
     'participant: name, architecture, inputs, optimizer, learning.',
-    'architecture: type="MLP", inputUnits, hiddenLayers, hiddenActivation, residualConnections, quantization:{enabled,mode}, outputUnits=1, outputActivation="tanh", weightInitializer.',
+    'architecture: type="MLP", inputUnits, hiddenLayers, hiddenActivation, residualConnections, quantization:{enabled,mode}, outputUnits=1, outputActivation="tanh"|"sigmoid", weightInitializer.',
     'inputs: piecePlanes=true, mobility, ruleState, lastMove (all booleans).',
     'optimizer: type, learningRate, momentum, beta1, beta2, epsilon.',
     'learning: updatesPerGame, replayCapacity, gamma, lambda, explorationEpsilon, materialPrior.',
@@ -1787,14 +1799,15 @@ const NETWORK_LEARNING_GUIDES = {
       '<strong>ReLU:</strong> devuelve cero para entradas negativas y conserva las positivas. Es rápida y suele entrenar bien redes profundas; neuronas que quedan siempre en la zona negativa pueden dejar de aprender.',
       '<strong>Leaky ReLU:</strong> como ReLU, pero deja pasar una pequeña pendiente para valores negativos. Reduce el riesgo de neuronas muertas; introduce una pendiente fija que puede no ser ideal para todos los datos.',
       '<strong>Tanh:</strong> comprime las activaciones entre −1 y +1 y las centra alrededor de cero. Puede producir representaciones acotadas; cuando se satura cerca de −1 o +1, los gradientes se vuelven pequeños y el aprendizaje puede ralentizarse.',
-      'Cambiarla no modifica el número de parámetros, pero sí la forma en que la red representa relaciones. En este motor la salida sigue siendo una única neurona tanh.'
+      '<strong>Sigmoid:</strong> comprime las activaciones entre 0 y 1; con entradas muy grandes o pequeñas puede saturarse y debilitar los gradientes.',
+      'Cambiar la activación oculta no modifica el número de parámetros. La única salida también se configura por separado como Tanh o Sigmoid; las salidas Sigmoid se convierten al rango firmado usado para evaluar posiciones.'
     ]
   },
   initializer: {
     title: 'Método que asigna los valores iniciales aleatorios de los pesos al crear la red.',
     paragraphs: [
       '<strong>He:</strong> escala la dispersión según el tamaño de la capa anterior y está pensada especialmente para ReLU y Leaky ReLU. Ayuda a mantener activaciones con una escala razonable en esas redes.',
-      '<strong>Xavier:</strong> usa una escala más conservadora y suele ser una opción natural para activaciones como tanh. Puede conservar mejor la escala en redes aproximadamente simétricas.',
+      '<strong>Xavier/Glorot:</strong> equilibra la varianza inicial según los anchos de entrada y salida; es una opción natural para activaciones como Tanh o Sigmoid.',
       'La inicialización solo actúa al crear los pesos. Cambiarla no cambia capas ni parámetros, pero sí el punto de partida del aprendizaje. No se aplica de nuevo entre rondas: la red conserva sus pesos dentro del torneo.'
     ]
   },
