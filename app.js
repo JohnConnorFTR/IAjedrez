@@ -1105,6 +1105,7 @@ function tournamentWinner(ptsA,ptsB,efficiencyA,efficiencyB){
   if(efficiencyA===efficiencyB)return null;
   return efficiencyA>efficiencyB?'A':'B';
 }
+function winnerFirstPair(winnerKey,valueA,valueB){return winnerKey==='B'?[valueB,valueA]:[valueA,valueB];}
 function updateStatsUI(roundsCompleted=history.length){
   for(const [key,prefix] of [['A','a'],['B','b']]){
     const s=stats[key],score=paramScore(s.pts,roundsCompleted,s.trainingSec);
@@ -1121,6 +1122,8 @@ function buildTournamentFinalReport(rounds,stopped){
   const completed=history.length;
   const a=paramScore(stats.A.pts,completed,stats.A.trainingSec),b=paramScore(stats.B.pts,completed,stats.B.trainingSec);
   const winnerKey=tournamentWinner(stats.A.pts,stats.B.pts,a.efficiency,b.efficiency);
+  const [firstChessPts,secondChessPts]=winnerFirstPair(winnerKey,stats.A.pts,stats.B.pts);
+  const [firstEfficiency,secondEfficiency]=winnerFirstPair(winnerKey,a.efficiency,b.efficiency);
   const winner=winnerKey==='A'?playerName(true):winnerKey==='B'?playerName(false):'Empate';
   const maxReportCharacters=180000,reservedNoticeCharacters=220;
   const lines=[];
@@ -1151,7 +1154,7 @@ function buildTournamentFinalReport(rounds,stopped){
   addLine('RESULTADOS ACUMULADOS');
   addLine(playerName(true)+' · G '+stats.A.g+' · E '+stats.A.e+' · P '+stats.A.p+' · puntos de ajedrez '+stats.A.pts.toFixed(1)+' · eficiencia '+a.efficiency.toFixed(2)+'/100 · puntaje experimental '+a.total.toFixed(2)+'/100 · entrenamiento '+formatDuration(stats.A.trainingSec)+' · pensamiento '+formatDuration(totalThinkingA)+' en '+totalMovesA+' jugadas.');
   addLine(playerName(false)+' · G '+stats.B.g+' · E '+stats.B.e+' · P '+stats.B.p+' · puntos de ajedrez '+stats.B.pts.toFixed(1)+' · eficiencia '+b.efficiency.toFixed(2)+'/100 · puntaje experimental '+b.total.toFixed(2)+'/100 · entrenamiento '+formatDuration(stats.B.trainingSec)+' · pensamiento '+formatDuration(totalThinkingB)+' en '+totalMovesB+' jugadas.');
-  addLine('Resultado del torneo: '+winner+' · '+stats.A.pts.toFixed(1)+'–'+stats.B.pts.toFixed(1)+(stats.A.pts===stats.B.pts?' · eficiencia A '+a.efficiency.toFixed(2)+' / B '+b.efficiency.toFixed(2):'')+'.');
+  addLine('Resultado del torneo: '+winner+' · '+firstChessPts.toFixed(1)+'–'+secondChessPts.toFixed(1)+(stats.A.pts===stats.B.pts?' · eficiencia '+firstEfficiency.toFixed(2)+' / '+secondEfficiency.toFixed(2):'')+'.');
   addLine('');
   addLine('RESULTADOS POR RONDA');
   for(const game of completedGames){
@@ -1712,10 +1715,15 @@ async function startTournament(){
     document.getElementById('phase').textContent=tr('log_finished');
     const winnerKey=tournamentWinner(stats.A.pts,stats.B.pts,a.efficiency,b.efficiency);
     const winner=winnerKey==='A'?playerName(true):winnerKey==='B'?playerName(false):tr('log_tie');
-    const chessWinner=stats.A.pts>stats.B.pts?playerName(true):stats.B.pts>stats.A.pts?playerName(false):tr('log_tie');
-    addLog('<b>'+tr('log_finished')+'</b> · '+tr('log_winner_exp')+': '+escapeHtml(winner)+' · '+stats.A.pts.toFixed(1)+' – '+stats.B.pts.toFixed(1)+(stats.A.pts===stats.B.pts?' · '+tr('t_th_eff')+': '+a.efficiency.toFixed(2)+' – '+b.efficiency.toFixed(2):''));
-    addLog(tr('log_winner_chess')+': '+escapeHtml(chessWinner)+' · '+stats.A.pts.toFixed(1)+' – '+stats.B.pts.toFixed(1));
-    document.getElementById('status').textContent=tr('log_winner_exp')+': '+winner+' · '+stats.A.pts.toFixed(1)+' – '+stats.B.pts.toFixed(1)+(stats.A.pts===stats.B.pts?' · '+tr('t_th_eff')+': '+a.efficiency.toFixed(2)+' – '+b.efficiency.toFixed(2):'')+' · '+tr('log_exp_score')+': '+a.total.toFixed(2)+' – '+b.total.toFixed(2)+'.';
+    const chessWinnerKey=stats.A.pts>stats.B.pts?'A':stats.B.pts>stats.A.pts?'B':null;
+    const chessWinner=chessWinnerKey==='A'?playerName(true):chessWinnerKey==='B'?playerName(false):tr('log_tie');
+    const [winnerFirstPts,winnerSecondPts]=winnerFirstPair(winnerKey,stats.A.pts,stats.B.pts);
+    const [winnerFirstEfficiency,winnerSecondEfficiency]=winnerFirstPair(winnerKey,a.efficiency,b.efficiency);
+    const [winnerFirstScore,winnerSecondScore]=winnerFirstPair(winnerKey,a.total,b.total);
+    const [chessFirstPts,chessSecondPts]=winnerFirstPair(chessWinnerKey,stats.A.pts,stats.B.pts);
+    addLog('<b>'+tr('log_finished')+'</b> · '+tr('log_winner_exp')+': '+escapeHtml(winner)+' · '+winnerFirstPts.toFixed(1)+' – '+winnerSecondPts.toFixed(1)+(stats.A.pts===stats.B.pts?' · '+tr('t_th_eff')+': '+winnerFirstEfficiency.toFixed(2)+' – '+winnerSecondEfficiency.toFixed(2):''));
+    addLog(tr('log_winner_chess')+': '+escapeHtml(chessWinner)+' · '+chessFirstPts.toFixed(1)+' – '+chessSecondPts.toFixed(1));
+    document.getElementById('status').textContent=tr('log_winner_exp')+': '+winner+' · '+winnerFirstPts.toFixed(1)+' – '+winnerSecondPts.toFixed(1)+(stats.A.pts===stats.B.pts?' · '+tr('t_th_eff')+': '+winnerFirstEfficiency.toFixed(2)+' – '+winnerSecondEfficiency.toFixed(2):'')+' · '+tr('log_exp_score')+': '+winnerFirstScore.toFixed(2)+' – '+winnerSecondScore.toFixed(2)+'.';
   }else{
     document.getElementById('phase').textContent=tr('log_stopped');
     document.getElementById('status').textContent=tr('log_stopped')+(stopReason?' · '+stopReason:'');
