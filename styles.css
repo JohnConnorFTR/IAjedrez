@@ -25,9 +25,10 @@
   .clock.active { border-color:#3b82f6; box-shadow:0 0 0 1px #3b82f6 inset; }
   .clock.low .time { color:#ef4444; }
   .captured { display:flex; flex-direction:column; gap:4px; flex:0 0 auto; }
-  .capRow { display:flex; gap:6px; align-items:baseline; background:#1d2027; border:1px solid #2b2f38; border-radius:6px; padding:3px 8px; font-size:14px; min-height:24px; }
+  .capRow { display:grid; grid-template-columns:100px minmax(0,1fr); gap:6px; align-items:center; background:#1d2027; border:1px solid #2b2f38; border-radius:6px; padding:3px 8px; font-size:14px; min-height:24px; }
   .capName { font-size:11px; color:#9aa1ad; white-space:nowrap; }
-  .capGlyphs { font-family:"Segoe UI Symbol",serif; font-size:16px; letter-spacing:1px; line-height:1; }
+  .capGlyphs { display:flex; flex-wrap:wrap; align-items:center; min-width:0; min-height:18px; font-family:"Segoe UI Symbol",serif; font-size:16px; line-height:1; }
+  .capPiece { display:inline-flex; flex:0 0 20px; width:20px; height:18px; justify-content:center; align-items:center; }
   .right { flex:1 1 auto; display:flex; flex-direction:column; gap:8px; min-height:0; overflow:hidden; }
   #phase { font-size:14px; margin:0; color:#cbd5e1; }
   .statusRow { display:flex; align-items:center; gap:8px; min-height:30px; }

@@ -852,7 +852,23 @@ function setConfigurationControlsDisabled(disabled){
 }
 
 function updateRoundLabels(){const t=window.NNT_I18N?window.NNT_I18N.t:(k=>k);document.querySelector('#clockW .name').textContent=playerName(currentAIsWhite)+' · '+t('js_white');document.querySelector('#clockB .name').textContent=playerName(!currentAIsWhite)+' · '+t('js_black');document.querySelector('#capW .capName').textContent=t('t_cap_w');document.querySelector('#capB .capName').textContent=t('t_cap_b');updateCaptured();}
-function updateCaptured(){document.querySelector('#capW .capGlyphs').textContent=capByW.map(p=>PIECES[p]).join('');document.querySelector('#capB .capGlyphs').textContent=capByB.map(p=>PIECES[p]).join('');}
+function renderCapturedPieces(container,pieces,color){
+  const fragment=document.createDocumentFragment();
+  for(const piece of pieces){
+    const sidePiece=color==='w'?piece.toUpperCase():piece.toLowerCase();
+    const glyph=PIECES[sidePiece];
+    if(!glyph)continue;
+    const item=document.createElement('span');
+    item.className='capPiece';
+    item.textContent=glyph;
+    fragment.appendChild(item);
+  }
+  container.replaceChildren(fragment);
+}
+function updateCaptured(){
+  renderCapturedPieces(document.querySelector('#capW .capGlyphs'),capByW,'w');
+  renderCapturedPieces(document.querySelector('#capB .capGlyphs'),capByB,'b');
+}
 function updateStatusText(){if(gameOver){document.getElementById('status').textContent=gameOverMsg;return;}const t=window.NNT_I18N?window.NNT_I18N.t:(k=>k);const name=turn==='w'?playerName(currentAIsWhite):playerName(!currentAIsWhite),cn=turn==='w'?t('js_white'):t('js_black');document.getElementById('status').textContent=t('js_turn_of')+' '+name+' ('+cn+')'+(inCheck(turn)?' · ¡JAQUE!':'');}
 function addLog(html){const log=document.getElementById('log'),d=document.createElement('div');d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;}
 function paramScore(pts,rounds,trainingSec){if(rounds<=0)return{chess:0,efficiency:0,total:0};const chess=100*(pts/rounds);const avgTraining=trainingSec/rounds;const efficiency=100/(1+(avgTraining/TRAINING_REFERENCE_SECONDS_PER_ROUND));const total=SCORE_CHESS_WEIGHT*chess+SCORE_EFFICIENCY_WEIGHT*efficiency;return{chess,efficiency,total};}
