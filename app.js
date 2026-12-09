@@ -1175,12 +1175,13 @@ function validationError(net,set){let sum=0;for(const item of set)sum+=Math.abs(
 
 /* ===================== GRÁFICOS ===================== */
 function chartSeries(metric){
-  if(metric==='score')return{title:'Puntaje competitivo acumulado',unit:'puntos',a:history.map(p=>p.scoreA),b:history.map(p=>p.scoreB),kind:'line',info:'Puntaje experimental: 85% rendimiento ajedrecístico + 15% eficiencia de entrenamiento. Se recalcula acumulativamente en cada ronda.'};
-  if(metric==='chess')return{title:'Puntos oficiales de ajedrez acumulados',unit:'puntos',a:history.map(p=>p.ptsA),b:history.map(p=>p.ptsB),kind:'line',info:'Puntuación ajedrecística sin bonificaciones: victoria 1, empate 0,5, derrota 0. Este resultado no se modifica por la velocidad de entrenamiento.'};
-  if(metric==='training')return{title:'Tiempo de entrenamiento por ronda',unit:'segundos',a:history.map(p=>p.trainA),b:history.map(p=>p.trainB),kind:'bar',info:'Tiempo real para construir objetivos TD(lambda), agregar experiencias y ejecutar las actualizaciones de gradiente. Ocurre después de la partida y no consume el reloj FIDE.'};
-  if(metric==='loss')return{title:'Error medio de entrenamiento por ronda',unit:'error absoluto',a:history.map(p=>p.lossA),b:history.map(p=>p.lossB),kind:'line',info:'Error absoluto promedio de las muestras usadas en las actualizaciones de esa ronda. Más bajo significa mejor ajuste a esos objetivos, no necesariamente mejores jugadas.'};
-  if(metric==='thinking')return{title:'Tiempo medio de pensamiento por jugada',unit:'segundos por jugada',a:history.map(p=>p.thinkA),b:history.map(p=>p.thinkB),kind:'bar',info:'Tiempo consumido durante los turnos de cada red, dividido por la cantidad de jugadas que realizó. Este tiempo sí se descuenta del reloj oficial de la partida.'};
-  return{title:'Error de validación material',unit:'error absoluto',a:history.map(p=>p.validationA),b:history.map(p=>p.validationB),kind:'line',info:'Error sobre posiciones fijas que no se usan para entrenar. El objetivo es una valoración material simple; mide generalización de ese criterio, no fuerza ajedrecística completa.'};
+  const t=window.NNT_I18N?window.NNT_I18N.t:(k=>k);
+  if(metric==='score')return{title:t('t_opt_score'),unit:'pts',a:history.map(p=>p.scoreA),b:history.map(p=>p.scoreB),kind:'line',info:t('c_score_i')};
+  if(metric==='chess')return{title:t('t_opt_chess'),unit:'pts',a:history.map(p=>p.ptsA),b:history.map(p=>p.ptsB),kind:'line',info:t('c_chess_i')};
+  if(metric==='training')return{title:t('t_opt_train'),unit:'s',a:history.map(p=>p.trainA),b:history.map(p=>p.trainB),kind:'bar',info:t('c_train_i')};
+  if(metric==='loss')return{title:t('t_opt_loss'),unit:'err',a:history.map(p=>p.lossA),b:history.map(p=>p.lossB),kind:'line',info:t('c_loss_i')};
+  if(metric==='thinking')return{title:t('t_opt_think'),unit:'s',a:history.map(p=>p.thinkA),b:history.map(p=>p.thinkB),kind:'bar',info:t('c_think_i')};
+  return{title:t('t_opt_val'),unit:'err',a:history.map(p=>p.validationA),b:history.map(p=>p.validationB),kind:'line',info:t('c_val_i')};
 }
 function drawCurve(){
   const cv=document.getElementById('curve');
@@ -1380,8 +1381,9 @@ async function startTournament(){
     memA=estimateNetMemoryMiB(dimsA,NET_A_SETTINGS);memB=estimateNetMemoryMiB(dimsB,NET_B_SETTINGS);
     const budget=currentMemoryBudgetMiB();
     if(memA>budget||memB>budget)throw new Error('Presupuesto insuficiente por red ('+budget+' MiB). '+playerName(true)+': '+memA.toFixed(1)+' MiB; '+playerName(false)+': '+memB.toFixed(1)+' MiB. Reducí las capas o aumentá el presupuesto en ⚙.');
-    setArchitectureCellText('A',dimsA[0]+' entradas → '+dimsA.slice(1).join('→')+' · '+formatParams(pA)+' · '+NET_A_SETTINGS.optimizer+' · ~'+memA.toFixed(1)+' MiB','Configuración válida dentro del presupuesto compartido.');
-    setArchitectureCellText('B',dimsB[0]+' entradas → '+dimsB.slice(1).join('→')+' · '+formatParams(pB)+' · '+NET_B_SETTINGS.optimizer+' · ~'+memB.toFixed(1)+' MiB','Configuración válida dentro del presupuesto compartido.');
+    const inputsWord=window.NNT_I18N?window.NNT_I18N.t('js_inputs'):'entradas';
+    setArchitectureCellText('A',dimsA[0]+' '+inputsWord+' → '+dimsA.slice(1).join('→')+' · '+formatParams(pA)+' · '+NET_A_SETTINGS.optimizer+' · ~'+memA.toFixed(1)+' MiB');
+    setArchitectureCellText('B',dimsB[0]+' '+inputsWord+' → '+dimsB.slice(1).join('→')+' · '+formatParams(pB)+' · '+NET_B_SETTINGS.optimizer+' · ~'+memB.toFixed(1)+' MiB');
   }catch(err){document.getElementById('status').textContent='No se puede iniciar el torneo: '+err.message;document.getElementById('phase').textContent='Revisá la configuración';return;}
   running=true;document.getElementById('start').disabled=true;document.getElementById('stop').disabled=false;setConfigurationControlsDisabled(true);document.getElementById('log').innerHTML='';document.getElementById('status').textContent='';
   stats={A:{g:0,e:0,p:0,pts:0,trainingSec:0},B:{g:0,e:0,p:0,pts:0,trainingSec:0}};replay={A:[],B:[]};history=[];completedGames=[];latestLoss={A:0,B:0};latestValidation={A:0,B:0};updateStatsUI(0);drawCurve();
