@@ -435,7 +435,8 @@ function renderGlobalMemorySummary(){
     else{parts.push(`${key} · ${escapeHtml(currentName(key))}: ${info.mib.toFixed(1)} / ${budget} MiB ${info.ok?'✓':'— supera el límite'}`);if(!info.ok)allOk=false;}
   }
   const box=document.getElementById('globalMemorySummary');
-  box.innerHTML='<strong>Estimación por participante</strong><br>'+parts.join('<br>');
+  const estTitle=window.NNT_I18N?window.NNT_I18N.t('t_ram_est_title'):'Estimación por participante';
+  box.innerHTML='<strong>'+estTitle+'</strong><br>'+parts.join('<br>');
   box.classList.toggle('warning',!allOk);box.classList.toggle('good',allOk);
 }
 function openGlobalSettings(){
@@ -524,22 +525,24 @@ function updateOptimizerFields(key){
 }
 function updateNetworkEditorPreview(key){
   const modal=networkModal(key),draft=readNetworkDraft(key),summary=document.getElementById(key==='A'?'networkASummary':'networkBSummary'),validation=document.getElementById(key==='A'?'networkAValidation':'networkBValidation'),save=document.getElementById(key==='A'?'saveNetworkA':'saveNetworkB');
+  const t=window.NNT_I18N?window.NNT_I18N.t:(k=>k);
   const inputDim=inputDimension(draft.settings);
-  modal.querySelector('[data-input-summary]').textContent=`Entradas totales: ${inputDim} (768 obligatorias + ${inputDim-768} opcionales).`;
+  modal.querySelector('[data-input-summary]').textContent=`${t('t_total_inputs')}: ${inputDim} (768 ${t('t_req_word')} + ${inputDim-768} ${t('t_opt_word')}).`;
   const error=validateNetworkDraft(draft);
   if(error){summary.textContent='Configuración pendiente de corregir.';summary.classList.add('warning');summary.classList.remove('good');validation.textContent=error;save.disabled=true;return false;}
   try{
     const dims=buildDims(draft.layers,draft.settings),params=netParams(dims),mib=estimateNetMemoryMiB(dims,draft.settings),budget=currentMemoryBudgetMiB();
     const optimizerInfo=draft.settings.optimizer==='Adam'?'Adam (2 estados adicionales por parámetro)':draft.settings.optimizer==='Momentum'?'Momentum (1 estado adicional por parámetro)':'SGD (sin matrices adicionales)';
-    summary.textContent=`Arquitectura: ${dims.join(' → ')} · ${formatParams(params)} parámetros · ${mib.toFixed(1)} MiB estimados de ${budget} MiB. Optimizador: ${optimizerInfo}.`+(mib>budget?' Supera el presupuesto común.':' Dentro del presupuesto.');
+    summary.textContent=`${t('t_net_arch')}: ${dims.join(' → ')} · ${formatParams(params)} · ${mib.toFixed(1)} / ${budget} MiB · ${optimizerInfo}. `+(mib>budget?t('t_over_budget'):t('t_within_budget'));
     summary.classList.toggle('warning',mib>budget);summary.classList.toggle('good',mib<=budget);
     validation.textContent=mib>budget?'Reducí las capas, el replay o elegí un optimizador menos costoso; o aumentá el presupuesto global.':'';
     save.disabled=mib>budget;return mib<=budget;
   }catch(err){summary.textContent='No se puede calcular esta configuración.';summary.classList.add('warning');summary.classList.remove('good');validation.textContent=err.message;save.disabled=true;return false;}
 }
 function renderNetworkLayerEditor(key){
+  const t=window.NNT_I18N?window.NNT_I18N.t:(k=>k);
   const wrap=document.getElementById(key==='A'?'networkALayers':'networkBLayers'),draft=networkDrafts[key];
-  wrap.innerHTML=draft.layers.map((size,index)=>`<div class="layerRow"><label for="${key.toLowerCase()}_layer_${index}">Capa oculta ${index+1}</label><input id="${key.toLowerCase()}_layer_${index}" data-layer-value type="number" min="1" step="1" required value="${Number.isFinite(size)?size:''}" aria-label="Neuronas de la capa ${index+1}"><button type="button" class="removeLayer" data-remove-layer="${index}" ${draft.layers.length<=1?'disabled':''}>Quitar</button></div>`).join('')+`<button type="button" class="addLayer" data-add-layer="1">＋ Agregar capa</button>`;
+  wrap.innerHTML=draft.layers.map((size,index)=>`<div class="layerRow"><label for="${key.toLowerCase()}_layer_${index}">${t('t_layer_n')} ${index+1}</label><input id="${key.toLowerCase()}_layer_${index}" data-layer-value type="number" min="1" step="1" required value="${Number.isFinite(size)?size:''}" aria-label="${t('t_layer_n')} ${index+1}"><button type="button" class="removeLayer" data-remove-layer="${index}" ${draft.layers.length<=1?'disabled':''}>${t('t_remove')}</button></div>`).join('')+`<button type="button" class="addLayer" data-add-layer="1">${t('t_add_layer')}</button>`;
   wrap.querySelectorAll('[data-layer-value]').forEach(input=>{input.title='Neuronas de esta capa oculta. Aumentar el valor aumenta capacidad y el tamaño de las matrices conectadas; reducirlo ahorra memoria y tiempo, pero puede limitar lo que aprende.';input.setAttribute('aria-description',input.title);});
   wrap.querySelectorAll('[data-remove-layer]').forEach(button=>button.title='Quita esta capa: reduce profundidad, parámetros y coste de cálculo; también puede reducir la capacidad de representación.');
   const addLayerButton=wrap.querySelector('[data-add-layer]');if(addLayerButton)addLayerButton.title='Agrega una nueva capa oculta: aumenta profundidad y capacidad potencial, junto con memoria y coste de cálculo.';
@@ -1589,12 +1592,13 @@ const NETWORK_LEARNING_GUIDES = {
   }
 };
 
-function appendLearningDetails(host, paragraphs, summary='Qué hace y cómo afecta') {
+function appendLearningDetails(host, paragraphs, summaryKey='t_guide_how') {
   if (!host || host.querySelector(':scope > .learnDetails')) return;
   const details=document.createElement('details');
   details.className='learnDetails';
   const heading=document.createElement('summary');
-  heading.textContent=summary;
+  heading.setAttribute('data-i18n',summaryKey);
+  heading.textContent=window.NNT_I18N?window.NNT_I18N.t(summaryKey):summaryKey;
   details.appendChild(heading);
   const body=document.createElement('div');
   body.className='learnBody';
@@ -1639,7 +1643,7 @@ function installNetworkLearningGuides(){
     };
     modal.querySelectorAll('[data-input-group]').forEach(control=>{
       const guide=inputGuides[control.dataset.inputGroup];if(!guide)return;
-      const card=control.closest('.featureOption');if(card){card.title=guide.title;control.title=guide.title;appendLearningDetails(card.querySelector('span'),guide.paragraphs,'Qué aporta activarlo');}
+      const card=control.closest('.featureOption');if(card){card.title=guide.title;control.title=guide.title;appendLearningDetails(card.querySelector('span'),guide.paragraphs,'t_guide_enable');}
     });
 
     // Los planos de piezas son el bloque fijo obligatorio.
@@ -1650,11 +1654,11 @@ function installNetworkLearningGuides(){
       appendLearningDetails(fixedPieces.querySelector('span'),[
         '<strong>Es la base de la observación:</strong> indica qué pieza ocupa cada casilla y de qué bando es. Sin este bloque el MLP no tendría una codificación del tablero para evaluar.',
         'No se puede reducir ni desactivar en este experimento. Las opciones de movilidad, estado de partida y última jugada se suman a estas 768 entradas.'
-      ],'Por qué es obligatorio');
+      ],'t_guide_req');
     }
 
     // Capas ocultas: explicación permanente; las filas se recrean al agregar/quitar.
-    const architectureSection=Array.from(modal.querySelectorAll('.configSection')).find(section=>section.querySelector('h3')?.textContent.trim()==='Arquitectura');
+    const architectureSection=Array.from(modal.querySelectorAll('.configSection')).find(section=>section.querySelector('.layerEditor'));
     if(architectureSection){
       const editor=architectureSection.querySelector('.layerEditor');
       if(editor){
@@ -1663,7 +1667,7 @@ function installNetworkLearningGuides(){
           '<strong>Anchura:</strong> aumentar neuronas en una fila amplía la representación de esa capa. Puede capturar más patrones, pero las capas densas conectan cada neurona con todas las de la capa vecina: el coste crece aproximadamente como neuronas anteriores × neuronas nuevas.',
           '<strong>Reducir:</strong> quitar neuronas o capas ahorra memoria y acelera cada evaluación, pero una red demasiado pequeña puede quedarse corta (subajuste). Una red demasiado grande puede ser lenta, gastar el presupuesto y ajustar demasiado las pocas experiencias disponibles.',
           'La salida de este laboratorio es fija: una neurona con tanh que produce una evaluación entre −1 y +1. Las capas ocultas son las que se diseñan aquí.'
-        ],'Cómo afectan la profundidad y la anchura');
+        ],'t_guide_depth');
       }
     }
 
@@ -1686,7 +1690,7 @@ function installNetworkLearningGuides(){
       appendLearningDetails(jsonArea.parentElement,[
         'El JSON permite importar o compartir toda la configuración editable de esta red. No contiene pesos entrenados, historial de partidas ni estado del optimizador.',
         '<strong>Aplicar JSON</strong> carga los valores en el borrador del modal. <strong>Generar JSON</strong> vuelca la configuración visible. <strong>Copiar JSON</strong> la copia al portapapeles. Después de aplicar, todavía hay que pulsar «Guardar participante» para confirmar.'
-      ],'Qué contiene el JSON y cómo aplicarlo');
+      ],'t_guide_json');
     }
     const jsonTitles={
       '[data-json-apply]':'Valida el JSON y aplica sus valores al borrador del participante actual. No guarda hasta pulsar Guardar participante.',
@@ -1699,4 +1703,4 @@ function installNetworkLearningGuides(){
 }
 
 installNetworkLearningGuides();
-window.addEventListener('nnt:langchange',()=>{updateGlobalConfigSummary();updateRoundLabels();updateStatusText();updateNetworkDescriptions();drawCurve();});
+window.addEventListener('nnt:langchange',()=>{updateGlobalConfigSummary();updateRoundLabels();updateStatusText();updateNetworkDescriptions();renderGlobalMemorySummary();renderNetworkLayerEditor('A');renderNetworkLayerEditor('B');updateNetworkEditorPreview('A');updateNetworkEditorPreview('B');drawCurve();});
