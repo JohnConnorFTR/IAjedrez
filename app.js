@@ -17,11 +17,17 @@ function defaultNetworkSettings(){
     gamma:0.995, lambda:0.70, epsilon:0.12, materialPrior:0.28,
     replayCapacity:1200, trainSteps:8,
     residualConnections:false,
+    quantizationEnabled:false, quantizationMode:'manual',
     inputs:{mobility:false, ruleState:false, lastMove:false}
   };
 }
 function cloneNetworkSettings(settings){
-  return {...settings,inputs:{...settings.inputs}};
+  return {
+    ...settings,
+    quantizationEnabled:settings.quantizationEnabled===true,
+    quantizationMode:settings.quantizationMode==='automatic'?'automatic':'manual',
+    inputs:{...settings.inputs}
+  };
 }
 let NET_A_SETTINGS=defaultNetworkSettings();
 let NET_B_SETTINGS=defaultNetworkSettings();
@@ -210,11 +216,16 @@ function estimateNetMemoryMiB(dims,settings){
   const params=netParams(dims),multiplier=optimizerMultiplier(settings);
   const parameterAndOptimizerBytes=params*Float32Array.BYTES_PER_ELEMENT*multiplier;
   const activationBytes=dims.reduce((sum,n)=>sum+n,0)*Float32Array.BYTES_PER_ELEMENT*3;
+  const quantizationBytes=settings.quantizationEnabled
+    ?dims.slice(1).reduce((sum,rows,layer)=>sum+rows*dims[layer]+rows*Float32Array.BYTES_PER_ELEMENT,0)
+      +dims.slice(1,-1).reduce((sum,n)=>sum+n*(Int8Array.BYTES_PER_ELEMENT+Float32Array.BYTES_PER_ELEMENT),0)
+      +Math.max(0,dims.length-2)*Float32Array.BYTES_PER_ELEMENT
+    :0;
   // Estimación conservadora del replay: índices dispersos + objeto/objetivo por muestra.
   const activeEstimate=Math.min(dims[0],600);
   const replayBytes=settings.replayCapacity*(activeEstimate*8+160);
   const layerStructureBytes=Math.max(0,dims.length-1)*4096;
-  return (parameterAndOptimizerBytes+activationBytes+replayBytes+layerStructureBytes)/(1024*1024)*1.20+12;
+  return (parameterAndOptimizerBytes+activationBytes+quantizationBytes+replayBytes+layerStructureBytes)/(1024*1024)*1.20+12;
 }
 function currentSettings(key){return key==='A'?NET_A_SETTINGS:NET_B_SETTINGS;}
 function currentLayers(key){return key==='A'?NET_A_LAYERS:NET_B_LAYERS;}
@@ -250,7 +261,13 @@ function makeNet(dims,settings){
     for(let i=0;i<count;i++)weights[i]=(Math.random()*2-1)*scale;
     W.push(weights);B.push(new Float32Array(rows));
   }
-  const net={dims,W,B,config,optimizerStep:0,optimizerState:null};
+  const net={
+    dims,W,B,config,optimizerStep:0,optimizerState:null,
+    quantizedWeights:null,quantizedWeightScales:null,
+    quantizedActivations:null,quantizedActivationValues:null,quantizedActivationScales:null,
+    quantizedReady:false,requestedQuantizedInference:config.quantizationMode==='automatic',
+    activeQuantizedInference:false
+  };
   net.optimizerState=createOptimizerState(net);
   return net;
 }
@@ -264,7 +281,86 @@ function activationDerivative(z,a,name){
   if(name==='LeakyReLU')return z>0?1:0.01;
   return z>0?1:0;
 }
-function forward(net,active){
+async function updateQuantizedLayer(net,layer){
+  const rows=net.dims[layer+1],cols=net.dims[layer],weights=net.W[layer];
+  const quantized=net.quantizedWeights[layer],scales=net.quantizedWeightScales[layer];
+  for(let row=0;row<rows;row++){
+    const offset=row*cols;
+    let maxAbs=0;
+    for(let col=0;col<cols;col++){
+      const weight=weights[offset+col];
+      if(!Number.isFinite(weight))throw new Error('Hay pesos no finitos en la capa '+(layer+1)+'.');
+      maxAbs=Math.max(maxAbs,Math.abs(weight));
+    }
+    const scale=maxAbs>0?maxAbs/127:1;
+    scales[row]=scale;
+    for(let col=0;col<cols;col++)quantized[offset+col]=Math.max(-127,Math.min(127,Math.round(weights[offset+col]/scale)));
+    if((row&31)===31)await sleep(0);
+  }
+}
+async function prepareQuantizedInference(net){
+  const hiddenDims=net.dims.slice(1,-1);
+  net.quantizedWeights=net.W.map(weights=>new Int8Array(weights.length));
+  net.quantizedWeightScales=net.B.map(bias=>new Float32Array(bias.length));
+  net.quantizedActivations=hiddenDims.map(size=>new Int8Array(size));
+  net.quantizedActivationValues=hiddenDims.map(size=>new Float32Array(size));
+  net.quantizedActivationScales=new Float32Array(hiddenDims.length);
+  for(let layer=0;layer<net.W.length;layer++)await updateQuantizedLayer(net,layer);
+  net.quantizedReady=true;
+}
+async function refreshQuantizedInference(net){
+  if(!net.config.quantizationEnabled)return;
+  if(!net.quantizedReady)throw new Error('La caché INT8 no está preparada para '+net.config.quantizationMode+'.');
+  for(let layer=0;layer<net.W.length;layer++)await updateQuantizedLayer(net,layer);
+}
+function forwardQuantized(net,active){
+  if(!net.quantizedReady)throw new Error('La inferencia INT8 se solicitó antes de preparar su caché.');
+  for(let layer=0;layer<net.W.length;layer++){
+    const rows=net.dims[layer+1],cols=net.dims[layer],quantized=net.quantizedWeights[layer];
+    const weightScales=net.quantizedWeightScales[layer],bias=net.B[layer],last=layer===net.W.length-1;
+    const out=new Float32Array(rows);
+    for(let row=0;row<rows;row++){
+      const offset=row*cols;
+      let sum=0;
+      if(layer===0){
+        for(const index of active)if(index>=0&&index<cols)sum+=quantized[offset+index];
+        out[row]=bias[row]+sum*weightScales[row];
+      }else{
+        const input=net.quantizedActivations[layer-1],inputScale=net.quantizedActivationScales[layer-1];
+        for(let col=0;col<cols;col++)sum+=quantized[offset+col]*input[col];
+        out[row]=bias[row]+sum*weightScales[row]*inputScale;
+      }
+    }
+    if(net.config.residualConnections&&layer>0&&!last&&rows===cols){
+      const residual=net.quantizedActivationValues[layer-1];
+      for(let row=0;row<rows;row++)out[row]+=residual[row];
+    }
+    if(last){
+      for(let row=0;row<rows;row++){
+        out[row]=Math.tanh(out[row]);
+        if(!Number.isFinite(out[row]))throw new Error('La salida INT8 produjo un valor no finito.');
+      }
+      return out[0];
+    }
+    let maxAbs=0;
+    for(let row=0;row<rows;row++){
+      if(!Number.isFinite(out[row]))throw new Error('La activación INT8 produjo un valor no finito en la capa '+(layer+1)+'.');
+      out[row]=activateHidden(out[row],net.config.activation);
+      maxAbs=Math.max(maxAbs,Math.abs(out[row]));
+    }
+    const activationScale=maxAbs>0?maxAbs/127:1;
+    net.quantizedActivationScales[layer]=activationScale;
+    const quantizedActivation=net.quantizedActivations[layer],activationValues=net.quantizedActivationValues[layer];
+    for(let row=0;row<rows;row++){
+      const value=Math.max(-127,Math.min(127,Math.round(out[row]/activationScale)));
+      quantizedActivation[row]=value;
+      activationValues[row]=value*activationScale;
+    }
+  }
+  return 0;
+}
+function forward(net,active,useQuantized=false){
+  if(useQuantized)return{acts:null,zs:null,out:forwardQuantized(net,active)};
   const acts=[active],zs=[];let a=null;
   for(let l=0;l<net.W.length;l++){
     const rows=net.dims[l+1],cols=net.dims[l],weights=net.W[l],z=new Float32Array(rows);z.set(net.B[l]);
@@ -378,7 +474,20 @@ function setArchitectureCellText(key,text,title=''){
   const span=document.createElement('span');
   span.className='archText';
   span.textContent=String(text);
-  cell.replaceChildren(span);
+  const button=document.createElement('button');
+  button.id='quantizationToggle'+key;
+  button.className='quantizationToggle';
+  button.type='button';
+  button.textContent='⚛';
+  button.hidden=true;
+  button.addEventListener('click',()=>toggleLiveQuantization(key));
+  const automaticIndicator=document.createElement('span');
+  automaticIndicator.id='quantizationAutomatic'+key;
+  automaticIndicator.className='quantizationAutoIndicator';
+  automaticIndicator.textContent='⚛';
+  automaticIndicator.setAttribute('role','img');
+  automaticIndicator.hidden=true;
+  cell.replaceChildren(span,button,automaticIndicator);
   cell.title=[title,networkConfigurationTitle(key)].filter(Boolean).join('\n\n');
   // Mide después de que el navegador haya aplicado el ancho real de la tabla.
   requestAnimationFrame(fitArchitectureCellFonts);
@@ -391,6 +500,7 @@ function updateNetworkDescriptions(){
     const title=info.ok?'Dentro del presupuesto compartido por red.':'Supera el presupuesto de '+currentMemoryBudgetMiB()+' MiB.';
     setArchitectureCellText(key,text,title);
   }
+  renderLiveQuantizationControls();
   fitArchitectureCellFonts();
 }
 function fitArchitectureCellFonts(){
@@ -403,7 +513,8 @@ function fitArchitectureCellFonts(){
     const style=getComputedStyle(cell);
     const available=cell.clientWidth-
       (parseFloat(style.paddingLeft)||0)-
-      (parseFloat(style.paddingRight)||0);
+      (parseFloat(style.paddingRight)||0)-
+      (cell.querySelector('.quantizationToggle:not([hidden]), .quantizationAutoIndicator:not([hidden])')?.offsetWidth||0)-4;
     if(available<=0)return;
     const minSize=5.5;
     while(text.getBoundingClientRect().width>available+0.5 && size>minSize){
@@ -498,6 +609,8 @@ function readNetworkDraft(key){
       gamma:num('gamma'),lambda:num('lambda'),epsilon:num('epsilon'),materialPrior:num('materialPrior'),
       trainSteps:num('trainSteps'),replayCapacity:num('replayCapacity'),
       residualConnections:get('residualConnections').checked,
+      quantizationEnabled:get('quantizationEnabled').checked,
+      quantizationMode:get('quantizationMode').value,
       inputs:{
         mobility:modal.querySelector('[data-input-group="mobility"]').checked,
         ruleState:modal.querySelector('[data-input-group="ruleState"]').checked,
@@ -511,6 +624,9 @@ function populateNetworkModal(key,draft){
   get('name').value=draft.name;
   for(const prop of ['optimizer','activation','initializer','learningRate','momentum','beta1','beta2','adamEpsilon','gamma','lambda','epsilon','materialPrior','trainSteps','replayCapacity'])get(prop).value=settings[prop];
   get('residualConnections').checked=settings.residualConnections;
+  get('quantizationEnabled').checked=settings.quantizationEnabled;
+  get('quantizationMode').value=settings.quantizationMode;
+  updateQuantizationFields(key);
   modal.querySelector('[data-input-group="mobility"]').checked=settings.inputs.mobility;
   modal.querySelector('[data-input-group="ruleState"]').checked=settings.inputs.ruleState;
   modal.querySelector('[data-input-group="lastMove"]').checked=settings.inputs.lastMove;
@@ -525,6 +641,8 @@ function validateNetworkDraft(draft){
   const c=draft.settings;
   if(typeof c.residualConnections!=='boolean')return'La opción de conexiones residuales debe ser verdadera o falsa.';
   if(c.residualConnections&&!draft.layers.slice(1).some((size,index)=>size===draft.layers[index]))return'Las conexiones residuales necesitan al menos dos capas ocultas consecutivas con la misma cantidad de neuronas.';
+  if(typeof c.quantizationEnabled!=='boolean')return'La opción de cuantización debe ser verdadera o falsa.';
+  if(!['manual','automatic'].includes(c.quantizationMode))return'El modo de cuantización debe ser manual o automático.';
   if(!['SGD','Momentum','Adam'].includes(c.optimizer))return'Optimizador no reconocido. Elegí SGD, Momentum o Adam.';
   if(!['ReLU','LeakyReLU','Tanh'].includes(c.activation))return'Función de activación no reconocida.';
   if(!['He','Xavier'].includes(c.initializer))return'Inicialización de pesos no reconocida.';
@@ -541,6 +659,10 @@ function validateNetworkDraft(draft){
 function updateOptimizerFields(key){
   const modal=networkModal(key),optimizer=modal.querySelector('[data-setting="optimizer"]').value;
   modal.querySelectorAll('[data-optimizer-only]').forEach(el=>{el.style.display=el.dataset.optimizerOnly===optimizer?'flex':'none';});
+}
+function updateQuantizationFields(key){
+  const modal=networkModal(key);
+  modal.querySelector('[data-setting="quantizationMode"]').disabled=!modal.querySelector('[data-setting="quantizationEnabled"]').checked;
 }
 function updateNetworkEditorPreview(key){
   const modal=networkModal(key),draft=readNetworkDraft(key),summary=document.getElementById(key==='A'?'networkASummary':'networkBSummary'),validation=document.getElementById(key==='A'?'networkAValidation':'networkBValidation'),save=document.getElementById(key==='A'?'saveNetworkA':'saveNetworkB');
@@ -620,6 +742,7 @@ function networkDraftJSON(draft){
         hiddenLayers:draft.layers.slice(),
         hiddenActivation:s.activation,
         residualConnections:s.residualConnections,
+        quantization:{enabled:s.quantizationEnabled,mode:s.quantizationMode},
         outputUnits:1,
         outputActivation:'tanh',
         weightInitializer:s.initializer
@@ -670,6 +793,8 @@ function normalizeImportedNetworkJSON(parsed,currentDraft){
         optimizer:o.type,
         activation:a.hiddenActivation,
         initializer:a.weightInitializer,
+        quantizationEnabled:false,
+        quantizationMode:'manual',
         learningRate:Number(o.learningRate),
         momentum:Number(o.momentum),
         beta1:Number(o.beta1),
@@ -687,6 +812,15 @@ function normalizeImportedNetworkJSON(parsed,currentDraft){
     if(a.residualConnections!==undefined&&typeof a.residualConnections!=='boolean')
       throw new Error('architecture.residualConnections debe ser true o false.');
     draft.settings.residualConnections=a.residualConnections===true;
+    if(a.quantization!==undefined){
+      if(!a.quantization||typeof a.quantization!=='object'||Array.isArray(a.quantization))throw new Error('architecture.quantization debe ser un objeto.');
+      if(a.quantization.enabled!==undefined&&typeof a.quantization.enabled!=='boolean')
+        throw new Error('architecture.quantization.enabled debe ser true o false.');
+      if(a.quantization.mode!==undefined&&!['manual','automatic'].includes(a.quantization.mode))
+        throw new Error('architecture.quantization.mode debe ser "manual" o "automatic".');
+      draft.settings.quantizationEnabled=a.quantization.enabled===true;
+      draft.settings.quantizationMode=a.quantization.mode==='automatic'?'automatic':'manual';
+    }
     const expectedInputs=inputDimension(draft.settings);
     if(!Number.isSafeInteger(a.inputUnits)||a.inputUnits!==expectedInputs)
       throw new Error(`architecture.inputUnits debe ser ${expectedInputs}, según los grupos de entradas seleccionados.`);
@@ -714,6 +848,16 @@ function normalizeImportedNetworkJSON(parsed,currentDraft){
   if(architecture.residualConnections!==undefined){
     if(typeof architecture.residualConnections!=='boolean')throw new Error('"architecture.residualConnections" debe ser true o false.');
     draft.settings.residualConnections=architecture.residualConnections;
+  }
+  if(architecture.quantization!==undefined){
+    if(!architecture.quantization||typeof architecture.quantization!=='object'||Array.isArray(architecture.quantization))
+      throw new Error('"architecture.quantization" debe ser un objeto.');
+    if(architecture.quantization.enabled!==undefined&&typeof architecture.quantization.enabled!=='boolean')
+      throw new Error('"architecture.quantization.enabled" debe ser true o false.');
+    if(architecture.quantization.mode!==undefined&&!['manual','automatic'].includes(architecture.quantization.mode))
+      throw new Error('"architecture.quantization.mode" debe ser "manual" o "automatic".');
+    draft.settings.quantizationEnabled=architecture.quantization.enabled===true;
+    draft.settings.quantizationMode=architecture.quantization.mode==='automatic'?'automatic':'manual';
   }
   const error=validateNetworkDraft(draft);
   if(error)throw new Error(error);
@@ -793,11 +937,12 @@ function buildAIDesignPrompt(key){
     'DESIGN REQUIREMENTS',
     'Use only a fully connected MLP. Hidden activations: ReLU, LeakyReLU, or Tanh. Initializers: He or Xavier. Optimizers: SGD, Momentum, or Adam. Output is fixed to one tanh unit.',
     'architecture.residualConnections is a boolean, default false. If true, add identity skip connections between consecutive hidden layers only when their widths match. At least one such pair is required; this adds no trainable parameters.',
+    'architecture.quantization is {enabled:boolean, mode:"manual"|"automatic"}. Default to {enabled:false,mode:"manual"}. If enabled, preserve the Float32 master weights for training and create an INT8 inference copy. Automatic uses INT8 for every turn; manual exposes an independent in-tournament toggle applied at the next turn. Do not claim it is faster without measuring it in this browser.',
     'Required input: piecePlanes=true (768 units). Optional inputs: mobility (+256), ruleState (+14), lastMove (+128). Set inputUnits to exactly 768 plus the enabled optional groups.',
     'Choose layer sizes, optimizer, learning rate, training updates, and replay capacity based on the actual clock, number of rounds, opponent configuration, and memory estimate. There is no required layer count or target percentage of memory use. Leave a sensible safety margin; a larger network can lose on time because every legal move is evaluated.',
     '',
     'MEMORY CHECK',
-    'Estimate dims=[inputUnits,...hiddenLayers,1]. Parameters=sum(previousSize*nextSize+nextSize) across layers. Parameter/optimizer multiplier: SGD=1, Momentum=2, Adam=3. Add activations=sum(dims)*4*3 bytes; replay=replayCapacity*(min(inputUnits,600)*8+160) bytes; layer structures=(number of dense layers)*4096 bytes. Estimated MiB=((parameterAndOptimizerBytes+activationBytes+replayBytes+layerStructureBytes)/1048576)*1.20+12.',
+    'Estimate dims=[inputUnits,...hiddenLayers,1]. Parameters=sum(previousSize*nextSize+nextSize) across layers. Parameter/optimizer multiplier: SGD=1, Momentum=2, Adam=3. Add activations=sum(dims)*4*3 bytes; if quantization.enabled, add approximately one byte per parameter for the INT8 weight copy, four bytes per output scale, and INT8/Float32 hidden-activation scratch; replay=replayCapacity*(min(inputUnits,600)*8+160) bytes; layer structures=(number of dense layers)*4096 bytes. Estimated MiB=((parameterAndOptimizerBytes+activationBytes+quantizationBytes+replayBytes+layerStructureBytes)/1048576)*1.20+12.',
     'The estimate must not exceed the actual per-network memory budget in the context. It is an estimate, not a hard browser memory limit. Do not target maximum utilization at the expense of inference speed.',
     '',
     'SUPPORTED SETTINGS AND VALIDATION',
@@ -809,7 +954,7 @@ function buildAIDesignPrompt(key){
     'Set participant.name to the name of the chatbot or model generating this response. It must be 1–10 characters; if its full name is longer, use a recognizable abbreviation. Do not use the current participant name or invent another model identity.',
     'Return only valid JSON with schemaVersion=2 and one participant object. Include exactly these supported fields:',
     'participant: name, architecture, inputs, optimizer, learning.',
-    'architecture: type="MLP", inputUnits, hiddenLayers, hiddenActivation, residualConnections, outputUnits=1, outputActivation="tanh", weightInitializer.',
+    'architecture: type="MLP", inputUnits, hiddenLayers, hiddenActivation, residualConnections, quantization:{enabled,mode}, outputUnits=1, outputActivation="tanh", weightInitializer.',
     'inputs: piecePlanes=true, mobility, ruleState, lastMove (all booleans).',
     'optimizer: type, learningRate, momentum, beta1, beta2, epsilon.',
     'learning: updatesPerGame, replayCapacity, gamma, lambda, explorationEpsilon, materialPrior.',
@@ -859,8 +1004,12 @@ function setupModalEvents(){
   document.getElementById('advEffWeight').addEventListener('input',e=>{const v=Number(e.target.value);if(Number.isFinite(v)&&v>=0&&v<=1)document.getElementById('advChessWeight').value=Number((1-v).toFixed(2));});
   for(const key of ['A','B']){
     const modal=networkModal(key);
-    modal.addEventListener('input',event=>{if(event.target.matches('[data-setting="optimizer"]'))updateOptimizerFields(key);if(!event.target.matches('[data-json-text]'))updateNetworkEditorPreview(key);});
-    modal.addEventListener('change',()=>updateNetworkEditorPreview(key));
+    modal.addEventListener('input',event=>{
+      if(event.target.matches('[data-setting="optimizer"]'))updateOptimizerFields(key);
+      if(event.target.matches('[data-setting="quantizationEnabled"]'))updateQuantizationFields(key);
+      if(!event.target.matches('[data-json-text]'))updateNetworkEditorPreview(key);
+    });
+    modal.addEventListener('change',()=>{updateQuantizationFields(key);updateNetworkEditorPreview(key);});
     modal.querySelector('[data-json-apply]').addEventListener('click',()=>applyNetworkJSON(key));
     modal.querySelector('[data-json-export]').addEventListener('click',()=>exportNetworkJSON(key));
     modal.querySelector('[data-json-copy]').addEventListener('click',()=>copyNetworkJSON(key));
@@ -873,6 +1022,61 @@ function setupModalEvents(){
 function setConfigurationControlsDisabled(disabled){
   for(const id of ['openGlobalSettings','editA','editB'])document.getElementById(id).disabled=disabled;
   for(const id of ['rounds','base','memoryBudget'])document.getElementById(id).disabled=disabled;
+}
+function networkByKey(key){return key==='A'?netA:netB;}
+function renderLiveQuantizationControls(){
+  const t=window.NNT_I18N?window.NNT_I18N.t:(key=>key);
+  for(const key of ['A','B']){
+    const net=networkByKey(key),settings=running&&net?net.config:currentSettings(key);
+    const manual=!!(running&&settings.quantizationEnabled&&settings.quantizationMode==='manual');
+    const button=document.getElementById('quantizationToggle'+key);
+    if(!button)continue;
+    const automaticIndicator=document.getElementById('quantizationAutomatic'+key);
+    const visible=running&&manual;
+    const automatic=!!(settings.quantizationEnabled&&settings.quantizationMode==='automatic');
+    const requested=!!(net&&net.requestedQuantizedInference);
+    const action=t(requested?'t_live_quant_deactivate':'t_live_quant_activate');
+    button.hidden=!visible;
+    button.disabled=visible&&!net.quantizedReady;
+    button.title=action;
+    button.setAttribute('aria-label',action);
+    button.classList.toggle('quantizationActive',!!(net&&(net.activeQuantizedInference||requested)));
+    if(automaticIndicator){
+      const label=t('t_live_quant_auto');
+      automaticIndicator.hidden=!automatic;
+      automaticIndicator.title=label;
+      automaticIndicator.setAttribute('aria-label',label);
+    }
+  }
+  renderPendingQuantizationStatus();
+  fitArchitectureCellFonts();
+}
+function renderPendingQuantizationStatus(){
+  const status=document.getElementById('quantizationPending');
+  if(!status)return;
+  const t=window.NNT_I18N?window.NNT_I18N.t:(key=>key);
+  const pending=['A','B'].filter(key=>{
+    const net=networkByKey(key);
+    return running&&net&&net.config.quantizationEnabled&&net.config.quantizationMode==='manual'&&net.quantizedReady&&net.requestedQuantizedInference!==net.activeQuantizedInference;
+  });
+  status.textContent=pending.map(key=>{
+    const net=networkByKey(key),message=net.requestedQuantizedInference?'t_live_quant_pending_enable':'t_live_quant_pending_disable';
+    return playerName(key==='A')+': '+t(message);
+  }).join(' · ');
+  status.hidden=pending.length===0;
+}
+function toggleLiveQuantization(key){
+  const net=networkByKey(key);
+  if(!running||!net||!net.config.quantizationEnabled||net.config.quantizationMode!=='manual'||!net.quantizedReady)return;
+  net.requestedQuantizedInference=!net.requestedQuantizedInference;
+  renderLiveQuantizationControls();
+}
+function activateQuantizationForRound(net){
+  net.activeQuantizedInference=net.config.quantizationEnabled&&(
+    net.config.quantizationMode==='automatic'||net.requestedQuantizedInference
+  );
+  renderLiveQuantizationControls();
+  return net.activeQuantizedInference;
 }
 
 function updateRoundLabels(){const t=window.NNT_I18N?window.NNT_I18N.t:(k=>k);document.querySelector('#clockW .name').textContent=playerName(currentAIsWhite)+' · '+t('js_white');document.querySelector('#clockB .name').textContent=playerName(!currentAIsWhite)+' · '+t('js_black');document.querySelector('#capW .capName').textContent=t('t_cap_w');document.querySelector('#capB .capName').textContent=t('t_cap_b');updateCaptured();}
@@ -957,6 +1161,7 @@ function buildTournamentFinalReport(rounds,stopped){
     const gameWinner=game.aborted?'sin resultado':game.result==='draw'?'empate':((game.result==='w')===game.aWhite?playerName(true):playerName(false));
     if(!addLine('Ronda '+game.round+' · '+resultText+' · ganador: '+gameWinner+' · blancas: '+white+' · negras: '+black+' · jugadas: '+gameMoves.length+' · motivo: '+(game.reason||game.msg||'sin detalle')))break;
     if(!addLine('Pensamiento: A '+formatDuration(game.timeA||0)+' ('+(game.movesA||0)+' jugadas) · B '+formatDuration(game.timeB||0)+' ('+(game.movesB||0)+' jugadas).'))break;
+    if(!addLine('Turnos con modo INT8: A '+(game.quantizedTurnsA||0)+' · B '+(game.quantizedTurnsB||0)+'.'))break;
     if(game.training){
       if(!addLine('Entrenamiento: A '+formatDuration(game.training.A.seconds)+' · '+game.training.A.examples+' posiciones · error '+game.training.A.loss.toFixed(5)+'; B '+formatDuration(game.training.B.seconds)+' · '+game.training.B.examples+' posiciones · error '+game.training.B.loss.toFixed(5)+'.'))break;
       if(!addLine('Validación material: A '+game.validationA.toFixed(5)+' · B '+game.validationB.toFixed(5)+'.'))break;
@@ -1012,7 +1217,7 @@ async function copyTournamentReport(){
 
 
 /* ===================== SELECCIÓN DE JUGADAS ===================== */
-async function chooseMove(net,color,moves,eps,prior){
+async function chooseMove(net,color,moves,eps,prior,useQuantized){
   if(!moves.length)return null;
   // Epsilon-greedy auténtico: algunas veces elige una jugada legal al azar,
   // no solo reordena la lista antes de evaluar todas.
@@ -1022,7 +1227,7 @@ async function chooseMove(net,color,moves,eps,prior){
   for(const m of moves){
     if(!running||currentClock(color)<=0)break;
     const captured=board[m.to.r][m.to.c],snap=applyMove(m);
-    const opponentValue=forward(net,encodeSparse(net.config)).out;
+    const opponentValue=forward(net,encodeSparse(net.config),useQuantized).out;
     const material=materialEval(color),givesCheck=inCheck(turn);
     let score=-opponentValue+prior*material;
     if(givesCheck){score+=0.08;if(allLegalMoves(turn).length===0)score+=2;}
@@ -1116,16 +1321,18 @@ function aggregateGameMetrics(games,key){
 /* ===================== PARTIDA ===================== */
 async function playGame(whiteNet,blackNet,whiteIsA,opts){
   initBoard();resetClocks();drawBoard();posHistory=[positionKey()];capByW=[];capByB=[];updateCaptured();
-  const records={A:[],B:[]},moveLog=[];let ply=0,result=null,msg='',timeUsedA=0,timeUsedB=0,movesA=0,movesB=0;
+  const records={A:[],B:[]},moveLog=[];let ply=0,result=null,msg='',timeUsedA=0,timeUsedB=0,movesA=0,movesB=0,quantizedTurnsA=0,quantizedTurnsB=0;
   while(!gameOver&&running){
     const color=turn,isAColor=(color==='w')===whiteIsA,net=color==='w'?whiteNet:blackNet;
+    const useQuantized=net.activeQuantizedInference;
+    if(useQuantized){if(isAColor)quantizedTurnsA++;else quantizedTurnsB++;}
     startClock(color);
     const t0=performance.now();
     // Cada red guarda estados de sus propios turnos. La perspectiva de entrada
     // siempre es la del jugador al que le toca mover.
     const active=encodeSparse(net.config);records[isAColor?'A':'B'].push({active});
     const legal=allLegalMoves(color);let move=null;
-    if(flagged!==color&&currentClock(color)>0)move=await chooseMove(net,color,legal,net.config.epsilon,net.config.materialPrior);
+    if(flagged!==color&&currentClock(color)>0)move=await chooseMove(net,color,legal,net.config.epsilon,net.config.materialPrior,useQuantized);
     const t1=performance.now();stopClock();
     const thinkSeconds=(t1-t0)/1000;
     if(isAColor)timeUsedA+=thinkSeconds;else timeUsedB+=thinkSeconds;
@@ -1145,10 +1352,10 @@ async function playGame(whiteNet,blackNet,whiteIsA,opts){
     ply++;drawBoard();updateClockUI();updateStatusText();posHistory.push(positionKey());
     const status=evaluateStatus();if(status){gameOver=true;result=status.result;msg=status.msg;break;}
   }
-  if(!running&&!gameOver)return{aborted:true,result:null,msg:'Partida detenida por el usuario.',records,plies:ply,timeA:timeUsedA,timeB:timeUsedB,movesA,movesB,moves:moveLog};
-  if(!gameOver)return{aborted:true,result:null,msg:'Partida interrumpida sin resultado.',records,plies:ply,timeA:timeUsedA,timeB:timeUsedB,movesA,movesB,moves:moveLog};
+  if(!running&&!gameOver)return{aborted:true,result:null,msg:'Partida detenida por el usuario.',records,plies:ply,timeA:timeUsedA,timeB:timeUsedB,movesA,movesB,quantizedTurnsA,quantizedTurnsB,moves:moveLog};
+  if(!gameOver)return{aborted:true,result:null,msg:'Partida interrumpida sin resultado.',records,plies:ply,timeA:timeUsedA,timeB:timeUsedB,movesA,movesB,quantizedTurnsA,quantizedTurnsB,moves:moveLog};
   drawBoard();
-  return{aborted:false,result,records,plies:ply,msg,timeA:timeUsedA,timeB:timeUsedB,movesA,movesB,moves:moveLog};
+  return{aborted:false,result,records,plies:ply,msg,timeA:timeUsedA,timeB:timeUsedB,movesA,movesB,quantizedTurnsA,quantizedTurnsB,moves:moveLog};
 }
 
 /* ===================== APRENDIZAJE TD(LAMBDA) + REPLAY ===================== */
@@ -1198,7 +1405,7 @@ function createValidationSet(net){
   board=saved.board;turn=saved.turn;castling=saved.castling;epTarget=saved.epTarget;halfMove=saved.halfMove;fullMove=saved.fullMove;lastMove=saved.lastMove;
   return set;
 }
-function validationError(net,set){let sum=0;for(const item of set)sum+=Math.abs(forward(net,item.active).out-item.target);return set.length?sum/set.length:0;}
+function validationError(net,set,useQuantized=false){let sum=0;for(const item of set)sum+=Math.abs(forward(net,item.active,useQuantized).out-item.target);return set.length?sum/set.length:0;}
 
 
 /* ===================== GRÁFICOS ===================== */
@@ -1408,7 +1615,7 @@ async function startTournament(){
     dimsA=buildDims(NET_A_LAYERS,NET_A_SETTINGS);dimsB=buildDims(NET_B_LAYERS,NET_B_SETTINGS);pA=netParams(dimsA);pB=netParams(dimsB);
     memA=estimateNetMemoryMiB(dimsA,NET_A_SETTINGS);memB=estimateNetMemoryMiB(dimsB,NET_B_SETTINGS);
     const budget=currentMemoryBudgetMiB();
-    if(memA>budget||memB>budget)throw new Error('Presupuesto insuficiente por red ('+budget+' MiB). '+playerName(true)+': '+memA.toFixed(1)+' MiB; '+playerName(false)+': '+memB.toFixed(1)+' MiB. Reducí las capas o aumentá el presupuesto en ⚙.');
+    if(memA>budget||memB>budget)throw new Error('Presupuesto insuficiente por red ('+budget+' MiB). '+playerName(true)+': '+memA.toFixed(1)+' MiB; '+playerName(false)+': '+memB.toFixed(1)+' MiB. Reducí las capas o aumentá el presupuesto en 🔧.');
     const inputsWord=window.NNT_I18N?window.NNT_I18N.t('js_inputs'):'entradas';
     setArchitectureCellText('A',dimsA[0]+' '+inputsWord+' → '+dimsA.slice(1).join('→')+' · '+formatParams(pA)+' · '+NET_A_SETTINGS.optimizer+' · ~'+memA.toFixed(1)+' MiB');
     setArchitectureCellText('B',dimsB[0]+' '+inputsWord+' → '+dimsB.slice(1).join('→')+' · '+formatParams(pB)+' · '+NET_B_SETTINGS.optimizer+' · ~'+memB.toFixed(1)+' MiB');
@@ -1417,14 +1624,31 @@ async function startTournament(){
   stats={A:{g:0,e:0,p:0,pts:0,trainingSec:0},B:{g:0,e:0,p:0,pts:0,trainingSec:0}};replay={A:[],B:[]};history=[];completedGames=[];latestLoss={A:0,B:0};latestValidation={A:0,B:0};updateStatsUI(0);drawCurve();
   const rounds=Math.max(1,Number(savedGlobalSettings.rounds)||14);
   startTournamentTimer();
-  try{document.getElementById('phase').textContent='Creando redes desde cero…';netA=makeNet(dimsA,NET_A_SETTINGS);netB=makeNet(dimsB,NET_B_SETTINGS);}
-  catch(err){netA=null;netB=null;running=false;resetTournamentTimer();document.getElementById('phase').textContent='No se pudieron crear las redes';document.getElementById('status').textContent='El navegador no pudo reservar la memoria solicitada: '+err.message+'. Probá con menos neuronas por capa.';document.getElementById('start').disabled=false;document.getElementById('stop').disabled=true;setConfigurationControlsDisabled(false);return;}
+  try{
+    document.getElementById('phase').textContent='Creando redes desde cero…';
+    netA=makeNet(dimsA,NET_A_SETTINGS);netB=makeNet(dimsB,NET_B_SETTINGS);
+    renderLiveQuantizationControls();
+    if(NET_A_SETTINGS.quantizationEnabled||NET_B_SETTINGS.quantizationEnabled){
+      document.getElementById('phase').textContent='Preparando las copias de inferencia INT8…';
+      await Promise.all([
+        NET_A_SETTINGS.quantizationEnabled?prepareQuantizedInference(netA):Promise.resolve(),
+        NET_B_SETTINGS.quantizationEnabled?prepareQuantizedInference(netB):Promise.resolve()
+      ]);
+    }
+    renderLiveQuantizationControls();
+  }catch(err){
+    netA=null;netB=null;running=false;resetTournamentTimer();renderLiveQuantizationControls();
+    document.getElementById('phase').textContent='No se pudieron crear las redes';
+    document.getElementById('status').textContent='El navegador no pudo reservar la memoria solicitada: '+err.message+'. Probá con menos neuronas por capa.';
+    document.getElementById('start').disabled=false;document.getElementById('stop').disabled=true;setConfigurationControlsDisabled(false);return;
+  }
   const validationSetA=createValidationSet(netA),validationSetB=createValidationSet(netB);
-  let initialVA=validationError(netA,validationSetA),initialVB=validationError(netB,validationSetB);
+  let initialVA=validationError(netA,validationSetA,netA.config.quantizationEnabled&&netA.config.quantizationMode==='automatic');
+  let initialVB=validationError(netB,validationSetB,netB.config.quantizationEnabled&&netB.config.quantizationMode==='automatic');
   const tr=window.NNT_I18N?window.NNT_I18N.t:(k=>k);
   addLog('<b>'+tr('log_new_tournament')+'</b> · '+rounds+' '+tr('js_rounds_word'));
-  addLog('A = '+escapeHtml(playerName(true))+' · '+dimsA.join('→')+' · '+NET_A_SETTINGS.optimizer+' · '+inputDimension(NET_A_SETTINGS)+' '+tr('js_inputs')+' ('+formatParams(pA)+')');
-  addLog('B = '+escapeHtml(playerName(false))+' · '+dimsB.join('→')+' · '+NET_B_SETTINGS.optimizer+' · '+inputDimension(NET_B_SETTINGS)+' '+tr('js_inputs')+' ('+formatParams(pB)+')');
+  addLog('A = '+escapeHtml(playerName(true))+' · '+dimsA.join('→')+' · '+NET_A_SETTINGS.optimizer+' · '+inputDimension(NET_A_SETTINGS)+' '+tr('js_inputs')+' ('+formatParams(pA)+') · '+(NET_A_SETTINGS.quantizationEnabled?'INT8 '+NET_A_SETTINGS.quantizationMode:'Float32'));
+  addLog('B = '+escapeHtml(playerName(false))+' · '+dimsB.join('→')+' · '+NET_B_SETTINGS.optimizer+' · '+inputDimension(NET_B_SETTINGS)+' '+tr('js_inputs')+' ('+formatParams(pB)+') · '+(NET_B_SETTINGS.quantizationEnabled?'INT8 '+NET_B_SETTINGS.quantizationMode:'Float32'));
   addLog(tr('log_val_mat')+' · A='+initialVA.toFixed(4)+' · B='+initialVB.toFixed(4));
 
   const firstAWhite=Math.random()<0.5;
@@ -1434,10 +1658,11 @@ async function startTournament(){
     document.getElementById('phase').textContent=tr('log_round')+' '+round+' '+tr('log_of')+' '+rounds+' · '+(aWhite?playerName(true):playerName(false))+' '+tr('log_has_white');
     if(round>1)addLog('<hr class="logDivider">');
     addLog('<b>'+tr('log_round')+' '+round+'</b> — '+tr('js_white')+': '+(aWhite?'<span class="tagA">'+escapeHtml(playerName(true))+'</span>':'<span class="tagB">'+escapeHtml(playerName(false))+'</span>')+' · '+tr('js_black')+': '+(aWhite?'<span class="tagB">'+escapeHtml(playerName(false))+'</span>':'<span class="tagA">'+escapeHtml(playerName(true))+'</span>'));
+    activateQuantizationForRound(netA);activateQuantizationForRound(netB);
     const res=await playGame(aWhite?netA:netB,aWhite?netB:netA,aWhite,{});
     if(res.aborted||!running){
       stopReason=res.msg;
-      completedGames.push({round,aWhite,result:null,aborted:true,msg:res.msg,reason:res.msg,moves:res.moves||[],movesA:res.movesA||0,movesB:res.movesB||0,timeA:res.timeA||0,timeB:res.timeB||0});
+      completedGames.push({round,aWhite,result:null,aborted:true,msg:res.msg,reason:res.msg,moves:res.moves||[],movesA:res.movesA||0,movesB:res.movesB||0,timeA:res.timeA||0,timeB:res.timeB||0,quantizedTurnsA:res.quantizedTurnsA||0,quantizedTurnsB:res.quantizedTurnsB||0});
       document.getElementById('status').textContent=tr('log_stopped')+' · '+res.msg;
       addLog('  <b>'+tr('log_stopped')+'</b> · '+res.msg+' · '+(res.moves?.length||0)+' '+tr('log_moves'));
       break;
@@ -1455,17 +1680,29 @@ async function startTournament(){
     const learnedA=await trainAfterGame(netA,res.records.A,replay.A,outcomeA,playerName(true));
     const learnedB=await trainAfterGame(netB,res.records.B,replay.B,outcomeB,playerName(false));
     stats.A.trainingSec+=learnedA.seconds;stats.B.trainingSec+=learnedB.seconds;latestLoss.A=learnedA.loss;latestLoss.B=learnedB.loss;
-    const vA=validationError(netA,validationSetA),vB=validationError(netB,validationSetB);latestValidation={A:vA,B:vB};
+    let quantizationRefreshError='';
+    try{
+      await refreshQuantizedInference(netA);
+      await refreshQuantizedInference(netB);
+    }catch(error){
+      quantizationRefreshError='No se pudo actualizar la copia INT8 después del entrenamiento: '+error.message;
+      stopReason=quantizationRefreshError;running=false;
+      document.getElementById('status').textContent=quantizationRefreshError;
+    }
+    const vA=validationError(netA,validationSetA,!quantizationRefreshError&&netA.activeQuantizedInference);
+    const vB=validationError(netB,validationSetB,!quantizationRefreshError&&netB.activeQuantizedInference);
+    latestValidation={A:vA,B:vB};
     const thinkA=res.timeA,thinkB=res.timeB;
     const movesA=res.movesA,movesB=res.movesB;
     const meanThinkA=movesA?thinkA/movesA:0,meanThinkB=movesB?thinkB/movesB:0;
     recordCompletedRound(round,learnedA.loss,learnedB.loss,learnedA.seconds,learnedB.seconds,vA,vB,meanThinkA,meanThinkB);
-    completedGames.push({round,aWhite,result:winner,aborted:false,msg:res.msg,reason:res.msg,moves:res.moves||[],movesA,movesB,plies:res.plies,timeA:res.timeA,timeB:res.timeB,training:{A:learnedA,B:learnedB},validationA:vA,validationB:vB});
+    completedGames.push({round,aWhite,result:winner,aborted:false,msg:res.msg,reason:res.msg,moves:res.moves||[],movesA,movesB,plies:res.plies,timeA:res.timeA,timeB:res.timeB,quantizedTurnsA:res.quantizedTurnsA,quantizedTurnsB:res.quantizedTurnsB,training:{A:learnedA,B:learnedB},validationA:vA,validationB:vB});
     const scoreA=paramScore(stats.A.pts,round,stats.A.trainingSec),scoreB=paramScore(stats.B.pts,round,stats.B.trainingSec);
     updateStatsUI(round);
     addLog('  '+(winner==='w'?tr('log_white_won'):winner==='b'?tr('log_black_won'):tr('log_draw'))+' · '+res.plies+' '+tr('log_moves')+' · '+tr('log_think')+' A='+thinkA.toFixed(2)+' s / B='+thinkB.toFixed(2)+' s');
     addLog('  '+tr('log_train')+' A='+learnedA.seconds.toFixed(3)+' s ('+learnedA.examples+' '+tr('log_positions')+', '+replay.A.length+' '+tr('log_pos_in_mem')+') · B='+learnedB.seconds.toFixed(3)+' s ('+learnedB.examples+' '+tr('log_positions')+', '+replay.B.length+' '+tr('log_pos_in_mem')+')');
     addLog('  '+tr('log_train_err')+' A='+learnedA.loss.toFixed(4)+' · B='+learnedB.loss.toFixed(4)+' · '+tr('log_val_mat')+' A='+vA.toFixed(4)+' · B='+vB.toFixed(4));
+    addLog('  '+tr('log_quantized_turns')+' A='+res.quantizedTurnsA+' · B='+res.quantizedTurnsB);
     addLog('  '+tr('log_exp_score')+' A='+scoreA.total.toFixed(2)+' · B='+scoreB.total.toFixed(2));
     document.getElementById('status').textContent=tr('log_round')+' '+round+' '+tr('log_round_done')+'. A: '+scoreA.total.toFixed(2)+' · B: '+scoreB.total.toFixed(2);
     await sleep(250);
@@ -1484,17 +1721,18 @@ async function startTournament(){
     document.getElementById('status').textContent=tr('log_stopped')+(stopReason?' · '+stopReason:'');
   }
   const stopped=!running;
-  running=false;stopClock();stopTournamentTimer();document.getElementById('start').disabled=false;document.getElementById('stop').disabled=true;setConfigurationControlsDisabled(false);
+  running=false;stopClock();stopTournamentTimer();renderLiveQuantizationControls();document.getElementById('start').disabled=false;document.getElementById('stop').disabled=true;setConfigurationControlsDisabled(false);
   renderTournamentFinalReport(rounds,stopped);
 }
 
 /* ===================== EVENTOS E INICIALIZACIÓN ===================== */
 document.getElementById('start').addEventListener('click',startTournament);
-document.getElementById('stop').addEventListener('click',()=>{running=false;stopClock();document.getElementById('phase').textContent='Deteniendo torneo…';document.getElementById('status').textContent='Se detendrá al terminar la operación actual.';});
+document.getElementById('stop').addEventListener('click',()=>{running=false;stopClock();renderLiveQuantizationControls();document.getElementById('phase').textContent='Deteniendo torneo…';document.getElementById('status').textContent='Se detendrá al terminar la operación actual.';});
 document.getElementById('viewTournamentReport').addEventListener('click',openTournamentReport);
 document.getElementById('copyTournamentReport').addEventListener('click',copyTournamentReport);
 document.getElementById('chartMetric').addEventListener('change',drawCurve);
 setupModalEvents();
+window.addEventListener('nnt:langchange',renderLiveQuantizationControls);
 initBoard();drawBoard();resetClocks();resetTournamentTimer();updateCompetitorNames();updateRoundLabels();updateStatusText();updateNetworkDescriptions();renderGlobalMemorySummary();updateGlobalConfigSummary();
 if(window.ResizeObserver)new ResizeObserver(()=>fitBoard()).observe(document.getElementById('boardWrap'));
 window.addEventListener('resize',()=>{fitBoard();drawCurve();fitArchitectureCellFonts();});
@@ -1517,6 +1755,22 @@ const NETWORK_LEARNING_GUIDES = {
       '<strong>SGD + Momentum:</strong> acumula parte de la dirección de gradientes anteriores. Puede acelerar el avance en direcciones consistentes y suavizar oscilaciones; agrega un estado por parámetro y puede pasarse de largo si el impulso es excesivo.',
       '<strong>Adam:</strong> adapta la magnitud de actualización por parámetro usando medias de gradientes y gradientes cuadrados. Suele ser práctico al principio y tolera escalas distintas; requiere dos estados adicionales por parámetro, más memoria y cálculo.',
       'Cambiar el optimizador cambia cómo se actualizan los mismos pesos. No agrega capas ni neuronas. SGD usa 1 bloque de memoria de parámetros; Momentum 2; Adam 3.'
+    ]
+  },
+  quantizationEnabled: {
+    title: 'Opción experimental: crea pesos INT8 cuantizados para inferencia, sin sustituir los pesos Float32 usados para entrenar.',
+    paragraphs: [
+      '<strong>Qué hace:</strong> aproxima los pesos por canal de salida con valores INT8 y cuantiza las activaciones ocultas durante la inferencia. Los sesgos y el entrenamiento permanecen en Float32; la copia cuantizada se actualiza después de cada entrenamiento.',
+      '<strong>Automático:</strong> usa INT8 desde el primer turno hasta el final. <strong>Manual:</strong> muestra un control durante el torneo y aplica los cambios al siguiente turno de esa red, nunca a mitad de una decisión.',
+      '<strong>Costes y límites:</strong> conserva ambas representaciones, así que aumenta la memoria. La aproximación puede cambiar los valores y la selección de jugadas. En JavaScript, INT8 no garantiza mayor velocidad; compará el tiempo real de pensamiento antes de confiarle el reloj.'
+    ]
+  },
+  quantizationMode: {
+    title: 'Elige si la inferencia INT8 queda activa durante todo el torneo o se controla manualmente por participante.',
+    paragraphs: [
+      'Automático activa INT8 en todos los turnos, desde la primera jugada. Manual comienza en Float32 y permite activar o desactivar INT8 durante la partida.',
+      'En modo manual, la decisión actual se mantiene durante todo el turno; el cambio solicitado se aplica al siguiente turno de esa red. Cada participante tiene un control independiente.',
+      'Los dos modos siguen entrenando con Float32. La cuantización es experimental y puede alterar las jugadas sin necesariamente ahorrar tiempo.'
     ]
   },
   activation: {
@@ -1662,8 +1916,9 @@ function installNetworkLearningGuides(){
       if(!guide)return;
       control.title=guide.title;
       control.querySelectorAll('option').forEach(opt=>{opt.title=guide.title;});
-      const field=control.closest('label.field');
+      const field=control.closest('label.field'),card=control.closest('.featureOption');
       if(field){field.title=guide.title;appendLearningDetails(field,guide.paragraphs);}
+      else if(card){card.title=guide.title;appendLearningDetails(card.querySelector('span'),guide.paragraphs,'t_guide_enable');}
     });
 
     // Grupos opcionales de entrada.
