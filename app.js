@@ -347,6 +347,7 @@ let replay={A:[],B:[]};
 let history=[];
 // Archivo de partidas de este torneo: conserva movimientos y métricas para el informe final.
 let completedGames=[];
+let tournamentReportContext=null;
 let capByW=[],capByB=[];
 let latestLoss={A:0,B:0},latestValidation={A:0,B:0};
 let tournamentTimerInterval=null,tournamentTimerStart=0,tournamentElapsedMs=0;
@@ -865,48 +866,105 @@ function updateStatsUI(roundsCompleted=history.length){
   }
 }
 function formatDuration(sec){if(!Number.isFinite(sec)||sec<0)return'0 s';if(sec<60)return sec.toFixed(2)+' s';return Math.floor(sec/60)+' min '+(sec%60).toFixed(1)+' s';}
-function addLogText(text){
-  const log=document.getElementById('log'),line=document.createElement('div');
-  line.textContent=String(text);log.appendChild(line);log.scrollTop=log.scrollHeight;
-}
 function renderTournamentFinalReport(rounds,stopped){
+  tournamentReportContext={rounds,stopped};
+  document.getElementById('viewTournamentReport').disabled=false;
+}
+function buildTournamentFinalReport(rounds,stopped){
   const completed=history.length;
   const a=paramScore(stats.A.pts,completed,stats.A.trainingSec),b=paramScore(stats.B.pts,completed,stats.B.trainingSec);
   const winnerKey=tournamentWinner(stats.A.pts,stats.B.pts,a.efficiency,b.efficiency);
   const winner=winnerKey==='A'?playerName(true):winnerKey==='B'?playerName(false):'Empate';
-  addLog('<hr><b>INFORME COMPLETO DEL TORNEO</b>');
-  addLogText('Estado: '+(stopped?'detenido por el usuario':'finalizado')+' · Rondas completadas: '+completed+' / '+rounds+' · Tiempo total: '+document.getElementById('tournamentElapsed').textContent);
-  addLogText('Configuración global: '+savedGlobalSettings.rounds+' rondas · '+savedGlobalSettings.minutes+' min por jugador · '+savedGlobalSettings.memoryMiB+' MiB por red · sin incremento.');
-  addLogText('Participantes: A '+playerName(true)+' ['+NET_A_LAYERS.join('–')+'] · B '+playerName(false)+' ['+NET_B_LAYERS.join('–')+'].');
+  const maxReportCharacters=180000,reservedNoticeCharacters=220;
+  const lines=[];
+  let reportCharacters=0,truncated=false;
+  const addLine=text=>{
+    const line=String(text??''),size=line.length+1;
+    if(reportCharacters+size>maxReportCharacters-reservedNoticeCharacters){truncated=true;return false;}
+    lines.push(line);reportCharacters+=size;return true;
+  };
+  const modelAConfig=networkDraftJSON({name:NET_A_NAME,layers:NET_A_LAYERS,settings:NET_A_SETTINGS});
+  const modelBConfig=networkDraftJSON({name:NET_B_NAME,layers:NET_B_LAYERS,settings:NET_B_SETTINGS});
+  const totalThinkingA=completedGames.reduce((sum,game)=>sum+(game.timeA||0),0);
+  const totalThinkingB=completedGames.reduce((sum,game)=>sum+(game.timeB||0),0);
+  const totalMovesA=completedGames.reduce((sum,game)=>sum+(game.movesA||0),0);
+  const totalMovesB=completedGames.reduce((sum,game)=>sum+(game.movesB||0),0);
+  addLine('INFORME COMPLETO DEL TORNEO');
+  addLine('Estado: '+(stopped?'detenido':'finalizado')+' · Rondas completadas: '+completed+' / '+rounds+' · Tiempo total: '+document.getElementById('tournamentElapsed').textContent);
+  addLine('Configuración global: '+savedGlobalSettings.rounds+' rondas · '+savedGlobalSettings.minutes+' min por jugador y partida · '+savedGlobalSettings.memoryMiB+' MiB estimados por red · sin incremento.');
+  addLine('Criterio del torneo: los puntos oficiales de ajedrez determinan el ganador; la eficiencia solo desempata. El puntaje experimental ponderado es informativo.');
+  addLine('Pesos del puntaje experimental: ajedrez '+SCORE_CHESS_WEIGHT+' · eficiencia '+SCORE_EFFICIENCY_WEIGHT+' · referencia de entrenamiento '+TRAINING_REFERENCE_SECONDS_PER_ROUND+' s/ronda.');
+  addLine('');
+  addLine('CONFIGURACIÓN JSON DE MODEL A');
+  addLine(JSON.stringify(modelAConfig,null,2));
+  addLine('');
+  addLine('CONFIGURACIÓN JSON DE MODEL B');
+  addLine(JSON.stringify(modelBConfig,null,2));
+  addLine('');
+  addLine('RESULTADOS ACUMULADOS');
+  addLine(playerName(true)+' · G '+stats.A.g+' · E '+stats.A.e+' · P '+stats.A.p+' · puntos de ajedrez '+stats.A.pts.toFixed(1)+' · eficiencia '+a.efficiency.toFixed(2)+'/100 · puntaje experimental '+a.total.toFixed(2)+'/100 · entrenamiento '+formatDuration(stats.A.trainingSec)+' · pensamiento '+formatDuration(totalThinkingA)+' en '+totalMovesA+' jugadas.');
+  addLine(playerName(false)+' · G '+stats.B.g+' · E '+stats.B.e+' · P '+stats.B.p+' · puntos de ajedrez '+stats.B.pts.toFixed(1)+' · eficiencia '+b.efficiency.toFixed(2)+'/100 · puntaje experimental '+b.total.toFixed(2)+'/100 · entrenamiento '+formatDuration(stats.B.trainingSec)+' · pensamiento '+formatDuration(totalThinkingB)+' en '+totalMovesB+' jugadas.');
+  addLine('Resultado del torneo: '+winner+' · '+stats.A.pts.toFixed(1)+'–'+stats.B.pts.toFixed(1)+(stats.A.pts===stats.B.pts?' · eficiencia A '+a.efficiency.toFixed(2)+' / B '+b.efficiency.toFixed(2):'')+'.');
+  addLine('');
+  addLine('RESULTADOS POR RONDA');
   for(const game of completedGames){
     const white=game.aWhite?playerName(true):playerName(false),black=game.aWhite?playerName(false):playerName(true);
+    const gameMoves=game.moves||[];
     const resultText=game.aborted?'SIN RESULTADO (interrumpida)':game.result==='draw'?'TABLAS':game.result==='w'?'1–0':'0–1';
-    addLog('<hr><b>PARTIDA '+game.round+' · '+escapeHtml(resultText)+'</b>');
-    addLogText('Blancas: '+white+' · Negras: '+black+' · Jugadas: '+(game.moves?.length||0)+' · Final: '+(game.reason||game.msg||'sin detalle'));
-    addLogText('Tiempo de pensamiento: '+playerName(true)+' '+formatDuration(game.timeA||0)+' · '+playerName(false)+' '+formatDuration(game.timeB||0));
-    if(game.moves?.length){
-      addLogText('Secuencia SAN: '+formatSanSequence(game.moves));
-      addLogText('Detalle de movimientos (SAN | UCI | competidor | tiempo de cálculo | eventos):');
-      for(const move of game.moves){
-        const number=move.color==='w'?move.moveNumber+'.':'   '+move.moveNumber+'...';
-        const events=move.events?.length?move.events.join(', '):'sin evento especial';
-        addLogText('  '+number+' '+move.san+' | '+move.uci+' | '+move.player+' | '+(move.seconds||0).toFixed(4)+' s | '+events);
-      }
-    }else addLogText('No hubo movimientos registrados.');
+    const gameWinner=game.aborted?'sin resultado':game.result==='draw'?'empate':((game.result==='w')===game.aWhite?playerName(true):playerName(false));
+    if(!addLine('Ronda '+game.round+' · '+resultText+' · ganador: '+gameWinner+' · blancas: '+white+' · negras: '+black+' · jugadas: '+gameMoves.length+' · motivo: '+(game.reason||game.msg||'sin detalle')))break;
+    if(!addLine('Pensamiento: A '+formatDuration(game.timeA||0)+' ('+(game.movesA||0)+' jugadas) · B '+formatDuration(game.timeB||0)+' ('+(game.movesB||0)+' jugadas).'))break;
     if(game.training){
-      addLogText('Aprendizaje posterior: A '+formatDuration(game.training.A.seconds)+' · '+game.training.A.examples+' posiciones · error '+game.training.A.loss.toFixed(5)+'; B '+formatDuration(game.training.B.seconds)+' · '+game.training.B.examples+' posiciones · error '+game.training.B.loss.toFixed(5)+'.');
-      addLogText('Validación material: A '+game.validationA.toFixed(5)+' · B '+game.validationB.toFixed(5)+'.');
+      if(!addLine('Entrenamiento: A '+formatDuration(game.training.A.seconds)+' · '+game.training.A.examples+' posiciones · error '+game.training.A.loss.toFixed(5)+'; B '+formatDuration(game.training.B.seconds)+' · '+game.training.B.examples+' posiciones · error '+game.training.B.loss.toFixed(5)+'.'))break;
+      if(!addLine('Validación material: A '+game.validationA.toFixed(5)+' · B '+game.validationB.toFixed(5)+'.'))break;
     }
+    if(gameMoves.length){
+      const displayedMoves=gameMoves.slice(0,250);
+      const san= formatSanSequence(displayedMoves);
+      if(!addLine('Secuencia SAN'+(displayedMoves.length<gameMoves.length?' (primeras 250 jugadas; secuencia recortada)':'')+': '+san))break;
+    }else if(!addLine('Sin jugadas registradas.'))break;
+    if(!addLine(''))break;
   }
-  addLog('<hr><b>ESTADÍSTICAS ACUMULADAS</b>');
-  for(const [key,name,score] of [['A',playerName(true),a],['B',playerName(false),b]]){
-    const s=stats[key],m=aggregateGameMetrics(completedGames,key);
-    addLogText(name+' · G '+s.g+' · E '+s.e+' · P '+s.p+' · Puntos ajedrez '+s.pts.toFixed(1)+' · Eficiencia '+score.efficiency.toFixed(2)+'/100 · Puntaje experimental '+score.total.toFixed(2)+'/100');
-    addLogText('  Pensamiento total '+formatDuration(m.thinkingSec)+' · promedio '+m.meanThinking.toFixed(4)+' s/jugada · jugadas '+m.moves+' · capturas '+m.captures+' · capturas al paso '+m.enPassant+' · enroques '+m.castles+' · coronaciones '+m.promotions+' · jaques '+m.checks+' · mates '+m.mates+'.');
-    addLogText('  Entrenamiento total '+formatDuration(s.trainingSec)+' · error última ronda '+(latestLoss[key]||0).toFixed(5)+' · error validación '+(latestValidation[key]||0).toFixed(5)+'.');
+  if(truncated)lines.push('[Informe recortado al límite de seguridad de '+maxReportCharacters+' caracteres para evitar bloquear la página. Las configuraciones y resultados acumulados se incluyen al principio.]');
+  return lines.join('\n');
+}
+function openTournamentReport(){
+  if(!tournamentReportContext)return;
+  const {rounds,stopped}=tournamentReportContext;
+  const report=document.getElementById('tournamentReportText');
+  const t=window.NNT_I18N?window.NNT_I18N.t:(key=>key);
+  try{
+    report.textContent=buildTournamentFinalReport(rounds,stopped);
+  }catch(error){
+    console.error('Failed to generate tournament report',error);
+    report.textContent=t('t_report_generation_failed')+': '+(error&&error.message?error.message:String(error));
   }
-  addLog('<b>Resultado del torneo (ajedrez primero; eficiencia desempata):</b> '+escapeHtml(winner)+' · '+stats.A.pts.toFixed(1)+' – '+stats.B.pts.toFixed(1)+(stats.A.pts===stats.B.pts?' · Eficiencia A='+a.efficiency.toFixed(2)+' / B='+b.efficiency.toFixed(2):'')+'.');
-  addLog('<b>Puntaje experimental ponderado (informativo):</b> '+a.total.toFixed(2)+' – '+b.total.toFixed(2)+'.');
+  document.getElementById('tournamentReportCopyStatus').textContent='';
+  showModal('tournamentReportModal');
+}
+async function copyTournamentReport(){
+  const report=document.getElementById('tournamentReportText');
+  const status=document.getElementById('tournamentReportCopyStatus');
+  const t=window.NNT_I18N?window.NNT_I18N.t:(key=>key);
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(report.textContent);
+    }else{
+      const range=document.createRange();
+      range.selectNodeContents(report);
+      const selection=window.getSelection();
+      if(!selection)throw new Error('selection_unavailable');
+      selection.removeAllRanges();selection.addRange(range);
+      if(!document.execCommand||!document.execCommand('copy'))throw new Error('clipboard_unavailable');
+    }
+    status.textContent=t('t_report_copied');
+  }catch(error){
+    const range=document.createRange();
+    range.selectNodeContents(report);
+    const selection=window.getSelection();
+    if(selection){selection.removeAllRanges();selection.addRange(range);}
+    status.textContent=t('t_report_copy_failed');
+  }
 }
 
 
@@ -989,9 +1047,10 @@ function moveEvents(move,captured,check,mate){
 }
 function formatSanSequence(moves){
   const out=[];
+  const whiteMoveNumbers=new Set(moves.filter(move=>move.color==='w').map(move=>move.moveNumber));
   for(const move of moves){
     if(move.color==='w')out.push(move.moveNumber+'. '+move.san);
-    else if(out.length&&moves.some(prev=>prev.color==='w'&&prev.moveNumber===move.moveNumber))out[out.length-1]+=' '+move.san;
+    else if(out.length&&whiteMoveNumbers.has(move.moveNumber))out[out.length-1]+=' '+move.san;
     else out.push(move.moveNumber+'... '+move.san);
   }
   return out.join(' ');
@@ -1311,7 +1370,7 @@ async function startTournament(){
     setArchitectureCellText('A',dimsA[0]+' '+inputsWord+' → '+dimsA.slice(1).join('→')+' · '+formatParams(pA)+' · '+NET_A_SETTINGS.optimizer+' · ~'+memA.toFixed(1)+' MiB');
     setArchitectureCellText('B',dimsB[0]+' '+inputsWord+' → '+dimsB.slice(1).join('→')+' · '+formatParams(pB)+' · '+NET_B_SETTINGS.optimizer+' · ~'+memB.toFixed(1)+' MiB');
   }catch(err){document.getElementById('status').textContent='No se puede iniciar el torneo: '+err.message;document.getElementById('phase').textContent='Revisá la configuración';return;}
-  running=true;document.getElementById('start').disabled=true;document.getElementById('stop').disabled=false;setConfigurationControlsDisabled(true);document.getElementById('log').innerHTML='';document.getElementById('status').textContent='';
+  running=true;document.getElementById('start').disabled=true;document.getElementById('stop').disabled=false;document.getElementById('viewTournamentReport').disabled=true;tournamentReportContext=null;document.getElementById('tournamentReportText').textContent='';document.getElementById('tournamentReportCopyStatus').textContent='';setConfigurationControlsDisabled(true);document.getElementById('log').innerHTML='';document.getElementById('status').textContent='';
   stats={A:{g:0,e:0,p:0,pts:0,trainingSec:0},B:{g:0,e:0,p:0,pts:0,trainingSec:0}};replay={A:[],B:[]};history=[];completedGames=[];latestLoss={A:0,B:0};latestValidation={A:0,B:0};updateStatsUI(0);drawCurve();
   const rounds=Math.max(1,Number(savedGlobalSettings.rounds)||10);
   startTournamentTimer();
@@ -1326,6 +1385,7 @@ async function startTournament(){
   addLog(tr('log_val_mat')+' · A='+initialVA.toFixed(4)+' · B='+initialVB.toFixed(4));
 
   const firstAWhite=Math.random()<0.5;
+  let stopReason='';
   for(let round=1;round<=rounds&&running;round++){
     const aWhite=(round%2===1)?firstAWhite:!firstAWhite;currentAIsWhite=aWhite;updateRoundLabels();
     document.getElementById('phase').textContent=tr('log_round')+' '+round+' '+tr('log_of')+' '+rounds+' · '+(aWhite?playerName(true):playerName(false))+' '+tr('log_has_white');
@@ -1333,12 +1393,19 @@ async function startTournament(){
     addLog('<b>'+tr('log_round')+' '+round+'</b> — '+tr('js_white')+': '+(aWhite?'<span class="tagA">'+escapeHtml(playerName(true))+'</span>':'<span class="tagB">'+escapeHtml(playerName(false))+'</span>')+' · '+tr('js_black')+': '+(aWhite?'<span class="tagB">'+escapeHtml(playerName(false))+'</span>':'<span class="tagA">'+escapeHtml(playerName(true))+'</span>'));
     const res=await playGame(aWhite?netA:netB,aWhite?netB:netA,aWhite,{});
     if(res.aborted||!running){
-      completedGames.push({round,aWhite,result:null,aborted:true,msg:res.msg,reason:res.msg,moves:res.moves||[],timeA:res.timeA||0,timeB:res.timeB||0});
+      stopReason=res.msg;
+      completedGames.push({round,aWhite,result:null,aborted:true,msg:res.msg,reason:res.msg,moves:res.moves||[],movesA:res.movesA||0,movesB:res.movesB||0,timeA:res.timeA||0,timeB:res.timeB||0});
+      document.getElementById('status').textContent=tr('log_stopped')+' · '+res.msg;
       addLog('  <b>'+tr('log_stopped')+'</b> · '+res.msg+' · '+(res.moves?.length||0)+' '+tr('log_moves'));
       break;
     }
     const winner=res.result,aWon=(winner==='w'&&aWhite)||(winner==='b'&&!aWhite),bWon=(winner==='w'&&!aWhite)||(winner==='b'&&aWhite);
     if(aWon){stats.A.g++;stats.A.pts+=1;stats.B.p++;}else if(bWon){stats.B.g++;stats.B.pts+=1;stats.A.p++;}else{stats.A.e++;stats.B.e++;stats.A.pts+=.5;stats.B.pts+=.5;}
+    const roundOutcome=winner==='draw'?tr('log_draw'):(aWon?playerName(true):playerName(false))+' · '+(winner==='w'?tr('js_white'):tr('js_black'));
+    const roundResultText=tr('log_round')+' '+round+' · '+roundOutcome+' · '+res.msg+' · '+tr('log_chess_score')+' A '+stats.A.pts.toFixed(1)+'–B '+stats.B.pts.toFixed(1);
+    document.getElementById('status').textContent=roundResultText;
+    addLog('  <b>'+escapeHtml(roundOutcome)+'</b> · '+escapeHtml(res.msg)+' · '+tr('log_chess_score')+' A '+stats.A.pts.toFixed(1)+'–B '+stats.B.pts.toFixed(1));
+    await sleep(0);
     const outcomeA=outcomeForA(winner,aWhite),outcomeB=-outcomeA;
     document.getElementById('phase').textContent=tr('log_post_train')+' '+round;
     document.getElementById('status').textContent=tr('log_updating');
@@ -1350,13 +1417,13 @@ async function startTournament(){
     const movesA=res.movesA,movesB=res.movesB;
     const meanThinkA=movesA?thinkA/movesA:0,meanThinkB=movesB?thinkB/movesB:0;
     recordCompletedRound(round,learnedA.loss,learnedB.loss,learnedA.seconds,learnedB.seconds,vA,vB,meanThinkA,meanThinkB);
-    completedGames.push({round,aWhite,result:winner,aborted:false,msg:res.msg,reason:res.msg,moves:res.moves||[],plies:res.plies,timeA:res.timeA,timeB:res.timeB,training:{A:learnedA,B:learnedB},validationA:vA,validationB:vB});
+    completedGames.push({round,aWhite,result:winner,aborted:false,msg:res.msg,reason:res.msg,moves:res.moves||[],movesA,movesB,plies:res.plies,timeA:res.timeA,timeB:res.timeB,training:{A:learnedA,B:learnedB},validationA:vA,validationB:vB});
     const scoreA=paramScore(stats.A.pts,round,stats.A.trainingSec),scoreB=paramScore(stats.B.pts,round,stats.B.trainingSec);
     updateStatsUI(round);
     addLog('  '+(winner==='w'?tr('log_white_won'):winner==='b'?tr('log_black_won'):tr('log_draw'))+' · '+res.plies+' '+tr('log_moves')+' · '+tr('log_think')+' A='+thinkA.toFixed(2)+' s / B='+thinkB.toFixed(2)+' s');
     addLog('  '+tr('log_train')+' A='+learnedA.seconds.toFixed(3)+' s ('+learnedA.examples+' '+tr('log_positions')+', '+replay.A.length+' '+tr('log_pos_in_mem')+') · B='+learnedB.seconds.toFixed(3)+' s ('+learnedB.examples+' '+tr('log_positions')+', '+replay.B.length+' '+tr('log_pos_in_mem')+')');
     addLog('  '+tr('log_train_err')+' A='+learnedA.loss.toFixed(4)+' · B='+learnedB.loss.toFixed(4)+' · '+tr('log_val_mat')+' A='+vA.toFixed(4)+' · B='+vB.toFixed(4));
-    addLog('  '+tr('log_chess_score')+' '+stats.A.pts.toFixed(1)+'–'+stats.B.pts.toFixed(1)+' · '+tr('log_exp_score')+' A='+scoreA.total.toFixed(2)+' · B='+scoreB.total.toFixed(2)+' · '+res.msg);
+    addLog('  '+tr('log_exp_score')+' A='+scoreA.total.toFixed(2)+' · B='+scoreB.total.toFixed(2));
     document.getElementById('status').textContent=tr('log_round')+' '+round+' '+tr('log_round_done')+'. A: '+scoreA.total.toFixed(2)+' · B: '+scoreB.total.toFixed(2);
     await sleep(250);
   }
@@ -1371,15 +1438,18 @@ async function startTournament(){
     document.getElementById('status').textContent=tr('log_winner_exp')+': '+winner+' · '+stats.A.pts.toFixed(1)+' – '+stats.B.pts.toFixed(1)+(stats.A.pts===stats.B.pts?' · '+tr('t_th_eff')+': '+a.efficiency.toFixed(2)+' – '+b.efficiency.toFixed(2):'')+' · '+tr('log_exp_score')+': '+a.total.toFixed(2)+' – '+b.total.toFixed(2)+'.';
   }else{
     document.getElementById('phase').textContent=tr('log_stopped');
-    document.getElementById('status').textContent=tr('log_stopped');
+    document.getElementById('status').textContent=tr('log_stopped')+(stopReason?' · '+stopReason:'');
   }
+  const stopped=!running;
   running=false;stopClock();stopTournamentTimer();document.getElementById('start').disabled=false;document.getElementById('stop').disabled=true;setConfigurationControlsDisabled(false);
-  renderTournamentFinalReport(rounds,history.length<rounds);
+  renderTournamentFinalReport(rounds,stopped);
 }
 
 /* ===================== EVENTOS E INICIALIZACIÓN ===================== */
 document.getElementById('start').addEventListener('click',startTournament);
 document.getElementById('stop').addEventListener('click',()=>{running=false;stopClock();document.getElementById('phase').textContent='Deteniendo torneo…';document.getElementById('status').textContent='Se detendrá al terminar la operación actual.';});
+document.getElementById('viewTournamentReport').addEventListener('click',openTournamentReport);
+document.getElementById('copyTournamentReport').addEventListener('click',copyTournamentReport);
 document.getElementById('chartMetric').addEventListener('change',drawCurve);
 setupModalEvents();
 initBoard();drawBoard();resetClocks();resetTournamentTimer();updateCompetitorNames();updateRoundLabels();updateStatusText();updateNetworkDescriptions();renderGlobalMemorySummary();updateGlobalConfigSummary();

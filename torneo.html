@@ -42,7 +42,10 @@
   </div>
   <div class="right">
     <h2 id="phase" data-i18n="t_phase_ready">Listo. Configurá y tocá "Iniciar torneo".</h2>
-    <div id="status"></div>
+    <div class="statusRow">
+      <div id="status" aria-live="polite"></div>
+      <button id="viewTournamentReport" class="reportButton sec" type="button" disabled data-i18n="t_report_button">Ver informe</button>
+    </div>
     <div class="scoreWrap">
       <table>
         <thead><tr><th data-i18n="t_th_comp">Competidor</th><th data-i18n="t_th_arch">Arquitectura / parámetros</th><th data-i18n="t_th_g">G</th><th data-i18n="t_th_e">E</th><th data-i18n="t_th_p">P</th><th data-i18n="t_th_pts">Pts</th><th data-i18n="t_th_train">Entrenamiento</th><th data-i18n="t_th_eff">Eficiencia</th><th data-i18n="t_th_score">Puntaje experimental</th></tr></thead>
@@ -77,6 +80,18 @@
     <div class="poweredBy">Powered by JohnConnor</div>
   </div>
 </main>
+
+<div class="modalBackdrop" id="tournamentReportModal" hidden>
+  <section class="modal reportModal" role="dialog" aria-modal="true" aria-labelledby="tournamentReportTitle">
+    <div class="modalHeader"><h2 id="tournamentReportTitle" data-i18n="t_report_title">Informe completo del torneo</h2><button class="modalClose" type="button" data-close-modal="tournamentReportModal" aria-label="Cerrar">×</button></div>
+    <blockquote class="reportQuote"><pre id="tournamentReportText" class="reportText"></pre></blockquote>
+    <div id="tournamentReportCopyStatus" class="jsonStatus" aria-live="polite"></div>
+    <div class="modalActions">
+      <button type="button" class="sec" data-close-modal="tournamentReportModal" data-i18n="t_report_close">Cerrar</button>
+      <button type="button" id="copyTournamentReport" data-i18n="t_report_copy">Copiar informe</button>
+    </div>
+  </section>
+</div>
 
 <div class="modalBackdrop" id="helpModal" hidden>
   <section class="modal helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
