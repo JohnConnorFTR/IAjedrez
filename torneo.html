@@ -15,8 +15,8 @@
   <div class="headerSpacer"></div>
   <div id="globalConfigSummary" class="globalConfigSummary" aria-live="polite">10 rondas · 60 min/jugador · 250 MiB por red</div>
   <div class="headerActions">
-    <button id="openHelpModal" class="iconButton" type="button" title="Guía y tutorial del proyecto" aria-label="Abrir guía y tutorial"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button>
-    <button id="openGlobalSettings" class="iconButton" type="button" title="Configuración global" aria-label="Abrir configuración global">⚙</button>
+    <button id="openHelpModal" class="iconButton" type="button" data-i18n-title="t_title_help" title="Guía y tutorial del proyecto" aria-label="Abrir guía y tutorial"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button>
+    <button id="openGlobalSettings" class="iconButton" type="button" data-i18n-title="t_title_global" title="Configuración global" aria-label="Abrir configuración global">⚙</button>
     <select id="langSelect" aria-label="Language" style="height:28px;padding:0 6px;border-radius:7px;border:1px solid #3d475c;background:#212735;color:#cbd5e1;font-size:11.5px;font-weight:600;cursor:pointer;"></select>
   </div>
 </header>
@@ -139,10 +139,10 @@
     <details class="advancedSettings">
       <summary data-i18n="t_adv">Ajustes avanzados</summary>
       <div class="modalGrid">
-        <label class="field" title="Qué es: importancia de los puntos obtenidos en las partidas (victorias y empates) dentro del Puntaje final.&#10;Cómo afecta: con 0.85, el 85% de la nota depende de ganar o empatar.&#10;• Si lo subís (ej. 1.0): solo importa quién juega mejor.&#10;• Si lo bajás (ej. 0.5): ganar pesa menos frente a entrenar rápido."><span data-i18n="t_adv_chess">Peso rendimiento ajedrez</span><input id="advChessWeight" type="number" min="0" max="1" step="0.05" value="0.85"></label>
-        <label class="field" title="Qué es: importancia de qué tan rápido entrena la red entre rondas dentro del Puntaje final.&#10;Cómo afecta: con 0.15, el 15% de la nota premia el entrenamiento veloz.&#10;• Si lo subís (ej. 0.4): una red rápida puede superar a otra que gana más pero tarda mucho.&#10;• Si lo ponés en 0: el tiempo de entrenamiento no afecta el puntaje."><span data-i18n="t_adv_eff">Peso eficiencia entrenamiento</span><input id="advEffWeight" type="number" min="0" max="1" step="0.05" value="0.15"></label>
-        <label class="field" title="Qué es: tiempo medio por ronda (en segundos) que equivale a 50/100 puntos de Eficiencia.&#10;Cómo afecta: si la red tarda este tiempo en entrenar, obtiene 50 en Eficiencia.&#10;• Si lo subís (ej. 120 s): sos más tolerante con redes lentas.&#10;• Si lo bajás (ej. 10 s): exigís entrenamientos mucho más rápidos para puntuar bien."><span data-i18n="t_adv_ref">Referencia entrenamiento (s/ronda)</span><input id="advTrainRef" type="number" min="1" max="3600" step="1" value="60"></label>
-        <label class="field" title="Qué es: cantidad de tableros de prueba evaluados tras cada ronda para medir el error de validación material.&#10;Cómo afecta: solo mide precisión; no cambia cómo juega ni entrena la red.&#10;• Si lo subís (ej. 32): la métrica es más estable, pero tarda un poco más.&#10;• Si lo bajás (ej. 4): es más rápido, pero el valor varía más entre rondas."><span data-i18n="t_adv_val">Posiciones de validación</span><input id="advValPos" type="number" min="1" max="128" step="1" value="8"></label>
+        <label class="field" data-i18n-title="t_title_adv_chess" title="Qué es: importancia de los puntos obtenidos en las partidas (victorias y empates) dentro del Puntaje final."><span data-i18n="t_adv_chess">Peso rendimiento ajedrez</span><input id="advChessWeight" type="number" min="0" max="1" step="0.05" value="0.85"></label>
+        <label class="field" data-i18n-title="t_title_adv_eff" title="Qué es: importancia de qué tan rápido entrena la red entre rondas dentro del Puntaje final."><span data-i18n="t_adv_eff">Peso eficiencia entrenamiento</span><input id="advEffWeight" type="number" min="0" max="1" step="0.05" value="0.15"></label>
+        <label class="field" data-i18n-title="t_title_adv_ref" title="Qué es: tiempo medio por ronda (en segundos) que equivale a 50/100 puntos de Eficiencia."><span data-i18n="t_adv_ref">Referencia entrenamiento (s/ronda)</span><input id="advTrainRef" type="number" min="1" max="3600" step="1" value="60"></label>
+        <label class="field" data-i18n-title="t_title_adv_val" title="Qué es: cantidad de tableros de prueba evaluados tras cada ronda para medir el error de validación material."><span data-i18n="t_adv_val">Posiciones de validación</span><input id="advValPos" type="number" min="1" max="128" step="1" value="8"></label>
       </div>
     </details>
     <div class="modalSummary" id="globalMemorySummary">Calculando consumo estimado de ambas redes…</div>
@@ -265,8 +265,8 @@
       </div>
       <div class="jsonStatus" data-json-status aria-live="polite"></div>
     </div>
-    <div id="networkASummary" class="modalSummary" title="Resumen estimado de arquitectura, cantidad de parámetros y memoria utilizada. Es una estimación; el consumo real también depende del navegador y de la memoria temporal."></div>
-    <div id="networkAValidation" class="inlineValidation" aria-live="polite" title="Mensajes de validación que indican qué valor corregir o por qué la arquitectura excede el presupuesto de memoria."></div>
+    <div id="networkASummary" class="modalSummary" data-i18n-title="t_title_net_sum" title="Resumen estimado de arquitectura, cantidad de parámetros y memoria utilizada. Es una estimación; el consumo real también depende del navegador y de la memoria temporal."></div>
+    <div id="networkAValidation" class="inlineValidation" aria-live="polite" data-i18n-title="t_title_net_val" title="Mensajes de validación que indican qué valor corregir o por qué la arquitectura excede el presupuesto de memoria."></div>
     </div><!-- /.modalBody -->
     <div class="modalActions"><button type="button" class="sec" data-close-modal="networkAModal" data-i18n="t_cancel">Cancelar</button><button type="button" id="saveNetworkA" data-i18n="t_net_save">Guardar participante</button></div>
   </section>
@@ -387,8 +387,8 @@
       </div>
       <div class="jsonStatus" data-json-status aria-live="polite"></div>
     </div>
-    <div id="networkBSummary" class="modalSummary" title="Resumen estimado de arquitectura, cantidad de parámetros y memoria utilizada. Es una estimación; el consumo real también depende del navegador y de la memoria temporal."></div>
-    <div id="networkBValidation" class="inlineValidation" aria-live="polite" title="Mensajes de validación que indican qué valor corregir o por qué la arquitectura excede el presupuesto de memoria."></div>
+    <div id="networkBSummary" class="modalSummary" data-i18n-title="t_title_net_sum" title="Resumen estimado de arquitectura, cantidad de parámetros y memoria utilizada. Es una estimación; el consumo real también depende del navegador y de la memoria temporal."></div>
+    <div id="networkBValidation" class="inlineValidation" aria-live="polite" data-i18n-title="t_title_net_val" title="Mensajes de validación que indican qué valor corregir o por qué la arquitectura excede el presupuesto de memoria."></div>
     </div><!-- /.modalBody -->
     <div class="modalActions"><button type="button" class="sec" data-close-modal="networkBModal" data-i18n="t_cancel">Cancelar</button><button type="button" id="saveNetworkB" data-i18n="t_net_save">Guardar participante</button></div>
   </section>

@@ -121,6 +121,17 @@
       t_guide_req: 'Por qué es obligatorio',
       t_guide_depth: 'Cómo afectan la profundidad y la anchura',
       t_guide_json: 'Qué contiene el JSON y cómo aplicarlo',
+      t_opt_sgd_info: 'SGD (sin matrices adicionales)',
+      t_opt_mom_info: 'Momentum (1 estado adicional por parámetro)',
+      t_opt_adam_info: 'Adam (2 estados adicionales por parámetro)',
+      t_title_help: 'Guía y tutorial del proyecto',
+      t_title_global: 'Configuración global',
+      t_title_net_sum: 'Resumen estimado de arquitectura, cantidad de parámetros y memoria utilizada.',
+      t_title_net_val: 'Mensajes de validación que indican qué valor corregir o por qué excede la memoria.',
+      t_title_adv_chess: 'Importancia de los puntos de ajedrez (0 a 1) en el puntaje final.',
+      t_title_adv_eff: 'Importancia de la eficiencia de entrenamiento (0 a 1) en el puntaje final.',
+      t_title_adv_ref: 'Segundos por ronda que equivalen a 50/100 de eficiencia.',
+      t_title_adv_val: 'Cantidad de tableros de prueba evaluados tras cada ronda.',
       t_cancel: 'Cancelar',
       t_save_global: 'Guardar configuración',
       t_help_title: 'Guía del Torneo de Redes Neuronales',
@@ -137,6 +148,8 @@
       js_inputs: 'entradas',
       js_waiting_round: 'Esperando la primera ronda completada',
       js_round_completed: 'Ronda completada',
+      js_last_round: 'Última ronda',
+      js_rounds_done: 'Rondas completadas',
       // Guia
       g_title: 'Guía Técnica Avanzada',
       g_lead: 'Referencia completa sobre cómo funcionan las redes neuronales en este laboratorio, qué hace cada parámetro y cuáles son sus ventajas y desventajas frente a otras configuraciones.',
@@ -292,6 +305,17 @@
       t_guide_req: 'Why it is required',
       t_guide_depth: 'How depth and width affect the network',
       t_guide_json: 'What the JSON contains and how to apply it',
+      t_opt_sgd_info: 'SGD (no extra state matrices)',
+      t_opt_mom_info: 'Momentum (1 extra state per parameter)',
+      t_opt_adam_info: 'Adam (2 extra states per parameter)',
+      t_title_help: 'Project guide and tutorial',
+      t_title_global: 'Global settings',
+      t_title_net_sum: 'Estimated summary of architecture, parameter count, and memory usage.',
+      t_title_net_val: 'Validation messages showing what to fix or why memory exceeds budget.',
+      t_title_adv_chess: 'Weight of chess points (0 to 1) in the final score.',
+      t_title_adv_eff: 'Weight of training efficiency (0 to 1) in the final score.',
+      t_title_adv_ref: 'Seconds per round equal to 50/100 efficiency.',
+      t_title_adv_val: 'Number of test boards evaluated after each round.',
       t_cancel: 'Cancel',
       t_save_global: 'Save settings',
       t_help_title: 'Neural Network Tournament Guide',
@@ -307,6 +331,8 @@
       js_inputs: 'inputs',
       js_waiting_round: 'Waiting for the first completed round',
       js_round_completed: 'Completed round',
+      js_last_round: 'Last round',
+      js_rounds_done: 'Completed rounds',
       g_title: 'Advanced Technical Guide',
       g_lead: 'Complete reference on how neural networks work in this lab, what each parameter does, and its pros and cons compared to other configurations.',
       g_s1_h: '1. How a neural network learns in this game',
@@ -461,6 +487,17 @@
       t_guide_req: '为什么是必选项',
       t_guide_depth: '深度与宽度如何影响网络',
       t_guide_json: 'JSON 包含内容及应用方式',
+      t_opt_sgd_info: 'SGD（无额外状态矩阵）',
+      t_opt_mom_info: 'Momentum（每个参数 1 个额外状态）',
+      t_opt_adam_info: 'Adam（每个参数 2 个额外状态）',
+      t_title_help: '项目指南与教程',
+      t_title_global: '全局设置',
+      t_title_net_sum: '架构、参数量与内存占用的预估摘要。',
+      t_title_net_val: '验证提示：说明需要修正的值或超出内存的原因。',
+      t_title_adv_chess: '国际象棋得分在总分中的权重（0 到 1）。',
+      t_title_adv_eff: '训练效率在总分中的权重（0 到 1）。',
+      t_title_adv_ref: '相当于 50/100 效率的每轮参考秒数。',
+      t_title_adv_val: '每轮结束后评估的测试棋盘数量。',
       t_cancel: '取消',
       t_save_global: '保存设置',
       t_help_title: '神经网络锦标赛指南',
@@ -476,6 +513,8 @@
       js_inputs: '输入',
       js_waiting_round: '等待第一轮完成',
       js_round_completed: '已完成轮次',
+      js_last_round: '上一轮',
+      js_rounds_done: '已完成轮数',
       g_title: '高级技术指南',
       g_lead: '详细介绍本实验室中神经网络的工作原理、每个参数的作用以及不同配置之间的优缺点对比。',
       g_s1_h: '1. 神经网络如何在本游戏中学习',
@@ -630,6 +669,17 @@
       t_guide_req: 'Почему это обязательно',
       t_guide_depth: 'Как влияют глубина и ширина',
       t_guide_json: 'Что внутри JSON и как применить',
+      t_opt_sgd_info: 'SGD (без доп. матриц состояния)',
+      t_opt_mom_info: 'Momentum (1 доп. буфер на параметр)',
+      t_opt_adam_info: 'Adam (2 доп. буфера на параметр)',
+      t_title_help: 'Руководство и обучение по проекту',
+      t_title_global: 'Глобальные настройки',
+      t_title_net_sum: 'Оценка архитектуры, числа параметров и расхода памяти.',
+      t_title_net_val: 'Сообщения проверки: что исправить или почему превышен бюджет ОЗУ.',
+      t_title_adv_chess: 'Вес шахматного результата (от 0 до 1) в итоговом рейтинге.',
+      t_title_adv_eff: 'Вес эффективности обучения (от 0 до 1) в итоговом рейтинге.',
+      t_title_adv_ref: 'Секунд за раунд, соответствующих 50/100 эффективности.',
+      t_title_adv_val: 'Число тестовых позиций после каждого раунда.',
       t_cancel: 'Отмена',
       t_save_global: 'Сохранить настройки',
       t_help_title: 'Руководство по турниру нейросетей',
@@ -645,6 +695,8 @@
       js_inputs: 'входов',
       js_waiting_round: 'Ожидание завершения первого раунда',
       js_round_completed: 'Завершённый раунд',
+      js_last_round: 'Последний раунд',
+      js_rounds_done: 'Завершено раундов',
       g_title: 'Подробное техническое руководство',
       g_lead: 'Полный справочник о том, как работают нейросети в этой лаборатории, за что отвечает каждый параметр и каковы его плюсы и минусы.',
       g_s1_h: '1. Как нейросеть учится в этой игре',
@@ -799,6 +851,17 @@
       t_guide_req: 'Warum es erforderlich ist',
       t_guide_depth: 'Wie Tiefe und Breite wirken',
       t_guide_json: 'Was das JSON enthält und wie man es anwendet',
+      t_opt_sgd_info: 'SGD (keine extra Zustandsmatrizen)',
+      t_opt_mom_info: 'Momentum (1 extra Zustand pro Parameter)',
+      t_opt_adam_info: 'Adam (2 extra Zustände pro Parameter)',
+      t_title_help: 'Projekt-Leitfaden und Tutorial',
+      t_title_global: 'Globale Einstellungen',
+      t_title_net_sum: 'Geschätzte Übersicht zu Architektur, Parametern und Speicherverbrauch.',
+      t_title_net_val: 'Validierungshinweise zu Korrekturen oder Speicherüberschreitung.',
+      t_title_adv_chess: 'Gewicht der Schachpunkte (0 bis 1) in der Endpunktzahl.',
+      t_title_adv_eff: 'Gewicht der Trainingseffizienz (0 bis 1) in der Endpunktzahl.',
+      t_title_adv_ref: 'Sekunden pro Runde für 50/100 Effizienz.',
+      t_title_adv_val: 'Anzahl der Testbretter nach jeder Runde.',
       t_cancel: 'Abbrechen',
       t_save_global: 'Einstellungen speichern',
       t_help_title: 'Leitfaden zum Neuronalen-Netz-Turnier',
@@ -814,6 +877,8 @@
       js_inputs: 'Eingänge',
       js_waiting_round: 'Warte auf die erste abgeschlossene Runde',
       js_round_completed: 'Abgeschlossene Runde',
+      js_last_round: 'Letzte Runde',
+      js_rounds_done: 'Abgeschlossene Runden',
       g_title: 'Erweitertes Technisches Handbuch',
       g_lead: 'Vollständige Referenz zur Funktionsweise neuronaler Netze in diesem Labor, zur Wirkung jedes Parameters sowie zu Vor- und Nachteilen.',
       g_s1_h: '1. Wie ein neuronales Netz in diesem Spiel lernt',
@@ -881,6 +946,10 @@
       const key = el.getAttribute('data-i18n-html');
       if (map[key] !== undefined) el.innerHTML = map[key];
     });
+    document.querySelectorAll('[data-i18n-title]').forEach(el => {
+      const key = el.getAttribute('data-i18n-title');
+      if (map[key] !== undefined) el.title = map[key];
+    });
     const sel = document.getElementById('langSelect');
     if (sel && sel.value !== code) sel.value = code;
     window.dispatchEvent(new CustomEvent('nnt:langchange', { detail: code }));
@@ -904,6 +973,689 @@
     getLang,
     applyLang,
     t: (key) => (DICT[getLang()] && DICT[getLang()][key]) || DICT.es[key] || key
+  };
+
+  window.NNT_GUIDES = {
+    en: {
+      name: {
+        title: 'Visible name of the competitor. Does not change architecture, weights, learning, or playing strength.',
+        paragraphs: [
+          'Identifies this network in the table, clocks, chart, and reports. It is a label, not a neural parameter.',
+          'Changing it only changes the displayed text. It does not increase or reduce capacity, memory, speed, or accuracy.'
+        ]
+      },
+      optimizer: {
+        title: 'Algorithm that updates weights and biases during training.',
+        paragraphs: [
+          '<strong>SGD:</strong> applies the gradient directly. It is simple and uses less memory, though updates can be noisier and need more tuning.',
+          '<strong>SGD + Momentum:</strong> accumulates part of the previous gradient direction. It can speed up progress in consistent directions and smooth oscillations; it adds one state per parameter and can overshoot if momentum is excessive.',
+          '<strong>Adam:</strong> adapts update magnitude per parameter using averages of gradients and squared gradients. It is often practical early on and tolerates different scales; it requires two extra states per parameter, more memory, and more compute.',
+          'Changing the optimizer changes how the same weights are updated. It does not add layers or neurons. SGD uses 1 parameter memory block; Momentum uses 2; Adam uses 3.'
+        ]
+      },
+      activation: {
+        title: 'Non-linear function applied after each hidden layer.',
+        paragraphs: [
+          '<strong>ReLU:</strong> returns zero for negative inputs and keeps positive ones. It is fast and usually trains deep networks well; neurons stuck in the negative zone can stop learning.',
+          '<strong>Leaky ReLU:</strong> like ReLU, but lets a small slope pass for negative values. It reduces the risk of dead neurons; it introduces a fixed slope that may not suit all data.',
+          '<strong>Tanh:</strong> squashes activations between −1 and +1 and centers them around zero. It can produce bounded representations; when it saturates near −1 or +1, gradients become small and learning can slow down.',
+          'Changing it does not modify the parameter count, but it changes how the network represents relationships. In this engine the output remains a single tanh neuron.'
+        ]
+      },
+      initializer: {
+        title: 'Method that assigns initial random weight values when creating the network.',
+        paragraphs: [
+          '<strong>He:</strong> scales spread by the size of the previous layer and is designed especially for ReLU and Leaky ReLU. It helps keep activations at a reasonable scale in those networks.',
+          '<strong>Xavier:</strong> uses a more conservative scale and is usually a natural choice for activations like tanh. It can preserve scale better in roughly symmetric networks.',
+          'Initialization only acts when weights are created. Changing it does not change layers or parameters, but it changes the starting point of learning. It is not re-applied between rounds: the network keeps its weights during the tournament.'
+        ]
+      },
+      learningRate: {
+        title: 'Step size with which the optimizer modifies each weight and bias.',
+        paragraphs: [
+          'Increasing it produces larger changes and can speed up initial learning, but raises the risk of overshooting good solutions, oscillating, or diverging.',
+          'Lowering it produces smaller, more stable changes, but can make learning too slow or prevent enough progress in the available rounds.',
+          'It is not the number of updates: that is configured separately in "Updates per game". Compare values across different scales rather than assuming larger is better.'
+        ]
+      },
+      momentum: {
+        title: 'Momentum factor for SGD + Momentum; controls how much the accumulated direction of previous gradients influences updates.',
+        paragraphs: [
+          'Near zero it behaves more like SGD: it responds mainly to the current gradient and has less inertia.',
+          'Higher values smooth noise and can speed up sustained progress, but also retain more momentum and may overshoot a useful region or oscillate.',
+          'Only used when the optimizer is Momentum. It is not the same as learning rate: momentum accumulates direction; learning rate scales the final step size.'
+        ]
+      },
+      beta1: {
+        title: 'Adam β1: how much of the moving average of the gradient (first moment) is retained.',
+        paragraphs: [
+          'A higher value smooths variations more and gives more weight to history; it may respond more slowly to recent changes.',
+          'A lower value reacts more to the current gradient, though it can be noisier.',
+          'Only applies with Adam. It does not increase network capacity: it modifies optimizer adaptation.'
+        ]
+      },
+      beta2: {
+        title: 'Adam β2: how much of the moving average of squared gradients (second moment) is retained.',
+        paragraphs: [
+          'A high value produces a smoother, more persistent scale estimate, but takes longer to adapt to sudden changes.',
+          'A lower value adapts more quickly, though the estimated scale may vary more.',
+          'Only applies with Adam. Together with β1 it determines how Adam adapts steps for each parameter.'
+        ]
+      },
+      adamEpsilon: {
+        title: 'Small constant added to Adam denominator to avoid unstable divisions.',
+        paragraphs: [
+          'A slightly larger value provides numerical protection and reduces the effect of very small denominators, though if too large it can dampen Adam adaptation.',
+          'A smaller value preserves adaptation better when gradients are tiny, but offers less protection against numerical issues.',
+          'Only used with Adam. Should not be confused with exploration epsilon, which controls random moves.'
+        ]
+      },
+      trainSteps: {
+        title: 'Number of replay samples used to update the network after each game.',
+        paragraphs: [
+          'Increasing updates gives more opportunities to learn from recent and accumulated experiences, but consumes more training time and can overfit the available replay.',
+          'Reducing them speeds up the tournament and limits compute cost, though the network may take little advantage of the games it just played.',
+          'One update is one training step on a sampled experience; it is not equivalent to one move or a full epoch over the entire replay.'
+        ]
+      },
+      replayCapacity: {
+        title: 'Maximum number of experiences retained by this network replay buffer.',
+        paragraphs: [
+          'Increasing it keeps more positions from earlier games and improves the variety of available examples, but uses more memory and can retain old experiences that no longer represent the current policy.',
+          'Reducing it uses less memory and prioritizes recent experiences, but forgets the past sooner and can make learning oscillate between games.',
+          'When capacity is exceeded, the oldest experiences are discarded. Each competitor has its own replay buffer.'
+        ]
+      },
+      gamma: {
+        title: 'Discount factor γ: how much future reward weighs when building learning targets.',
+        paragraphs: [
+          'Near 1 preserves more influence from distant outcomes, which matters when a decision pays off many moves later; it can also propagate more uncertain targets.',
+          'Lower values prioritize nearby consequences and reduce the influence of distant outcomes, though they can lose information about long-term plans.',
+          'It is not the learning rate. γ modifies the target the network tries to predict; learning rate modifies how much weights change to approach that target.'
+        ]
+      },
+      lambda: {
+        title: 'TD λ: blends short-horizon learning targets with returns that propagate final-outcome information.',
+        paragraphs: [
+          'A lower λ gives more weight to one-step TD targets: it tends to be more local and less dependent on long returns, but credits distant outcomes worse.',
+          'A higher λ propagates more sequence information to earlier positions and can improve credit assignment, though it also transmits more outcome variability.',
+          'This implementation uses a simplified recursive blend of next values and accumulated return; it is neither a search engine nor a guarantee of stable learning.'
+        ]
+      },
+      epsilon: {
+        title: 'Probability of choosing a random legal move instead of evaluating all alternatives with the network.',
+        paragraphs: [
+          'Increasing it explores more different moves and reduces reliance on a still-immature neural evaluation, but causes more weak moves.',
+          'Reducing it makes the network follow its current evaluation more often; if that evaluation is still poor, it may repeat mistakes and explore little.',
+          'At 0 there is no random selection from this mechanism. At 1 all decisions are chosen randomly. A random move skips the costly candidate evaluation on that turn.'
+        ]
+      },
+      materialPrior: {
+        title: 'Weight of classic material evaluation combined with neural evaluation when scoring each move.',
+        paragraphs: [
+          'Increasing it makes the network value pawn and piece differences more. It can prevent absurd material sacrifices early on, but also make it greedy and ignore positional compensation.',
+          'Reducing it leaves more influence to the network learned evaluation. It can allow less materialistic plans, though if the network has not learned well yet, its evaluations may be unreliable.',
+          'It does not change piece values or train a separate function: it changes the blend used by the move selector.'
+        ]
+      },
+      mobility: {
+        title: 'Adds 256 mobility signals: maps of squares reachable by each side pieces and their relation to occupants.',
+        paragraphs: [
+          '<strong>When enabled</strong>, 256 inputs are added and the first dense matrix becomes larger. The network receives explicit activity and square-control signals that it does not have to infer solely from placement.',
+          '<strong>Advantage:</strong> can make evaluating space, activity, and restricted pieces easier. <strong>Disadvantage:</strong> increases parameters, memory, and evaluation time; moreover, these maps are an auxiliary representation and do not replace the exact list of legal moves.',
+          'Disabling it saves that cost, but the network must learn mobility patterns from piece planes alone.'
+        ]
+      },
+      ruleState: {
+        title: 'Adds 14 rule-context signals: check, castling rights, and en passant target.',
+        paragraphs: [
+          '<strong>When enabled</strong>, the network directly receives rule information that cannot always be deduced from the visible position, especially castling rights and the en passant square.',
+          '<strong>Advantage:</strong> reduces ambiguity and can help evaluate tactical positions or vanishing rights. <strong>Disadvantage:</strong> adds 14 inputs and a small cost to the first layer.',
+          'Disabling it saves those inputs, but the network loses explicit signals for part of the historical game state.'
+        ]
+      },
+      lastMove: {
+        title: 'Adds 128 signals marking the origin and destination squares of the last move.',
+        paragraphs: [
+          '<strong>When enabled</strong>, two 64-square planes are added: origin and destination of the previous move.',
+          '<strong>Advantage:</strong> provides recent context, useful for recognizing responses, newly created threats, or recapture patterns. <strong>Disadvantage:</strong> enlarges the first layer and may be redundant since part of that info is already reflected on the board.',
+          'Disabling it makes the network evaluate the current position without an explicit marker of the previous move.'
+        ]
+      },
+      fixedPieces: {
+        title: 'Mandatory 768 inputs represent 12 piece types/sides across 64 squares, from the perspective of the player to move. They cannot be removed because they form the basic board description.',
+        paragraphs: [
+          '<strong>It is the basis of observation:</strong> indicates which piece occupies each square and which side it belongs to. Without this block the MLP would have no board encoding to evaluate.',
+          'It cannot be reduced or disabled in this experiment. Mobility, game state, and last move options are added on top of these 768 inputs.'
+        ]
+      },
+      architecture: {
+        title: 'Each row is a hidden layer. Increasing neurons widens that layer; adding a row increases depth; removing a row reduces depth.',
+        paragraphs: [
+          '<strong>Depth:</strong> adding a row incorporates another transformation between layers; removing it makes the network shallower. More depth can represent more complex hierarchical relationships, but makes optimization harder and increases computation path.',
+          '<strong>Width:</strong> increasing neurons in a row widens that layer representation. It can capture more patterns, but dense layers connect every neuron to all neurons in the neighboring layer: cost grows roughly as previous neurons × new neurons.',
+          '<strong>Reducing:</strong> removing neurons or layers saves memory and speeds up each evaluation, though a network that is too small may fall short (underfitting). A network that is too large can be slow, exhaust the budget, and overfit the few available experiences.',
+          'The output of this laboratory is fixed: one tanh neuron producing an evaluation between −1 and +1. The hidden layers are what you design here.'
+        ]
+      },
+      json: {
+        title: 'Full JSON configuration: name, inputs, layers, activation, initializer, optimizer, and learning hyperparameters. Applying modifies the draft; saving competitor confirms the change.',
+        paragraphs: [
+          'JSON lets you import or share the entire editable configuration of this network. It does not contain trained weights, game history, or optimizer state.',
+          '<strong>Apply JSON</strong> loads values into the modal draft. <strong>Generate JSON</strong> dumps the visible configuration. <strong>Copy JSON</strong> copies it to the clipboard. After applying, you still need to click "Save competitor" to confirm.'
+        ]
+      }
+    },
+    zh: {
+      name: {
+        title: '参赛者显示名称。不改变架构、权重、学习或棋力。',
+        paragraphs: [
+          '用于在表格、计时器、图表和报告中标识此网络。它只是标签，不是神经参数。',
+          '更改它只会改变显示的文字，不会增加或减少容量、内存、速度或精度。'
+        ]
+      },
+      optimizer: {
+        title: '训练期间更新权重和偏置的算法。',
+        paragraphs: [
+          '<strong>SGD：</strong>直接应用梯度。简单且内存占用少，但更新噪声可能更大，需要更多调节。',
+          '<strong>SGD + Momentum：</strong>累积部分历史梯度方向。可加速一致方向的前进并平滑震荡；每个参数增加 1 个状态，动量过大可能过冲。',
+          '<strong>Adam：</strong>利用梯度均值和梯度平方均值自适应调整每个参数的更新幅度。初期通常实用且能容忍不同尺度；每个参数需要 2 个额外状态、更多内存和计算。',
+          '更换优化器只改变相同权重的更新方式，不会增加层或神经元。SGD 占 1 份参数内存；Momentum 占 2 份；Adam 占 3 份。'
+        ]
+      },
+      activation: {
+        title: '应用于每个隐藏层后的非线性函数。',
+        paragraphs: [
+          '<strong>ReLU：</strong>负输入返回 0，保留正输入。速度快，深层网络通常训练良好；但长期处于负区的神经元可能停止学习。',
+          '<strong>Leaky ReLU：</strong>类似 ReLU，但对负值保留小斜率。降低神经元死亡风险；引入的固定斜率未必适合所有数据。',
+          '<strong>Tanh：</strong>将激活压缩到 −1 到 +1 并以零为中心。可产生有界表示；在 −1 或 +1 附近饱和时梯度变小，学习可能变慢。',
+          '更改它不会改变参数数量，但会改变网络表达关系的方式。本引擎输出仍固定为单个 tanh 神经元。'
+        ]
+      },
+      initializer: {
+        title: '创建网络时分配初始随机权重的方法。',
+        paragraphs: [
+          '<strong>He：</strong>按上一层规模缩放方差，专为 ReLU 和 Leaky ReLU 设计，有助于保持合理的激活尺度。',
+          '<strong>Xavier：</strong>采用更保守的尺度，通常适合 tanh 等激活函数，在近似对称的网络中能更好保持尺度。',
+          '初始化仅在创建权重时起作用。更改它不会改变层数或参数量，但会改变学习的起点。轮间不会重新初始化：网络在锦标赛中保留权重。'
+        ]
+      },
+      learningRate: {
+        title: '优化器修改每个权重和偏置时的步长。',
+        paragraphs: [
+          '调高会产生更大变化并可能加快初期学习，但会增加跳过最优解、震荡或发散的风险。',
+          '调低会产生更小更稳定的变化，但可能使学习过慢，在有限轮数内进步不足。',
+          '它不是更新次数：更新次数在“每局更新步数”中单独设置。应跨尺度对比，不要误以为越大越好。'
+        ]
+      },
+      momentum: {
+        title: 'SGD + Momentum 的动量系数；控制历史累积梯度方向的影响程度。',
+        paragraphs: [
+          '接近 0 时表现更像普通 SGD：主要响应当前梯度，惯性较小。',
+          '调高可平滑噪声并加速持续前进，但也会保留更多惯性，可能冲过有效区域或震荡。',
+          '仅在选择 Momentum 优化器时生效。不同于学习率：动量累积方向，学习率缩放最终步长。'
+        ]
+      },
+      beta1: {
+        title: 'Adam β1：梯度滑动平均（一阶矩）的保留比例。',
+        paragraphs: [
+          '较高的值更平滑变化并更看重历史，对近期变化响应较慢。',
+          '较低的值对当前梯度反应更快，但噪声可能更大。',
+          '仅用于 Adam。不增加网络容量，只调整优化器的自适应方式。'
+        ]
+      },
+      beta2: {
+        title: 'Adam β2：梯度平方滑动平均（二阶矩）的保留比例。',
+        paragraphs: [
+          '较高的值产生更平滑持久的尺度估计，但适应剧烈变化较慢。',
+          '较低的值适应更快，但估计的尺度波动可能更大。',
+          '仅用于 Adam。与 β1 共同决定 Adam 如何自适应每个参数的步长。'
+        ]
+      },
+      adamEpsilon: {
+        title: '加到 Adam 分母上的小常数，用于防止不稳定除法。',
+        paragraphs: [
+          '略大的值可提供数值保护并削弱极小分母的影响，但过大会抑制 Adam 的自适应性。',
+          '较小的值在梯度极小时能更好保持自适应性，但数值保护较弱。',
+          '仅用于 Adam。不要与控制随机走法的探索率 epsilon 混淆。'
+        ]
+      },
+      trainSteps: {
+        title: '每局结束后从经验回放中抽取并用于更新网络的样本步数。',
+        paragraphs: [
+          '增加更新次数可提供更多从近期与累积经验中学习的机会，但会消耗更多训练时间并可能过拟合现有回放。',
+          '减少次数可加快比赛并限制计算开销，但网络对刚下完的对局利用不足。',
+          '一次更新是对采样经验的一次训练步，不等同于一步棋或遍历整个回放的一轮 epoch。'
+        ]
+      },
+      replayCapacity: {
+        title: '此网络经验回放缓冲区保留的最大经验条数。',
+        paragraphs: [
+          '调高会保留更多历史对局局面并提升样本多样性，但占用更多内存，且可能保留不再代表当前策略的旧经验。',
+          '调低占用更少内存并偏重近期经验，但遗忘更快，可能导致学习在局间震荡。',
+          '超出容量时会丢弃最旧的经验。每位参赛者拥有独立的回放缓冲区。'
+        ]
+      },
+      gamma: {
+        title: '折扣因子 γ：构建学习目标时远期奖励的权重。',
+        paragraphs: [
+          '接近 1 会保留远期结果的影响，当决策在多步后才见效时尤为重要；也可能传播更不确定的目标。',
+          '较低的值优先考虑近期后果并削弱远期结果影响，但可能丢失长远计划的信息。',
+          '它不是学习率。γ 修改网络试图预测的目标；学习率修改权重向该目标逼近的幅度。'
+        ]
+      },
+      lambda: {
+        title: 'TD λ：混合短视野 TD 目标与传播终局结果信息的回报。',
+        paragraphs: [
+          '较低的 λ 更偏重单步 TD 目标：通常更局部且较少依赖长回报，但对远期结果的归因较差。',
+          '较高的 λ 会将更多序列信息向早期局面传播，有助于改善信用分配，但也会传递更多结果的波动性。',
+          '本实现使用下一状态值与累积回报的简化递归混合；它既不是搜索引擎，也不保证稳定学习。'
+        ]
+      },
+      epsilon: {
+        title: '随机选择合法走法而非用网络评估所有候选走法的概率。',
+        paragraphs: [
+          '调高会探索更多不同走法并减少对尚不成熟网络评估的依赖，但会产生更多弱棋。',
+          '调低会使网络更常遵循当前评估；若该评估仍较差，可能重复错误并缺乏探索。',
+          '设为 0 时此机制不进行随机选择；设为 1 时全部随机决策。随机走法会在该回合跳过昂贵的候选评估。'
+        ]
+      },
+      materialPrior: {
+        title: '评分每步走法时，叠加在神经网络评估上的传统子力价值权重。',
+        paragraphs: [
+          '调高会使网络更看重兵力与棋子差，可避免初期荒谬弃子，但也可能使其贪吃而忽略局面补偿。',
+          '调低会让网络自身学到的评估占更大比重，允许非纯物质的计划；若网络尚未学好，评估可能不可靠。',
+          '它不改变棋子分值也不训练单独函数：只改变走法选择器使用的混合比例。'
+        ]
+      },
+      mobility: {
+        title: '增加 256 个机动性信号：双方棋子可达格的映射及其与占格棋子的关系。',
+        paragraphs: [
+          '<strong>启用后</strong>增加 256 个输入，第一层稠密矩阵变大。网络获得显式的活跃度与控制格信号，无需仅从棋子位置推断。',
+          '<strong>优点：</strong>有助评估空间、活跃度与受限棋子。<strong>缺点：</strong>增加参数、内存与评估时间；此外这些映射只是辅助表示，不能替代精确的合法走法列表。',
+          '关闭可节省该成本，但网络必须仅凭棋子平面自行学习机动性模式。'
+        ]
+      },
+      ruleState: {
+        title: '增加 14 个规则上下文信号：将军、王车易位权与吃过路兵目标格。',
+        paragraphs: [
+          '<strong>启用后</strong>网络直接接收无法仅从可见局面推断的规则信息，尤其是易位权与过路兵目标格。',
+          '<strong>优点：</strong>减少歧义，有助评估战术局面或消失的权利。<strong>缺点：</strong>增加 14 个输入及首层微小开销。',
+          '关闭可节省这些输入，但网络会失去部分历史对局状态的显式信号。'
+        ]
+      },
+      lastMove: {
+        title: '增加 128 个信号，标记上一步棋的起点和终点格。',
+        paragraphs: [
+          '<strong>启用后</strong>增加两个 64 格平面：上一步的起点与终点。',
+          '<strong>优点：</strong>提供近期上下文，有助识别应对、刚产生的威胁或回吃模式。<strong>缺点：</strong>增大首层且可能冗余，因为部分信息已体现在棋盘上。',
+          '关闭后网络评估当前局面时不带前一步的显式标记。'
+        ]
+      },
+      fixedPieces: {
+        title: '必选 768 个输入代表当前走子方视角的 12 种棋子类型/阵营 × 64 格。不可移除，因为它们构成棋盘的基本描述。',
+        paragraphs: [
+          '<strong>这是观测的基础：</strong>指明每格由何种棋子及哪一方占据。没有此模块，MLP 将没有棋盘编码可供评估。',
+          '在本实验中无法缩减或关闭。机动性、对局状态和上一步棋选项均累加在这 768 个输入之上。'
+        ]
+      },
+      architecture: {
+        title: '每一行是一个隐藏层。增加神经元拓宽该层；添加行增加深度；移除行降低深度。',
+        paragraphs: [
+          '<strong>深度：</strong>添加一行增加一层变换；移除则使网络更浅。更深可表达更复杂的层级关系，但优化更难且计算路径更长。',
+          '<strong>宽度：</strong>增加某行神经元数量扩展该层表示能力，可捕获更多模式，但稠密层将每个神经元与邻层全部神经元相连：成本约按 前层神经元 × 新神经元 增长。',
+          '<strong>缩减：</strong>减少神经元或层数可节省内存并加速评估，但过小可能导致欠拟合；过大则可能变慢、耗尽预算并过拟合有限经验。',
+          '本实验室的输出是固定的：单个 tanh 神经元，输出 −1 到 +1 之间的评估值。此处设计的是隐藏层。'
+        ]
+      },
+      json: {
+        title: '完整 JSON 配置：名称、输入、层、激活、初始化、优化器和学习超参数。应用会修改草稿；保存参赛者确认更改。',
+        paragraphs: [
+          'JSON 允许导入或分享此网络全部可编辑配置。不包含训练权重、对局历史或优化器状态。',
+          '<strong>应用 JSON</strong> 将值加载到模态框草稿。<strong>生成 JSON</strong> 导出当前可见配置。<strong>复制 JSON</strong> 复制到剪贴板。应用后仍需点击“保存参赛者”确认。'
+        ]
+      }
+    },
+    ru: {
+      name: {
+        title: 'Отображаемое имя участника. Не меняет архитектуру, веса, обучение или силу игры.',
+        paragraphs: [
+          'Идентифицирует эту сеть в таблице, часах, графике и отчётах. Это метка, а не нейронный параметр.',
+          'Изменение меняет только отображаемый текст. Не увеличивает и не снижает ёмкость, память, скорость или точность.'
+        ]
+      },
+      optimizer: {
+        title: 'Алгоритм, обновляющий веса и смещения во время обучения.',
+        paragraphs: [
+          '<strong>SGD:</strong> применяет градиент напрямую. Прост и тратит меньше памяти, но обновления шумнее и требуют более тонкой настройки.',
+          '<strong>SGD + Momentum:</strong> накапливает часть направления прошлых градиентов. Ускоряет движение в стабильных направлениях и сглаживает колебания; добавляет одно состояние на параметр и может проскочить цель при избыточном импульсе.',
+          '<strong>Adam:</strong> адаптирует шаг для каждого параметра по средним градиентов и их квадратов. Удобен на старте и терпим к разным масштабам; требует два доп. состояния на параметр, больше памяти и вычислений.',
+          'Смена оптимизатора меняет способ обновления тех же весов. Слои и нейроны не добавляются. SGD занимает 1 блок памяти параметров; Momentum — 2; Adam — 3.'
+        ]
+      },
+      activation: {
+        title: 'Нелинейная функция, применяемая после каждого скрытого слоя.',
+        paragraphs: [
+          '<strong>ReLU:</strong> возвращает ноль для отрицательных входов и сохраняет положительные. Быстра и хорошо обучает глубокие сети; нейроны, застрявшие в отрицательной зоне, могут перестать учиться.',
+          '<strong>Leaky ReLU:</strong> как ReLU, но пропускает малый наклон для отрицательных значений. Снижает риск «мёртвых нейронов»; вводит фиксированный наклон, который не всегда идеален.',
+          '<strong>Tanh:</strong> сжимает активации между −1 и +1 вокруг нуля. Даёт ограниченные представления; при насыщении у −1 или +1 градиенты становятся малы и обучение замедляется.',
+          'Её смена не меняет число параметров, но меняет способ представления зависимостей. В этом движке выход остаётся одним нейроном tanh.'
+        ]
+      },
+      initializer: {
+        title: 'Метод назначения начальных случайных весов при создании сети.',
+        paragraphs: [
+          '<strong>He:</strong> масштабирует разброс по размеру предыдущего слоя и создан специально для ReLU и Leaky ReLU. Помогает сохранять разумный масштаб активаций.',
+          '<strong>Xavier:</strong> использует более консервативный масштаб и естественно подходит для tanh. Лучше сохраняет масштаб в примерно симметричных сетях.',
+          'Инициализация срабатывает только при создании весов. Её смена не меняет слои и параметры, но меняет стартовую точку обучения. Между раундами не применяется повторно: сеть сохраняет веса в турнире.'
+        ]
+      },
+      learningRate: {
+        title: 'Размер шага, с которым оптимизатор меняет каждый вес и смещение.',
+        paragraphs: [
+          'Увеличение даёт более крупные изменения и может ускорить начальное обучение, но повышает риск проскочить хорошее решение, начать колебаться или разойтись.',
+          'Уменьшение даёт более плавные и стабильные изменения, но может сделать обучение слишком медленным для доступных раундов.',
+          'Это не количество обновлений: оно задаётся отдельно в «Обновлений за партию». Сравнивайте значения в разных масштабах, не считая, что больше — всегда лучше.'
+        ]
+      },
+      momentum: {
+        title: 'Коэффициент импульса для SGD + Momentum; задаёт влияние накопленного направления прошлых градиентов.',
+        paragraphs: [
+          'Около нуля похож на обычный SGD: реагирует в основном на текущий градиент с малой инерцией.',
+          'Более высокое значение сглаживает шум и ускоряет устойчивый прогресс, но сохраняет больше инерции и может проскочить полезную область или вызвать колебания.',
+          'Используется только с оптимизатором Momentum. Это не то же самое, что скорость обучения: momentum накапливает направление; learning rate масштабирует итоговый шаг.'
+        ]
+      },
+      beta1: {
+        title: 'Adam β1: сколько сохраняется скользящее среднее градиента (первый момент).',
+        paragraphs: [
+          'Более высокое значение сильнее сглаживает колебания и придаёт больший вес истории; медленнее реагирует на свежие изменения.',
+          'Более низкое значение быстрее реагирует на текущий градиент, но может быть шумнее.',
+          'Действует только с Adam. Не увеличивает ёмкость сети: меняет адаптацию оптимизатора.'
+        ]
+      },
+      beta2: {
+        title: 'Adam β2: сколько сохраняется скользящее среднее квадрата градиента (второй момент).',
+        paragraphs: [
+          'Высокое значение даёт более плавную и устойчивую оценку масштаба, но медленнее адаптируется к резким изменениям.',
+          'Низкое значение адаптируется быстрее, хотя оценка масштаба может сильнее колебаться.',
+          'Действует только с Adam. Вместе с β1 определяет, как Adam адаптирует шаг каждого параметра.'
+        ]
+      },
+      adamEpsilon: {
+        title: 'Малая константа, добавляемая к знаменателю Adam для защиты от нестабильного деления.',
+        paragraphs: [
+          'Чуть большее значение даёт числовую защиту и ослабляет влияние слишком малых знаменателей, но при избытке может подавлять адаптацию Adam.',
+          'Меньшее значение лучше сохраняет адаптацию при крошечных градиентах, но даёт меньше защиты от числовых ошибок.',
+          'Используется только с Adam. Не путать с epsilon исследования, управляющим случайными ходами.'
+        ]
+      },
+      trainSteps: {
+        title: 'Число примеров из буфера опыта, используемых для обновления сети после каждой партии.',
+        paragraphs: [
+          'Увеличение обновлений даёт больше шансов учиться на свежем и накопленном опыте, но тратит больше времени и может переобучить доступный буфер.',
+          'Уменьшение ускоряет турнир и снижает нагрузку, но сеть слабее использует только что сыгранные партии.',
+          'Одно обновление — это один шаг обучения на выбранном примере; это не равно одному ходу или полной эпохе по всему буферу.'
+        ]
+      },
+      replayCapacity: {
+        title: 'Максимальное число позиций, хранимых в буфере опыта этой сети.',
+        paragraphs: [
+          'Увеличение сохраняет больше позиций из прошлых партий и повышает разнообразие, но расходует больше памяти и может удерживать устаревший опыт.',
+          'Уменьшение экономит память и отдаёт приоритет новому опыту, но быстрее забывает прошлое и может вызывать колебания между партиями.',
+          'При превышении ёмкости самые старые записи удаляются. У каждого участника свой буфер.'
+        ]
+      },
+      gamma: {
+        title: 'Коэффициент дисконтирования γ: вес будущей награды при построении целей обучения.',
+        paragraphs: [
+          'Около 1 сохраняет влияние далёких исходов, что важно, когда решение сказывается через много ходов; также может передавать более неопределённые цели.',
+          'Ниже — приоритет ближним последствиям и ослабление далёких, но теряется информация о долгосрочных планах.',
+          'Это не скорость обучения. γ меняет цель, которую пытается предсказать сеть; learning rate меняет величину сдвига весов к этой цели.'
+        ]
+      },
+      lambda: {
+        title: 'TD λ: смешивает краткосрочные TD-цели с возвратами, передающими информацию об итоговом результате.',
+        paragraphs: [
+          'Более низкий λ придаёт больший вес одношаговым TD-целям: обычно локальнее и меньше зависит от длинных возвратов, но хуже оценивает далёкие исходы.',
+          'Более высокий λ распространяет больше информации о последовательности к ранним позициям и улучшает распределение заслуг, но также передаёт больше разброса результата.',
+          'В данной реализации используется упрощённая рекурсивная смесь следующих значений и накопленного возврата; это не поисковый движок и не гарантия стабильного обучения.'
+        ]
+      },
+      epsilon: {
+        title: 'Вероятность выбрать случайный легальный ход вместо оценки всех альтернатив сетью.',
+        paragraphs: [
+          'Увеличение расширяет исследование разных ходов и снижает зависимость от ещё незрелой оценки сети, но приводит к более слабым ходам.',
+          'Уменьшение заставляет сеть чаще следовать своей текущей оценке; если она пока плохая, сеть может повторять ошибки и мало исследовать.',
+          'При 0 случайного выбора этим механизмом нет. При 1 все решения случайны. Случайный ход экономит дорогую оценку кандидатов на этом ходу.'
+        ]
+      },
+      materialPrior: {
+        title: 'Вес классической материальной оценки, объединяемой с нейронной оценкой при подсчёте очков хода.',
+        paragraphs: [
+          'Увеличение заставляет сеть сильнее ценить разницу пешек и фигур. Помогает избежать нелепых жертв в начале, но может сделать игру жадной и игнорировать позиционную компенсацию.',
+          'Уменьшение оставляет больше влияния обученной оценке сети. Позволяет менее материальные планы, но пока сеть обучена слабо, оценки могут быть ненадёжны.',
+          'Не меняет стоимость фигур и не обучает отдельную функцию: меняет пропорцию смешивания при выборе хода.'
+        ]
+      },
+      mobility: {
+        title: 'Добавляет 256 сигналов мобильности: карты достижимых клеток фигур обеих сторон и их связи с занятыми полями.',
+        paragraphs: [
+          '<strong>При включении</strong> добавляются 256 входов, и первая плотная матрица увеличивается. Сеть получает явные сигналы активности и контроля полей, которые не нужно выводить только из расстановки.',
+          '<strong>Плюс:</strong> облегчает оценку пространства, активности и стеснённых фигур. <strong>Минус:</strong> увеличивает число параметров, память и время оценки; при этом карты — вспомогательное представление и не заменяют точный список легальных ходов.',
+          'Отключение экономит эти затраты, но сеть должна учить паттерны мобильности только по плоскостям фигур.'
+        ]
+      },
+      ruleState: {
+        title: 'Добавляет 14 сигналов контекста правил: шах, права рокировки и поле взятия на проходе.',
+        paragraphs: [
+          '<strong>При включении</strong> сеть напрямую получает сведения о правилах, которые не всегда можно вывести по видимой позиции, особенно права рокировки и клетку взятия на проходе.',
+          '<strong>Плюс:</strong> снижает неоднозначность и помогает оценивать тактику или исчезающие права. <strong>Минус:</strong> добавляет 14 входов и небольшие затраты для первого слоя.',
+          'Отключение экономит эти входы, но сеть теряет явные сигналы части исторического состояния партии.'
+        ]
+      },
+      lastMove: {
+        title: 'Добавляет 128 сигналов, отмечающих клетки начала и конца последнего хода.',
+        paragraphs: [
+          '<strong>При включении</strong> добавляются две плоскости по 64 клетки: начало и конец предыдущего хода.',
+          '<strong>Плюс:</strong> даёт свежий контекст, полезный для распознавания ответов, новых угроз или взятий в ответ. <strong>Минус:</strong> увеличивает первый слой и может быть избыточным, так как часть данных уже видна на доске.',
+          'Отключение заставляет сеть оценивать текущую позицию без явной отметки прошлого хода.'
+        ]
+      },
+      fixedPieces: {
+        title: 'Обязательные 768 входов представляют 12 типов/сторон фигур на 64 клетках с точки зрения ходящего игрока. Их нельзя убрать, так как они образуют базовое описание доски.',
+        paragraphs: [
+          '<strong>Основа наблюдения:</strong> указывает, какая фигура и какого цвета занимает каждую клетку. Без этого блока у MLP не будет кодирования доски для оценки.',
+          'Их нельзя уменьшить или отключить в этом эксперименте. Опции мобильности, состояния партии и последнего хода добавляются к этим 768 входам.'
+        ]
+      },
+      architecture: {
+        title: 'Каждая строка — это скрытый слой. Увеличение нейронов расширяет слой; добавление строки увеличивает глубину; удаление уменьшает глубину.',
+        paragraphs: [
+          '<strong>Глубина:</strong> добавление строки вводит ещё одно преобразование между слоями; удаление делает сеть более поверхностной. Большая глубина способна отражать сложные иерархические связи, но усложняет оптимизацию и удлиняет расчёт.',
+          '<strong>Ширина:</strong> увеличение числа нейронов в строке расширяет представление слоя. Позволяет улавливать больше паттернов, но полносвязные слои соединяют каждый нейрон со всеми нейронами соседнего слоя: затраты растут примерно как прошлые нейроны × новые нейроны.',
+          '<strong>Уменьшение:</strong> удаление нейронов или слоёв экономит память и ускоряет оценку, но слишком малая сеть может недообучиться. Слишком большая может быть медленной, исчерпать бюджет и переобучиться на малом опыте.',
+          'Выход в этой лаборатории фиксирован: один нейрон tanh с оценкой от −1 до +1. Здесь проектируются только скрытые слои.'
+        ]
+      },
+      json: {
+        title: 'Полная конфигурация JSON: имя, входы, слои, активация, инициализатор, оптимизатор и гиперпараметры обучения. Применение меняет черновик; сохранение участника подтверждает изменения.',
+        paragraphs: [
+          'JSON позволяет импортировать или передавать всю редактируемую конфигурацию этой сети. Не содержит обученных весов, истории партий или состояния оптимизатора.',
+          '<strong>Применить JSON</strong> загружает значения в черновик окна. <strong>Создать JSON</strong> выгружает видимые настройки. <strong>Копировать JSON</strong> копирует в буфер обмена. После применения нужно нажать «Сохранить участника».'
+        ]
+      }
+    },
+    de: {
+      name: {
+        title: 'Sichtbarer Name des Teilnehmers. Ändert weder Architektur, Gewichte, Lernen noch Spielstärke.',
+        paragraphs: [
+          'Identifiziert dieses Netz in Tabelle, Uhren, Diagramm und Berichten. Es ist ein Etikett, kein neuronaler Parameter.',
+          'Eine Änderung ändert nur den angezeigten Text. Sie erhöht oder verringert weder Kapazität, Speicher, Geschwindigkeit noch Genauigkeit.'
+        ]
+      },
+      optimizer: {
+        title: 'Algorithmus, der Gewichte und Biases während des Trainings aktualisiert.',
+        paragraphs: [
+          '<strong>SGD:</strong> wendet den Gradienten direkt an. Einfach und speichersparsam, aber Updates können stärker rauschen und mehr Feinabstimmung erfordern.',
+          '<strong>SGD + Momentum:</strong> sammelt einen Teil der Richtung früherer Gradienten. Kann Fortschritte in konsistenten Richtungen beschleunigen und Oszillationen glätten; fügt 1 Zustand pro Parameter hinzu und kann bei zu viel Impuls überschießen.',
+          '<strong>Adam:</strong> passt die Schrittweite pro Parameter über Mittelwerte von Gradienten und quadrierten Gradienten an. Oft anfangs praktisch und tolerant gegenüber verschiedenen Skalen; benötigt 2 Extra-Zustände pro Parameter, mehr Speicher und Rechenzeit.',
+          'Ein Wechsel des Optimierers ändert nur, wie dieselben Gewichte aktualisiert werden. Es fügt keine Schichten oder Neuronen hinzu. SGD nutzt 1 Parameterspeicherblock; Momentum 2; Adam 3.'
+        ]
+      },
+      activation: {
+        title: 'Nichtlineare Funktion nach jeder versteckten Schicht.',
+        paragraphs: [
+          '<strong>ReLU:</strong> gibt 0 für negative Eingaben zurück und behält positive. Schnell und gut für tiefe Netze; Neuronen, die im negativen Bereich bleiben, können aufhören zu lernen.',
+          '<strong>Leaky ReLU:</strong> wie ReLU, lässt aber eine kleine Steigung für negative Werte durch. Reduziert das Risiko toter Neuronen; führt eine feste Steigung ein, die nicht für alle Daten ideal ist.',
+          '<strong>Tanh:</strong> komprimiert Aktivierungen zwischen −1 und +1 um null. Liefert begrenzte Repräsentationen; bei Sättigung nahe −1 oder +1 werden Gradienten klein und das Lernen verlangsamt sich.',
+          'Eine Änderung ändert nicht die Parameterzahl, aber wie das Netz Beziehungen darstellt. In dieser Engine bleibt der Ausgang ein einzelnes tanh-Neuron.'
+        ]
+      },
+      initializer: {
+        title: 'Methode zur Zuweisung zufälliger Startgewichte beim Erstellen des Netzes.',
+        paragraphs: [
+          '<strong>He:</strong> skaliert die Streuung nach der Größe der vorherigen Schicht und ist speziell für ReLU und Leaky ReLU gedacht. Hilft, Aktivierungen in einem sinnvollen Bereich zu halten.',
+          '<strong>Xavier:</strong> nutzt eine konservativere Skala und ist eine natürliche Wahl für Aktivierungen wie tanh. Hält die Skala in annähernd symmetrischen Netzen oft besser.',
+          'Die Initialisierung wirkt nur beim Erstellen der Gewichte. Sie ändert keine Schichten oder Parameter, aber den Startpunkt des Lernens. Sie wird zwischen Runden nicht erneut angewendet: Das Netz behält seine Gewichte im Turnier.'
+        ]
+      },
+      learningRate: {
+        title: 'Schrittweite, mit der der Optimierer jedes Gewicht und jeden Bias ändert.',
+        paragraphs: [
+          'Ein höherer Wert erzeugt größere Änderungen und kann das Anfangslernen beschleunigen, erhöht aber das Risiko, gute Lösungen zu überspringen, zu oszillieren oder zu divergieren.',
+          'Ein niedrigerer Wert erzeugt kleinere, stabilere Änderungen, kann aber das Lernen zu stark verlangsamen oder in den verfügbaren Runden zu wenig Fortschritt bringen.',
+          'Es ist nicht die Anzahl der Updates: Diese wird separat unter „Updates pro Partie“ eingestellt. Vergleiche Werte über verschiedene Skalen statt anzunehmen, größer sei besser.'
+        ]
+      },
+      momentum: {
+        title: 'Impulsfaktor für SGD + Momentum; steuert, wie stark die gesammelte Richtung früherer Gradienten wirkt.',
+        paragraphs: [
+          'Nahe null verhält es sich eher wie SGD: reagiert hauptsächlich auf den aktuellen Gradienten mit wenig Trägheit.',
+          'Ein höherer Wert glättet Rauschen und kann anhaltenden Fortschritt beschleunigen, behält aber auch mehr Impuls und kann über eine gute Region hinausschießen oder oszillieren.',
+          'Wird nur genutzt, wenn der Optimierer Momentum ist. Nicht dasselbe wie die Lernrate: Momentum sammelt Richtung; Lernrate skaliert die endgültige Schrittweite.'
+        ]
+      },
+      beta1: {
+        title: 'Adam β1: Wie viel vom gleitenden Mittel des Gradienten (erstes Moment) erhalten bleibt.',
+        paragraphs: [
+          'Ein höherer Wert glättet Schwankungen stärker und gewichtet die Historie mehr; reagiert möglicherweise langsamer auf jüngste Änderungen.',
+          'Ein niedrigerer Wert reagiert stärker auf den aktuellen Gradienten, kann aber stärker rauschen.',
+          'Wirkt nur bei Adam. Erhöht nicht die Netzkapazität: verändert nur die Anpassung des Optimierers.'
+        ]
+      },
+      beta2: {
+        title: 'Adam β2: Wie viel vom gleitenden Mittel des quadrierten Gradienten (zweites Moment) erhalten bleibt.',
+        paragraphs: [
+          'Ein hoher Wert liefert eine glattere, beständigere Skalenschätzung, passt sich aber langsamer an plötzliche Änderungen an.',
+          'Ein niedriger Wert passt sich schneller an, obwohl die geschätzte Skala stärker schwanken kann.',
+          'Wirkt nur bei Adam. Bestimmt zusammen mit β1, wie Adam die Schritte jedes Parameters anpasst.'
+        ]
+      },
+      adamEpsilon: {
+        title: 'Kleine Konstante im Adam-Nenner zur Vermeidung instabiler Divisionen.',
+        paragraphs: [
+          'Ein etwas größerer Wert bietet numerischen Schutz und verringert den Einfluss sehr kleiner Nenner, kann aber bei Übermaß die Adam-Anpassung dämpfen.',
+          'Ein kleinerer Wert bewahrt die Anpassung bei winzigen Gradienten besser, bietet aber weniger Schutz vor numerischen Problemen.',
+          'Wird nur mit Adam genutzt. Nicht mit Explorations-Epsilon verwechseln, das zufällige Züge steuert.'
+        ]
+      },
+      trainSteps: {
+        title: 'Anzahl der Replay-Beispiele, mit denen das Netz nach jeder Partie aktualisiert wird.',
+        paragraphs: [
+          'Mehr Updates bieten mehr Lernchancen aus jüngsten und gesammelten Erfahrungen, kosten aber mehr Trainingszeit und können das verfügbare Replay überanpassen.',
+          'Weniger Updates beschleunigen das Turnier und begrenzen den Rechenaufwand, das Netz nutzt gespielte Partien aber weniger aus.',
+          'Ein Update ist ein Trainingsschritt auf einem gezogenen Beispiel; es entspricht weder einem Zug noch einer vollen Epoche über das gesamte Replay.'
+        ]
+      },
+      replayCapacity: {
+        title: 'Maximale Anzahl von Erfahrungen im Replay-Buffer dieses Netzes.',
+        paragraphs: [
+          'Eine Erhöhung bewahrt mehr Positionen früherer Partien und erhöht die Vielfalt, verbraucht aber mehr Speicher und kann veraltete Erfahrungen behalten.',
+          'Eine Verringerung spart Speicher und priorisiert jüngste Erfahrungen, vergisst aber schneller und kann das Lernen zwischen Partien schwanken lassen.',
+          'Bei Überschreiten der Kapazität werden älteste Erfahrungen verworfen. Jeder Teilnehmer hat seinen eigenen Replay-Buffer.'
+        ]
+      },
+      gamma: {
+        title: 'Diskontierungsfaktor γ: Wie stark zukünftige Belohnung beim Aufbau der Lernziele wiegt.',
+        paragraphs: [
+          'Nahe 1 bewahrt mehr Einfluss ferner Ergebnisse, wichtig wenn eine Entscheidung viele Züge später wirkt; kann auch unsicherere Ziele propagieren.',
+          'Niedriger priorisiert nahe Folgen und verringert den Einfluss ferner Ergebnisse, verliert aber Information über langfristige Pläne.',
+          'Es ist nicht die Lernrate. γ ändert das Ziel, das das Netz vorherzusagen versucht; die Lernrate ändert, wie stark Gewichte sich diesem Ziel nähern.'
+        ]
+      },
+      lambda: {
+        title: 'TD λ: mischt kurzfristige TD-Ziele mit Returns, die Informationen des Endergebnisses propagieren.',
+        paragraphs: [
+          'Ein niedrigeres λ gewichtet Einstufen-TD-Ziele stärker: meist lokaler und weniger abhängig von langen Returns, ordnet aber ferne Ergebnisse schlechter zu.',
+          'Ein höheres λ propagiert mehr Sequenzinformation zu früheren Positionen und kann die Kreditvergabe verbessern, überträgt aber auch mehr Ergebnisvariabilität.',
+          'Diese Implementierung nutzt eine vereinfachte rekursive Mischung aus Folgewerten und akkumuliertem Return; sie ist weder eine Suchmaschine noch eine Garantie für stabiles Lernen.'
+        ]
+      },
+      epsilon: {
+        title: 'Wahrscheinlichkeit, einen zufälligen legalen Zug zu wählen statt alle Alternativen mit dem Netz zu bewerten.',
+        paragraphs: [
+          'Eine Erhöhung erkundet mehr verschiedene Züge und verringert die Abhängigkeit von einer noch unreifen Netzbewertung, führt aber zu mehr schwachen Zügen.',
+          'Eine Verringerung lässt das Netz häufiger seiner aktuellen Bewertung folgen; ist diese noch schlecht, kann es Fehler wiederholen und wenig erkunden.',
+          'Bei Wert 0 gibt es keine zufällige Auswahl durch diesen Mechanismus. Bei Wert 1 sind alle Züge zufällig. Ein Zufallszug spart in diesem Zug die teure Kandidatenbewertung.'
+        ]
+      },
+      materialPrior: {
+        title: 'Gewicht der klassischen Materialbewertung, die bei der Zugbewertung mit der neuronalen Bewertung kombiniert wird.',
+        paragraphs: [
+          'Eine Erhöhung lässt das Netz Bauern- und Figurenunterschiede stärker gewichten. Verhindert anfangs absurde Materialopfer, kann es aber gierig machen und positionelle Kompensation ignorieren.',
+          'Eine Verringerung überlässt der gelernten Netzbewertung mehr Einfluss. Ermöglicht weniger materielle Pläne, aber solange das Netz schlecht gelernt hat, sind Bewertungen unzuverlässig.',
+          'Ändert weder Figurenwerte noch trainiert es eine separate Funktion: ändert nur die Mischung im Zugwähler.'
+        ]
+      },
+      mobility: {
+        title: 'Fügt 256 Mobilitätssignale hinzu: Karten erreichbarer Felder beider Seiten und deren Bezug zu besetzten Feldern.',
+        paragraphs: [
+          '<strong>Aktiviert</strong> werden 256 Eingänge hinzugefügt und die erste dichte Matrix wird größer. Das Netz erhält explizite Aktivitäts- und Feldkontrollsignale, die es nicht allein aus der Position ableiten muss.',
+          '<strong>Vorteil:</strong> erleichtert Bewertung von Raum, Aktivität und eingeschränkten Figuren. <strong>Nachteil:</strong> erhöht Parameter, Speicher und Rechenzeit; zudem sind diese Karten eine Hilfsdarstellung und ersetzen nicht die exakte Zugliste.',
+          'Deaktiviert spart das diese Kosten, aber das Netz muss Mobilitätsmuster allein aus den Figurenebenen lernen.'
+        ]
+      },
+      ruleState: {
+        title: 'Fügt 14 Regelkontext-Signale hinzu: Schach, Rochaderechte und En-passant-Zielfeld.',
+        paragraphs: [
+          '<strong>Aktiviert</strong> erhält das Netz direkt Regelinformationen, die sich nicht immer aus der sichtbaren Stellung ableiten lassen, besonders Rochaderechte und En-passant-Feld.',
+          '<strong>Vorteil:</strong> verringert Mehrdeutigkeiten und hilft bei taktischen Stellungen. <strong>Nachteil:</strong> fügt 14 Eingänge und geringe Kosten zur ersten Schicht hinzu.',
+          'Deaktiviert spart diese Eingänge, das Netz verliert jedoch explizite Signale eines Teils des historischen Spielstatus.'
+        ]
+      },
+      lastMove: {
+        title: 'Fügt 128 Signale hinzu, die Start- und Zielfeld des letzten Zuges markieren.',
+        paragraphs: [
+          '<strong>Aktiviert</strong> werden zwei 64-Felder-Ebenen hinzugefügt: Start und Ziel des vorherigen Zuges.',
+          '<strong>Vorteil:</strong> liefert aktuellen Kontext für Antworten, neue Drohungen oder Rückschläge. <strong>Nachteil:</strong> vergrößert die erste Schicht und kann redundant sein, da ein Teil bereits auf dem Brett sichtbar ist.',
+          'Deaktiviert bewertet das Netz die aktuelle Stellung ohne explizite Markierung des vorherigen Zuges.'
+        ]
+      },
+      fixedPieces: {
+        title: 'Die 768 Pflichteingänge stehen für 12 Figurentypen/-seiten auf 64 Feldern aus Sicht des Spielers am Zug. Sie lassen sich nicht entfernen, da sie die Grundbeschreibung des Brettes bilden.',
+        paragraphs: [
+          '<strong>Grundlage der Beobachtung:</strong> zeigt, welche Figur welches Feld besetzt und zu welcher Seite sie gehört. Ohne diesen Block hätte das MLP keine Brettkodierung zur Bewertung.',
+          'Kann in diesem Experiment nicht reduziert oder deaktiviert werden. Mobilität, Spielstatus und letzter Zug werden zu diesen 768 Eingängen addiert.'
+        ]
+      },
+      architecture: {
+        title: 'Jede Zeile ist eine versteckte Schicht. Mehr Neuronen verbreitern sie; eine Zeile hinzufügen erhöht die Tiefe; entfernen verringert die Tiefe.',
+        paragraphs: [
+          '<strong>Tiefe:</strong> eine Zeile hinzufügen ergänzt eine weitere Transformation zwischen Schichten; entfernen macht das Netz flacher. Mehr Tiefe kann komplexere hierarchische Beziehungen darstellen, erschwert aber die Optimierung und verlängert die Berechnung.',
+          '<strong>Breite:</strong> mehr Neuronen in einer Zeile erweitern die Repräsentation dieser Schicht. Erfasst mehr Muster, aber dichte Schichten verbinden jedes Neuron mit allen der Nachbarschicht: Kosten wachsen etwa wie vorherige × neue Neuronen.',
+          '<strong>Reduzieren:</strong> weniger Neuronen oder Schichten sparen Speicher und beschleunigen die Bewertung, ein zu kleines Netz kann aber unteranpassen (Underfitting). Ein zu großes kann langsam sein, das Budget sprengen und wenige Erfahrungen überanpassen.',
+          'Der Ausgang dieses Labors ist fest: ein tanh-Neuron mit Bewertung zwischen −1 und +1. Hier werden nur die versteckten Schichten entworfen.'
+        ]
+      },
+      json: {
+        title: 'Vollständige JSON-Konfiguration: Name, Eingänge, Schichten, Aktivierung, Initialisierer, Optimierer und Lernhyperparameter. Anwenden ändert den Entwurf; Teilnehmer speichern bestätigt.',
+        paragraphs: [
+          'JSON ermöglicht das Importieren oder Teilen der gesamten bearbeitbaren Konfiguration dieses Netzes. Enthält keine trainierten Gewichte, Partiehistorie oder Optimierer-Zustand.',
+          '<strong>JSON anwenden</strong> lädt Werte in den Entwurf. <strong>JSON erzeugen</strong> gibt die sichtbare Konfiguration aus. <strong>JSON kopieren</strong> kopiert in die Zwischenablage. Nach dem Anwenden muss noch „Teilnehmer speichern“ geklickt werden.'
+        ]
+      }
+    }
   };
 
   document.addEventListener('DOMContentLoaded', () => {

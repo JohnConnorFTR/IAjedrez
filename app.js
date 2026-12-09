@@ -425,7 +425,7 @@ function updateGlobalConfigSummary(){
   const memory=savedGlobalSettings.memoryMiB;
   const t=window.NNT_I18N?window.NNT_I18N.t:(k=>k);
   el.textContent=rounds+' '+t('js_rounds_word')+' · '+minutes+' '+t('js_min_player')+' · '+memory+' MiB '+t('js_per_net');
-  el.title='Configuración global actual: '+rounds+' rondas; '+minutes+' minutos por jugador y partida, sin incremento; '+memory+' MiB de memoria estimada por participante.';
+  el.title=el.textContent;
 }
 function renderGlobalMemorySummary(){
   const budget=currentMemoryBudgetMiB(),parts=[];let allOk=true;
@@ -532,7 +532,7 @@ function updateNetworkEditorPreview(key){
   if(error){summary.textContent='Configuración pendiente de corregir.';summary.classList.add('warning');summary.classList.remove('good');validation.textContent=error;save.disabled=true;return false;}
   try{
     const dims=buildDims(draft.layers,draft.settings),params=netParams(dims),mib=estimateNetMemoryMiB(dims,draft.settings),budget=currentMemoryBudgetMiB();
-    const optimizerInfo=draft.settings.optimizer==='Adam'?'Adam (2 estados adicionales por parámetro)':draft.settings.optimizer==='Momentum'?'Momentum (1 estado adicional por parámetro)':'SGD (sin matrices adicionales)';
+    const optimizerInfo=draft.settings.optimizer==='Adam'?t('t_opt_adam_info'):draft.settings.optimizer==='Momentum'?t('t_opt_mom_info'):t('t_opt_sgd_info');
     summary.textContent=`${t('t_net_arch')}: ${dims.join(' → ')} · ${formatParams(params)} · ${mib.toFixed(1)} / ${budget} MiB · ${optimizerInfo}. `+(mib>budget?t('t_over_budget'):t('t_within_budget'));
     summary.classList.toggle('warning',mib>budget);summary.classList.toggle('good',mib<=budget);
     validation.textContent=mib>budget?'Reducí las capas, el replay o elegí un optimizador menos costoso; o aumentá el presupuesto global.':'';
@@ -1361,7 +1361,7 @@ function drawCurve(){
   }
   updateChartMeta(series);
 }
-function updateChartMeta(series){const box=document.getElementById('chartMeta');if(!history.length){box.innerHTML='<span>Esperando la primera ronda completada.</span>';return;}const p=history[history.length-1],metric=document.getElementById('chartMetric').value;let a,b;if(metric==='score'){a=p.scoreA.toFixed(2);b=p.scoreB.toFixed(2);}else if(metric==='chess'){a=p.ptsA.toFixed(1);b=p.ptsB.toFixed(1);}else if(metric==='training'){a=formatDuration(p.trainA);b=formatDuration(p.trainB);}else if(metric==='loss'){a=p.lossA.toFixed(4);b=p.lossB.toFixed(4);}else if(metric==='thinking'){a=p.thinkA.toFixed(3)+' s';b=p.thinkB.toFixed(3)+' s';}else{a=p.validationA.toFixed(4);b=p.validationB.toFixed(4);}box.innerHTML='<span class="pill">Última ronda: <strong>'+p.round+'</strong></span><span class="tagA">'+escapeHtml(playerName(true))+': <strong>'+a+'</strong></span><span class="tagB">'+escapeHtml(playerName(false))+': <strong>'+b+'</strong></span><span>Rondas completadas: <strong>'+history.length+'</strong></span>';}
+function updateChartMeta(series){const box=document.getElementById('chartMeta'),t=window.NNT_I18N?window.NNT_I18N.t:(k=>k);if(!history.length){box.innerHTML='<span>'+t('js_waiting_round')+'.</span>';return;}const p=history[history.length-1],metric=document.getElementById('chartMetric').value;let a,b;if(metric==='score'){a=p.scoreA.toFixed(2);b=p.scoreB.toFixed(2);}else if(metric==='chess'){a=p.ptsA.toFixed(1);b=p.ptsB.toFixed(1);}else if(metric==='training'){a=formatDuration(p.trainA);b=formatDuration(p.trainB);}else if(metric==='loss'){a=p.lossA.toFixed(4);b=p.lossB.toFixed(4);}else if(metric==='thinking'){a=p.thinkA.toFixed(3)+' s';b=p.thinkB.toFixed(3)+' s';}else{a=p.validationA.toFixed(4);b=p.validationB.toFixed(4);}box.innerHTML='<span class="pill">'+t('js_last_round')+': <strong>'+p.round+'</strong></span><span class="tagA">'+escapeHtml(playerName(true))+': <strong>'+a+'</strong></span><span class="tagB">'+escapeHtml(playerName(false))+': <strong>'+b+'</strong></span><span>'+t('js_rounds_done')+': <strong>'+history.length+'</strong></span>';}
 
 /* ===================== ACTUALIZACIÓN DE HISTORIAL ===================== */
 function recordCompletedRound(round,lossA,lossB,trainA,trainB,validationA,validationB,thinkA,thinkB){
@@ -1593,32 +1593,41 @@ const NETWORK_LEARNING_GUIDES = {
 };
 
 function appendLearningDetails(host, paragraphs, summaryKey='t_guide_how') {
-  if (!host || host.querySelector(':scope > .learnDetails')) return;
-  const details=document.createElement('details');
-  details.className='learnDetails';
-  const heading=document.createElement('summary');
-  heading.setAttribute('data-i18n',summaryKey);
+  if (!host) return;
+  let details=host.querySelector(':scope > .learnDetails');
+  if (!details) {
+    details=document.createElement('details');
+    details.className='learnDetails';
+    const heading=document.createElement('summary');
+    heading.setAttribute('data-i18n',summaryKey);
+    details.appendChild(heading);
+    const body=document.createElement('div');
+    body.className='learnBody';
+    details.appendChild(body);
+    host.appendChild(details);
+  }
+  const heading=details.querySelector('summary');
   heading.textContent=window.NNT_I18N?window.NNT_I18N.t(summaryKey):summaryKey;
-  details.appendChild(heading);
-  const body=document.createElement('div');
-  body.className='learnBody';
+  const body=details.querySelector('.learnBody');
+  body.innerHTML='';
   for(const paragraph of paragraphs){
     const p=document.createElement('p');
-    // El contenido de esta guía es texto estático escrito en el propio código.
     p.innerHTML=paragraph;
     body.appendChild(p);
   }
-  details.appendChild(body);
-  host.appendChild(details);
 }
 
 function installNetworkLearningGuides(){
+  const lang=window.NNT_I18N?window.NNT_I18N.getLang():'es';
+  const tr=(lang!=='es'&&window.NNT_GUIDES&&window.NNT_GUIDES[lang])?window.NNT_GUIDES[lang]:null;
   document.querySelectorAll('.networkModal').forEach(modal=>{
     // Nombre, optimizador, activación, inicialización e hiperparámetros.
     modal.querySelectorAll('[data-setting]').forEach(control=>{
-      const guide=NETWORK_LEARNING_GUIDES[control.dataset.setting];
+      const key=control.dataset.setting;
+      const guide=(tr&&tr[key])||NETWORK_LEARNING_GUIDES[key];
       if(!guide)return;
       control.title=guide.title;
+      control.querySelectorAll('option').forEach(opt=>{opt.title=guide.title;});
       const field=control.closest('label.field');
       if(field){field.title=guide.title;appendLearningDetails(field,guide.paragraphs);}
     });
@@ -1642,19 +1651,23 @@ function installNetworkLearningGuides(){
       ]}
     };
     modal.querySelectorAll('[data-input-group]').forEach(control=>{
-      const guide=inputGuides[control.dataset.inputGroup];if(!guide)return;
+      const key=control.dataset.inputGroup;
+      const guide=(tr&&tr[key])||inputGuides[key];if(!guide)return;
       const card=control.closest('.featureOption');if(card){card.title=guide.title;control.title=guide.title;appendLearningDetails(card.querySelector('span'),guide.paragraphs,'t_guide_enable');}
     });
 
     // Los planos de piezas son el bloque fijo obligatorio.
     const fixedPieces=Array.from(modal.querySelectorAll('.featureOption')).find(card=>card.querySelector('input[disabled]'));
     if(fixedPieces){
-      const guide='Las 768 entradas obligatorias representan 12 tipos/lados de piezas por 64 casillas, desde la perspectiva del jugador al que le toca mover. No se pueden quitar porque constituyen la descripción básica del tablero.';
-      fixedPieces.title=guide;
-      appendLearningDetails(fixedPieces.querySelector('span'),[
+      const fg=tr&&tr.fixedPieces;
+      const guide=fg?fg.title:'Las 768 entradas obligatorias representan 12 tipos/lados de piezas por 64 casillas, desde la perspectiva del jugador al que le toca mover. No se pueden quitar porque constituyen la descripción básica del tablero.';
+      const fgPara=fg?fg.paragraphs:[
         '<strong>Es la base de la observación:</strong> indica qué pieza ocupa cada casilla y de qué bando es. Sin este bloque el MLP no tendría una codificación del tablero para evaluar.',
         'No se puede reducir ni desactivar en este experimento. Las opciones de movilidad, estado de partida y última jugada se suman a estas 768 entradas.'
-      ],'t_guide_req');
+      ];
+      fixedPieces.title=guide;
+      const dis=fixedPieces.querySelector('input[disabled]');if(dis)dis.title=guide;
+      appendLearningDetails(fixedPieces.querySelector('span'),fgPara,'t_guide_req');
     }
 
     // Capas ocultas: explicación permanente; las filas se recrean al agregar/quitar.
@@ -1662,7 +1675,9 @@ function installNetworkLearningGuides(){
     if(architectureSection){
       const editor=architectureSection.querySelector('.layerEditor');
       if(editor){
-        appendLearningDetails(editor.parentElement,[
+        const ag=tr&&tr.architecture;
+        if(ag)editor.title=ag.title;
+        appendLearningDetails(editor.parentElement,ag?ag.paragraphs:[
           '<strong>Profundidad:</strong> agregar una fila incorpora otra transformación entre capas; quitarla hace la red más superficial. Más profundidad puede representar relaciones jerárquicas más complejas, pero hace más difícil optimizar y aumenta el recorrido de cálculo.',
           '<strong>Anchura:</strong> aumentar neuronas en una fila amplía la representación de esa capa. Puede capturar más patrones, pero las capas densas conectan cada neurona con todas las de la capa vecina: el coste crece aproximadamente como neuronas anteriores × neuronas nuevas.',
           '<strong>Reducir:</strong> quitar neuronas o capas ahorra memoria y acelera cada evaluación, pero una red demasiado pequeña puede quedarse corta (subajuste). Una red demasiado grande puede ser lenta, gastar el presupuesto y ajustar demasiado las pocas experiencias disponibles.',
@@ -1686,8 +1701,9 @@ function installNetworkLearningGuides(){
     // JSON: formato completo de importación/exportación de esta red.
     const jsonArea=modal.querySelector('[data-json-text]');
     if(jsonArea){
-      jsonArea.title='Configuración completa en JSON: nombre, entradas, capas, activación, inicializador, optimizador e hiperparámetros de aprendizaje. Aplicar modifica el borrador; guardar participante confirma el cambio.';
-      appendLearningDetails(jsonArea.parentElement,[
+      const jg=tr&&tr.json;
+      jsonArea.title=jg?jg.title:'Configuración completa en JSON: nombre, entradas, capas, activación, inicializador, optimizador e hiperparámetros de aprendizaje. Aplicar modifica el borrador; guardar participante confirma el cambio.';
+      appendLearningDetails(jsonArea.parentElement,jg?jg.paragraphs:[
         'El JSON permite importar o compartir toda la configuración editable de esta red. No contiene pesos entrenados, historial de partidas ni estado del optimizador.',
         '<strong>Aplicar JSON</strong> carga los valores en el borrador del modal. <strong>Generar JSON</strong> vuelca la configuración visible. <strong>Copiar JSON</strong> la copia al portapapeles. Después de aplicar, todavía hay que pulsar «Guardar participante» para confirmar.'
       ],'t_guide_json');
@@ -1698,9 +1714,9 @@ function installNetworkLearningGuides(){
       '[data-json-copy]':'Genera y copia la configuración JSON actual al portapapeles.',
       '[data-ai-prompt-generate]':'Crea un prompt con la configuración y los límites actuales para pedir a una IA una propuesta compatible.'
     };
-    for(const [selector,title] of Object.entries(jsonTitles)){const el=modal.querySelector(selector);if(el)el.title=title;}
+    for(const [selector,title] of Object.entries(jsonTitles)){const el=modal.querySelector(selector);if(el)el.title=tr?(el.textContent):title;}
   });
 }
 
 installNetworkLearningGuides();
-window.addEventListener('nnt:langchange',()=>{updateGlobalConfigSummary();updateRoundLabels();updateStatusText();updateNetworkDescriptions();renderGlobalMemorySummary();renderNetworkLayerEditor('A');renderNetworkLayerEditor('B');updateNetworkEditorPreview('A');updateNetworkEditorPreview('B');drawCurve();});
+window.addEventListener('nnt:langchange',()=>{updateGlobalConfigSummary();updateRoundLabels();updateStatusText();updateNetworkDescriptions();renderGlobalMemorySummary();installNetworkLearningGuides();drawCurve();if(typeof networkDrafts!=='undefined'&&networkDrafts.A){renderNetworkLayerEditor('A');updateNetworkEditorPreview('A');}if(typeof networkDrafts!=='undefined'&&networkDrafts.B){renderNetworkLayerEditor('B');updateNetworkEditorPreview('B');}});
